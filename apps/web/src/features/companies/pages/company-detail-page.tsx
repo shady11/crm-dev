@@ -110,9 +110,70 @@ export function CompanyDetailPage() {
     const data = company.data;
     const suspended = isSuspended(data);
 
+    const userStatus = (isActive: boolean) => (
+        <Badge variant="secondary" className={isActive ? "bg-emerald-500" : "bg-gray-400"}>
+            {isActive ? t("status.active", {ns: "users"}) : t("status.inactive", {ns: "users"})}
+        </Badge>
+    );
+
+    const userActions = (user: (typeof data.users)[number]) => (
+        <div className="flex justify-end gap-1">
+            {user.isActive ? (
+                <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={t("detail.usersCard.rowActions.impersonate", {
+                        ns: "companies",
+                        name: user.fullName,
+                    })}
+                    onClick={() => setPendingImpersonate(user)}
+                >
+                    <Eye className="size-3.5" />
+                </Button>
+            ) : null}
+            <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={
+                    user.isActive
+                        ? t("detail.usersCard.rowActions.deactivate", {
+                              ns: "companies",
+                              name: user.fullName,
+                          })
+                        : t("detail.usersCard.rowActions.reactivate", {
+                              ns: "companies",
+                              name: user.fullName,
+                          })
+                }
+                onClick={() =>
+                    user.isActive
+                        ? setPendingDeactivate(user)
+                        : setPending({action: "reactivate", user})
+                }
+            >
+                {user.isActive ? (
+                    <PauseCircle className="size-3.5" />
+                ) : (
+                    <PlayCircle className="size-3.5" />
+                )}
+            </Button>
+            <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("detail.usersCard.rowActions.resetPassword", {
+                    ns: "companies",
+                    name: user.fullName,
+                })}
+                onClick={() => setPending({action: "resetPassword", user})}
+            >
+                <KeyRound className="size-3.5" />
+            </Button>
+        </div>
+    );
+
     return (
         <div className="space-y-6">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
                 <div className="space-y-1">
                     <Button asChild size="sm" variant="ghost" className="-ml-2">
                         <Link to="/companies">
@@ -120,9 +181,9 @@ export function CompanyDetailPage() {
                             {t("detail.backToCompanies", {ns: "companies"})}
                         </Link>
                     </Button>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                         <h2 className="text-2xl font-bold tracking-tight">{data.name}</h2>
-                        <Badge variant={suspended ? "destructive" : "secondary"}>
+                        <Badge variant={suspended ? "destructive" : "secondary"} className={suspended ? undefined : "bg-emerald-500"}>
                             {suspended
                                 ? t("status.suspended", {ns: "companies"})
                                 : t("status.active", {ns: "companies"})}
@@ -130,7 +191,7 @@ export function CompanyDetailPage() {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap justify-end gap-2 pt-9">
+                <div className="flex flex-wrap gap-2 sm:justify-end sm:pt-9">
                     <Button variant="outline" size="sm" onClick={() => actions.request("edit", data)}>
                         <Pencil className="size-3.5" />
                         {t("detail.actions.edit", {ns: "companies"})}
@@ -220,7 +281,24 @@ export function CompanyDetailPage() {
                                 {t("detail.usersCard.empty", {ns: "companies"})}
                             </p>
                         ) : (
-                            <Table>
+                            <>
+                            {/* On phones a row per user instead of a table that's cut off. */}
+                            <div className="divide-y md:hidden">
+                                {data.users.map((user) => (
+                                    <div key={user.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                                        <div className="min-w-0 space-y-1">
+                                            <p className="truncate font-medium">{user.fullName}</p>
+                                            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                                {roleLabel(t, user.role.name)}
+                                                {userStatus(user.isActive)}
+                                            </div>
+                                        </div>
+                                        {userActions(user)}
+                                    </div>
+                                ))}
+                            </div>
+                            <Table className="hidden md:table">
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>
@@ -246,70 +324,16 @@ export function CompanyDetailPage() {
                                                 {roleLabel(t, user.role.name)}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant={user.isActive ? "secondary" : "outline"}>
-                                                    {user.isActive
-                                                        ? t("status.active", {ns: "users"})
-                                                        : t("status.inactive", {ns: "users"})}
-                                                </Badge>
+                                                {userStatus(user.isActive)}
                                             </TableCell>
                                             <TableCell>
-                                                <div className="flex justify-end gap-1">
-                                                    {user.isActive ? (
-                                                        <Button
-                                                            size="icon-sm"
-                                                            variant="ghost"
-                                                            aria-label={t("detail.usersCard.rowActions.impersonate", {
-                                                                ns: "companies",
-                                                                name: user.fullName,
-                                                            })}
-                                                            onClick={() => setPendingImpersonate(user)}
-                                                        >
-                                                            <Eye className="size-3.5" />
-                                                        </Button>
-                                                    ) : null}
-                                                    <Button
-                                                        size="icon-sm"
-                                                        variant="ghost"
-                                                        aria-label={
-                                                            user.isActive
-                                                                ? t("detail.usersCard.rowActions.deactivate", {
-                                                                      ns: "companies",
-                                                                      name: user.fullName,
-                                                                  })
-                                                                : t("detail.usersCard.rowActions.reactivate", {
-                                                                      ns: "companies",
-                                                                      name: user.fullName,
-                                                                  })
-                                                        }
-                                                        onClick={() =>
-                                                            user.isActive
-                                                                ? setPendingDeactivate(user)
-                                                                : setPending({action: "reactivate", user})
-                                                        }
-                                                    >
-                                                        {user.isActive ? (
-                                                            <PauseCircle className="size-3.5" />
-                                                        ) : (
-                                                            <PlayCircle className="size-3.5" />
-                                                        )}
-                                                    </Button>
-                                                    <Button
-                                                        size="icon-sm"
-                                                        variant="ghost"
-                                                        aria-label={t("detail.usersCard.rowActions.resetPassword", {
-                                                            ns: "companies",
-                                                            name: user.fullName,
-                                                        })}
-                                                        onClick={() => setPending({action: "resetPassword", user})}
-                                                    >
-                                                        <KeyRound className="size-3.5" />
-                                                    </Button>
-                                                </div>
+                                                {userActions(user)}
                                             </TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
                             </Table>
+                            </>
                         )}
                     </CardContent>
                 </Card>

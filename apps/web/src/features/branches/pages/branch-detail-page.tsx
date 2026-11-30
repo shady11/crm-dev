@@ -100,18 +100,24 @@ export function BranchDetailPage() {
     const data = branch.data;
     const deactivated = isDeactivated(data);
 
+    const userStatus = (isActive: boolean) => (
+        <Badge variant="secondary" className={isActive ? "bg-emerald-500" : "bg-gray-400"}>
+            {isActive ? t("status.active", {ns: "users"}) : t("status.inactive", {ns: "users"})}
+        </Badge>
+    );
+
     return (
         <div className="space-y-6">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-1">
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                         <h2 className="text-2xl font-bold tracking-tight">{data.name}</h2>
                         <Badge variant="default" className={BRANCH_STATUS_BADGE_CLASSES[deactivated ? 1 : 0]}>
                             {deactivated ? t("status.deactivated") : t("status.active")}
                         </Badge>
                     </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Button asChild variant="ghost">
                         <Link to={paths.branches.root}>
                             <ArrowLeft className="size-3"/> {t("common:actions.back")}
@@ -174,7 +180,21 @@ export function BranchDetailPage() {
                                 </EmptyHeader>
                             </Empty>
                         ) : (
-                            <Table>
+                            <>
+                            {/* On phones a row per user instead of a table that's cut off. */}
+                            <div className="divide-y md:hidden">
+                                {data.users.map((user) => (
+                                    <div key={user.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+                                        <p className="truncate font-medium">{user.fullName}</p>
+                                        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                            {roleLabel(t, user.role.name)}
+                                            {userStatus(user.isActive)}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <Table className="hidden md:table">
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>{t("detail.usersCard.headers.name")}</TableHead>
@@ -190,17 +210,12 @@ export function BranchDetailPage() {
                                                 <div className="text-muted-foreground text-xs">{user.email}</div>
                                             </TableCell>
                                             <TableCell>{roleLabel(t, user.role.name)}</TableCell>
-                                            <TableCell>
-                                                <Badge variant={user.isActive ? "secondary" : "outline"}>
-                                                    {user.isActive
-                                                        ? t("status.active", {ns: "users"})
-                                                        : t("status.inactive", {ns: "users"})}
-                                                </Badge>
-                                            </TableCell>
+                                            <TableCell>{userStatus(user.isActive)}</TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
                             </Table>
+                            </>
                         )}
                     </CardContent>
                 </Card>
