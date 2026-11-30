@@ -147,7 +147,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent scrollFade className="gap-0">
+            <SidebarContent className="gap-0">
                 {/* Filtered by role so nobody is offered a link that RoleGuard
                     will bounce them straight back from. */}
                 <NavActivePill>
