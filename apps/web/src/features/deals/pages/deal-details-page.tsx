@@ -253,6 +253,77 @@ export function DealDetailsPage() {
         </Menu>
     );
 
+    // The header's actions, as menu items: the stage's next steps (buttons
+    // on desktop, in ⋮ on phones) and the rarer ones (always in ⋮).
+    const signBlocked = deal.discountApprovalStatus === "PENDING";
+    const stageItems = (
+        <>
+            {deal.status === "RESERVED" && canManage && (
+                <>
+                    <MenuItem value="sign" disabled={signBlocked} onSelect={() => setSignOpen(true)}>
+                        {t("detailsPage.signContract")}
+                    </MenuItem>
+                    {canAskForExtension ? (
+                        <MenuItem
+                            value="askExtension"
+                            disabled={actions.requestExtension.isPending || actions.requestExtension.isSuccess}
+                            onSelect={() => actions.requestExtension.mutate()}
+                        >
+                            {actions.requestExtension.isSuccess ? t("detailsPage.askedToExtend") : t("detailsPage.askToExtend")}
+                        </MenuItem>
+                    ) : (
+                        <MenuItem value="extend" disabled={!canExtend} onSelect={openExtendDialog}>
+                            {t("detailsPage.extendReservation")}
+                        </MenuItem>
+                    )}
+                </>
+            )}
+            {deal.status === "CONTRACT_SIGNED" && canManage && (
+                <MenuItem value="activate" onSelect={() => setActivateOpen(true)}>
+                    {t("detailsPage.activateDeal")}
+                </MenuItem>
+            )}
+            {deal.status === "ACTIVE" && canManagePayments && (
+                <>
+                    <MenuItem value="recordPayment" onSelect={openPaymentDialog}>
+                        {t("paymentsHistory.record")}
+                    </MenuItem>
+                    {deal.paymentSchedules.length === 0 && (
+                        <MenuItem value="schedule" onSelect={() => setScheduleOpen(true)}>
+                            {t("paymentSchedule.generate")}
+                        </MenuItem>
+                    )}
+                </>
+            )}
+        </>
+    );
+    const hasStageItems =
+        (deal.status === "RESERVED" && canManage) ||
+        (deal.status === "CONTRACT_SIGNED" && canManage) ||
+        (deal.status === "ACTIVE" && canManagePayments);
+    const hasMoreItems = isOpen && (canCancel || (deal.status === "ACTIVE" && canManage) || canChangeDiscount);
+    const moreItems = (
+        <>
+            {canChangeDiscount && (
+                <MenuItem value="discount" onSelect={() => setDiscountOpen(true)}>
+                    {t("requestDiscount.menuItem")}
+                </MenuItem>
+            )}
+            {canChangeDiscount && canCancel && <MenuSeparator />}
+            {deal.status === "ACTIVE" && canManage && (
+                <MenuItem value="complete" onSelect={() => actions.complete.mutate()}>
+                    {t("detailsPage.markCompleted")}
+                </MenuItem>
+            )}
+            {deal.status === "ACTIVE" && canManage && canCancel && <MenuSeparator />}
+            {canCancel && (
+                <MenuItem value="cancel" variant="destructive" onSelect={() => setCancelOpen(true)}>
+                    {t("detailsPage.cancelDeal")}
+                </MenuItem>
+            )}
+        </>
+    );
+
     return (
         <div className="space-y-6">
             {/* Header: who and what at a glance, and the one next step for this stage. */}
@@ -274,77 +345,76 @@ export function DealDetailsPage() {
                 }
                 actions={
                     <>
-                        {deal.status === "RESERVED" && canManage && (
-                            <>
-                                {canAskForExtension ? (
+                        {/* From md up the stage actions as buttons beside ⋮; on phones everything is in one ⋮ menu. */}
+                        <div className="hidden items-center gap-2 md:flex">
+                            {deal.status === "RESERVED" && canManage && (
+                                <>
+                                    {canAskForExtension ? (
+                                        <Button
+                                            variant="secondary"
+                                            disabled={actions.requestExtension.isPending || actions.requestExtension.isSuccess}
+                                            isLoading={actions.requestExtension.isPending}
+                                            title={t("detailsPage.askToExtendHint")}
+                                            onClick={() => actions.requestExtension.mutate()}
+                                        >
+                                            {actions.requestExtension.isSuccess ? t("detailsPage.askedToExtend") : t("detailsPage.askToExtend")}
+                                        </Button>
+                                    ) : (
+                                        <Button
+                                            variant="secondary"
+                                            disabled={!canExtend}
+                                            title={!canExtend ? t("detailsPage.extendUnavailable") : undefined}
+                                            onClick={openExtendDialog}
+                                        >
+                                            {t("detailsPage.extendReservation")}
+                                        </Button>
+                                    )}
                                     <Button
-                                        variant="secondary"
-                                        disabled={actions.requestExtension.isPending || actions.requestExtension.isSuccess}
-                                        isLoading={actions.requestExtension.isPending}
-                                        title={t("detailsPage.askToExtendHint")}
-                                        onClick={() => actions.requestExtension.mutate()}
+                                        onClick={() => setSignOpen(true)}
+                                        disabled={deal.discountApprovalStatus === "PENDING"}
+                                        title={deal.discountApprovalStatus === "PENDING" ? t("discountBanner.signBlocked") : undefined}
                                     >
-                                        {actions.requestExtension.isSuccess ? t("detailsPage.askedToExtend") : t("detailsPage.askToExtend")}
+                                        {t("detailsPage.signContract")}
                                     </Button>
-                                ) : (
-                                    <Button
-                                        variant="secondary"
-                                        disabled={!canExtend}
-                                        title={!canExtend ? t("detailsPage.extendUnavailable") : undefined}
-                                        onClick={openExtendDialog}
-                                    >
-                                        {t("detailsPage.extendReservation")}
+                                </>
+                            )}
+                            {deal.status === "CONTRACT_SIGNED" && canManage && (
+                                <Button onClick={() => setActivateOpen(true)}>
+                                    {t("detailsPage.activateDeal")}
+                                </Button>
+                            )}
+                            {deal.status === "ACTIVE" && canManagePayments && (
+                                deal.paymentSchedules.length === 0 ? (
+                                    <Button variant="secondary" onClick={() => setScheduleOpen(true)}>
+                                        {t("paymentSchedule.generate")}
                                     </Button>
-                                )}
-                                <Button
-                                    onClick={() => setSignOpen(true)}
-                                    disabled={deal.discountApprovalStatus === "PENDING"}
-                                    title={deal.discountApprovalStatus === "PENDING" ? t("discountBanner.signBlocked") : undefined}
-                                >
-                                    {t("detailsPage.signContract")}
-                                </Button>
-                            </>
-                        )}
-                        {deal.status === "CONTRACT_SIGNED" && canManage && (
-                            <Button onClick={() => setActivateOpen(true)}>
-                                {t("detailsPage.activateDeal")}
-                            </Button>
-                        )}
-                        {deal.status === "ACTIVE" && canManagePayments && (
-                            deal.paymentSchedules.length === 0 ? (
-                                <Button variant="secondary" onClick={() => setScheduleOpen(true)}>
-                                    {t("paymentSchedule.generate")}
-                                </Button>
-                            ) : null
-                        )}
-                        {deal.status === "ACTIVE" && canManagePayments && (
-                            <Button onClick={openPaymentDialog}>{t("paymentsHistory.record")}</Button>
-                        )}
-                        {isOpen && (canCancel || (deal.status === "ACTIVE" && canManage) || canChangeDiscount) && (
+                                ) : null
+                            )}
+                            {deal.status === "ACTIVE" && canManagePayments && (
+                                <Button onClick={openPaymentDialog}>{t("paymentsHistory.record")}</Button>
+                            )}
+                        </div>
+                        {hasMoreItems && (
                             <Menu>
                                 <MenuTrigger asChild>
-                                    <Button variant="outline" size="icon-sm" aria-label={t("detailsPage.moreActions")}>
+                                    <Button variant="outline" size="icon-sm" className="hidden md:inline-flex" aria-label={t("detailsPage.moreActions")}>
                                         <MoreVerticalIcon className="size-4" />
                                     </Button>
                                 </MenuTrigger>
-                                <MenuContent>
-                                    {canChangeDiscount && (
-                                        <MenuItem value="discount" onSelect={() => setDiscountOpen(true)}>
-                                            {t("requestDiscount.menuItem")}
-                                        </MenuItem>
-                                    )}
-                                    {canChangeDiscount && canCancel && <MenuSeparator />}
-                                    {deal.status === "ACTIVE" && canManage && (
-                                        <MenuItem value="complete" onSelect={() => actions.complete.mutate()}>
-                                            {t("detailsPage.markCompleted")}
-                                        </MenuItem>
-                                    )}
-                                    {deal.status === "ACTIVE" && canManage && canCancel && <MenuSeparator />}
-                                    {canCancel && (
-                                        <MenuItem value="cancel" variant="destructive" onSelect={() => setCancelOpen(true)}>
-                                            {t("detailsPage.cancelDeal")}
-                                        </MenuItem>
-                                    )}
+                                <MenuContent>{moreItems}</MenuContent>
+                            </Menu>
+                        )}
+                        {(hasStageItems || hasMoreItems) && (
+                            <Menu positioning={{placement: "bottom-end"}}>
+                                <MenuTrigger asChild>
+                                    <Button variant="outline" size="icon-sm" className="md:hidden" aria-label={t("detailsPage.moreActions")}>
+                                        <MoreVerticalIcon className="size-4" />
+                                    </Button>
+                                </MenuTrigger>
+                                <MenuContent className="w-60">
+                                    {stageItems}
+                                    {hasStageItems && hasMoreItems && <MenuSeparator />}
+                                    {moreItems}
                                 </MenuContent>
                             </Menu>
                         )}
