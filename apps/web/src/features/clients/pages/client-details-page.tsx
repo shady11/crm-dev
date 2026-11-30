@@ -1,11 +1,12 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Link, useParams} from "react-router-dom";
-import {ArrowLeftRight, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
+import {ArrowLeftRight, EllipsisVertical, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list.tsx";
@@ -113,23 +114,55 @@ export function ClientDetailsPage() {
                 }
                 actions={
                     <>
-                        {canTransferBranch && (
-                            <Button variant="secondary" onClick={() => setTransferOpen(true)}>
-                                <ArrowLeftRight className="size-3" />
-                                {t("moveDialog.title", { ns: "branches" })}
-                            </Button>
-                        )}
-                        {canReserve && (
-                            <Button variant="secondary" onClick={() => setReserveOpen(true)}>
-                                <LayoutGridIcon className="size-3" />
-                                {t("reserveUnit", { ns: "deals" })}
-                            </Button>
-                        )}
-                        {canEdit && (
-                            <Button variant="default" onClick={() => setEditOpen(true)}>
-                                <Pen className="size-3"/>
-                                {t("actions.edit", { ns: "common" })}
-                            </Button>
+                        {/* From md up the actions as buttons; on phones behind one ⋮ menu, as on the other detail pages. */}
+                        <div className="hidden items-center gap-2 md:flex">
+                            {canTransferBranch && (
+                                <Button variant="secondary" onClick={() => setTransferOpen(true)}>
+                                    <ArrowLeftRight className="size-3" />
+                                    {t("moveDialog.title", { ns: "branches" })}
+                                </Button>
+                            )}
+                            {canReserve && (
+                                <Button variant="secondary" onClick={() => setReserveOpen(true)}>
+                                    <LayoutGridIcon className="size-3" />
+                                    {t("reserveUnit", { ns: "deals" })}
+                                </Button>
+                            )}
+                            {canEdit && (
+                                <Button variant="default" onClick={() => setEditOpen(true)}>
+                                    <Pen className="size-3"/>
+                                    {t("actions.edit", { ns: "common" })}
+                                </Button>
+                            )}
+                        </div>
+                        {(canTransferBranch || canReserve || canEdit) && (
+                            <Menu positioning={{placement: "bottom-end"}}>
+                                <MenuTrigger asChild>
+                                    <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("actions.moreActions", { ns: "common" })}>
+                                        <EllipsisVertical className="size-4" />
+                                    </Button>
+                                </MenuTrigger>
+                                <MenuContent className="w-52">
+                                    {canEdit && (
+                                        <MenuItem value="edit" onClick={() => setEditOpen(true)}>
+                                            <Pen />
+                                            {t("actions.edit", { ns: "common" })}
+                                        </MenuItem>
+                                    )}
+                                    {canReserve && (
+                                        <MenuItem value="reserve" onClick={() => setReserveOpen(true)}>
+                                            <LayoutGridIcon />
+                                            {t("reserveUnit", { ns: "deals" })}
+                                        </MenuItem>
+                                    )}
+                                    {canTransferBranch && (
+                                        <MenuItem value="transfer" onClick={() => setTransferOpen(true)}>
+                                            <ArrowLeftRight />
+                                            {t("moveDialog.title", { ns: "branches" })}
+                                        </MenuItem>
+                                    )}
+                                </MenuContent>
+                            </Menu>
                         )}
                     </>
                 }
