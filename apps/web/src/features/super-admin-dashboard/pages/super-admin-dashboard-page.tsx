@@ -4,7 +4,6 @@ import {useTranslation} from "react-i18next";
 import {Building2Icon, PauseCircleIcon, PlayCircleIcon, ScrollTextIcon, UserCogIcon, UsersIcon} from "lucide-react";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {Empty, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
@@ -67,7 +66,7 @@ export function SuperAdminDashboardPage() {
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-                <Card className="border pt-0">
+                <Card className="min-w-0 border pt-0">
                     <CardHeader className="border-b py-4">
                         <CardTitle className="text-sm text-muted-foreground">
                             {t("activeImpersonations.title")}
@@ -88,36 +87,28 @@ export function SuperAdminDashboardPage() {
                                 </EmptyHeader>
                             </Empty>
                         ) : (
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>{t("activeImpersonations.table.superAdmin")}</TableHead>
-                                        <TableHead>{t("activeImpersonations.table.target")}</TableHead>
-                                        <TableHead>{t("activeImpersonations.table.company")}</TableHead>
-                                        <TableHead>{t("activeImpersonations.table.expiresAt")}</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {activeImpersonations.map((session) => {
-                                        const {date, time} = formatDate(session.expiresAt, i18n.language);
-                                        return (
-                                            <TableRow key={session.id}>
-                                                <TableCell className="text-sm">{session.superAdmin.email}</TableCell>
-                                                <TableCell className="text-sm">{session.targetUser.email}</TableCell>
-                                                <TableCell className="text-sm">{session.company.name}</TableCell>
-                                                <TableCell className="text-muted-foreground text-xs whitespace-nowrap">
-                                                    {date} {time}
-                                                </TableCell>
-                                            </TableRow>
-                                        );
-                                    })}
-                                </TableBody>
-                            </Table>
+                            <div className="flex flex-col divide-y">
+                                {/* A row per session, like Recent activity beside it (a table was clipped in the half-width card). */}
+                                {activeImpersonations.map((session) => {
+                                    const {date, time} = formatDate(session.expiresAt, i18n.language);
+                                    return (
+                                        <div key={session.id} className="space-y-0.5 py-2.5 text-sm first:pt-0 last:pb-0">
+                                            <p className="truncate font-medium">{session.targetUser.email}</p>
+                                            <p className="truncate text-muted-foreground text-xs">
+                                                {session.company.name} · {session.superAdmin.email}
+                                            </p>
+                                            <p className="text-muted-foreground text-xs tabular-nums">
+                                                {t("activeImpersonations.table.expiresAt")}: {date} {time}
+                                            </p>
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         )}
                     </CardContent>
                 </Card>
 
-                <Card className="border pt-0">
+                <Card className="min-w-0 border pt-0">
                     <CardHeader className="flex items-center justify-between border-b py-4">
                         <CardTitle className="text-sm text-muted-foreground">
                             {t("recentActivity.title")}
