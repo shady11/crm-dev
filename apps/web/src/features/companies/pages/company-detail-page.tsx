@@ -3,10 +3,11 @@ import {useState} from "react";
 import {Link, useNavigate, useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
-import {ArrowLeft, Eye, KeyRound, PauseCircle, Pencil, PlayCircle, Trash2} from "lucide-react";
+import {ArrowLeft, EllipsisVertical, Eye, KeyRound, PauseCircle, Pencil, PlayCircle, Trash2} from "lucide-react";
 import {useTranslation} from "react-i18next";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list.tsx";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
@@ -171,6 +172,39 @@ export function CompanyDetailPage() {
         </div>
     );
 
+    // Phones: a user's actions behind one ⋮ menu instead of three icon buttons.
+    const userMenu = (user: (typeof data.users)[number]) => (
+        <Menu positioning={{placement: "bottom-end"}}>
+            <MenuTrigger asChild>
+                <Button size="icon-sm" variant="ghost" aria-label={t("actions.moreActions", {ns: "common"})}>
+                    <EllipsisVertical className="size-4" />
+                </Button>
+            </MenuTrigger>
+            <MenuContent className="w-52">
+                {user.isActive ? (
+                    <MenuItem value="impersonate" onClick={() => setPendingImpersonate(user)}>
+                        <Eye />
+                        {t("detail.usersCard.confirmDialog.impersonate.confirm", {ns: "companies"})}
+                    </MenuItem>
+                ) : null}
+                <MenuItem value="resetPassword" onClick={() => setPending({action: "resetPassword", user})}>
+                    <KeyRound />
+                    {t("detail.usersCard.confirmDialog.resetPassword.confirm", {ns: "companies"})}
+                </MenuItem>
+                <MenuItem
+                    value="toggle"
+                    variant={user.isActive ? "destructive" : "default"}
+                    onClick={() => (user.isActive ? setPendingDeactivate(user) : setPending({action: "reactivate", user}))}
+                >
+                    {user.isActive ? <PauseCircle /> : <PlayCircle />}
+                    {user.isActive
+                        ? t("detail.usersCard.confirmDialog.deactivate.confirm", {ns: "companies"})
+                        : t("detail.usersCard.confirmDialog.reactivate.confirm", {ns: "companies"})}
+                </MenuItem>
+            </MenuContent>
+        </Menu>
+    );
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -193,31 +227,62 @@ export function CompanyDetailPage() {
                             {t("actions.back", {ns: "common"})}
                         </Link>
                     </Button>
-                    <Button variant="outline" size="sm" onClick={() => actions.request("edit", data)}>
-                        <Pencil className="size-3.5" />
-                        {t("detail.actions.edit", {ns: "companies"})}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => actions.request(suspended ? "resume" : "suspend", data)}
-                    >
-                        {suspended ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
-                        {suspended
-                            ? t("confirmDialog.resume.confirm", {ns: "companies"})
-                            : t("confirmDialog.suspend.confirm", {ns: "companies"})}
-                    </Button>
-                    {/* SA-3: only a suspended company can be deleted. */}
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={!suspended}
-                        title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {ns: "companies", name: data.name})}
-                        onClick={() => actions.request("delete", data)}
-                    >
-                        <Trash2 className="text-destructive size-3.5" />
-                        {t("confirmDialog.delete.confirm", {ns: "companies"})}
-                    </Button>
+                    {/* From md up the actions as buttons; on phones behind one ⋮ menu. */}
+                    <div className="hidden items-center gap-2 md:flex">
+                        <Button variant="outline" size="sm" onClick={() => actions.request("edit", data)}>
+                            <Pencil className="size-3.5" />
+                            {t("detail.actions.edit", {ns: "companies"})}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => actions.request(suspended ? "resume" : "suspend", data)}
+                        >
+                            {suspended ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
+                            {suspended
+                                ? t("confirmDialog.resume.confirm", {ns: "companies"})
+                                : t("confirmDialog.suspend.confirm", {ns: "companies"})}
+                        </Button>
+                        {/* SA-3: only a suspended company can be deleted. */}
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={!suspended}
+                            title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {ns: "companies", name: data.name})}
+                            onClick={() => actions.request("delete", data)}
+                        >
+                            <Trash2 className="text-destructive size-3.5" />
+                            {t("confirmDialog.delete.confirm", {ns: "companies"})}
+                        </Button>
+                    </div>
+                    <Menu positioning={{placement: "bottom-end"}}>
+                        <MenuTrigger asChild>
+                            <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("actions.moreActions", {ns: "common"})}>
+                                <EllipsisVertical className="size-4" />
+                            </Button>
+                        </MenuTrigger>
+                        <MenuContent className="w-44">
+                            <MenuItem value="edit" onClick={() => actions.request("edit", data)}>
+                                <Pencil />
+                                {t("detail.actions.edit", {ns: "companies"})}
+                            </MenuItem>
+                            <MenuItem value="suspend" onClick={() => actions.request(suspended ? "resume" : "suspend", data)}>
+                                {suspended ? <PlayCircle /> : <PauseCircle />}
+                                {suspended
+                                    ? t("confirmDialog.resume.confirm", {ns: "companies"})
+                                    : t("confirmDialog.suspend.confirm", {ns: "companies"})}
+                            </MenuItem>
+                            <MenuItem
+                                value="delete"
+                                variant="destructive"
+                                disabled={!suspended}
+                                onClick={() => actions.request("delete", data)}
+                            >
+                                <Trash2 />
+                                {t("confirmDialog.delete.confirm", {ns: "companies"})}
+                            </MenuItem>
+                        </MenuContent>
+                    </Menu>
                 </div>
             </div>
 
@@ -295,7 +360,7 @@ export function CompanyDetailPage() {
                                                 {userStatus(user.isActive)}
                                             </div>
                                         </div>
-                                        {userActions(user)}
+                                        {userMenu(user)}
                                     </div>
                                 ))}
                             </div>
