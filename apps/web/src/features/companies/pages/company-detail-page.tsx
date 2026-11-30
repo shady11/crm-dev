@@ -220,13 +220,12 @@ export function CompanyDetailPage() {
                     <>
                         {/* From md up the actions as buttons; on phones behind one ⋮ menu. */}
                         <div className="hidden items-center gap-2 md:flex">
-                            <Button variant="outline" size="sm" onClick={() => actions.request("edit", data)}>
+                            <Button onClick={() => actions.request("edit", data)}>
                                 <Pencil className="size-3.5" />
                                 {t("detail.actions.edit", {ns: "companies"})}
                             </Button>
                             <Button
-                                variant="outline"
-                                size="sm"
+                                variant={suspended ? "secondary" : "destructive"}
                                 onClick={() => actions.request(suspended ? "resume" : "suspend", data)}
                             >
                                 {suspended ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
@@ -236,13 +235,12 @@ export function CompanyDetailPage() {
                             </Button>
                             {/* SA-3: only a suspended company can be deleted. */}
                             <Button
-                                variant="outline"
-                                size="sm"
+                                variant="destructive"
                                 disabled={!suspended}
                                 title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {ns: "companies", name: data.name})}
                                 onClick={() => actions.request("delete", data)}
                             >
-                                <Trash2 className="text-destructive size-3.5" />
+                                <Trash2 className="size-3.5" />
                                 {t("confirmDialog.delete.confirm", {ns: "companies"})}
                             </Button>
                         </div>

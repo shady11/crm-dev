@@ -128,7 +128,7 @@ export function BranchDetailPage() {
                                     {t("detail.edit")}
                                 </Button>
                                 <Button
-                                    variant="destructive"
+                                    variant={deactivated ? "secondary" : "destructive"}
                                     onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
                                 >
                                     {deactivated ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
