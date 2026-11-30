@@ -35,6 +35,8 @@ export const FEATURE_PERMISSIONS = {
     // The currency/locale/timezone options tenants can be assigned — a
     // platform-wide pool the company forms' pickers are built from.
     settingOptions: "setting_options.manage",
+    // Billing plans and which company is on which.
+    plans: "plans.manage",
     auditLog: "audit_log.view",
     // A tenant's own login activity — distinct from `auditLog` above (the
     // platform-wide trail, SUPER_ADMIN only). Granted to COMPANY_ADMIN by
@@ -72,6 +74,7 @@ const SUPER_ADMIN_FEATURES: readonly Feature[] = [
     "superAdminDashboard",
     "companies",
     "settingOptions",
+    "plans",
     "auditLog",
     "rolesPermissions",
 ];

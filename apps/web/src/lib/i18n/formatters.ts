@@ -18,6 +18,12 @@ const DEFAULT_CURRENCY = "KGS"; // matches Company.currency's own schema default
 const CURRENCY_SIGNS: Record<string, string> = {
     KGS: "\u20C0",
 };
+/** "1,490 ⃀" / "1,490 USD": an amount in a currency other than the company's own. */
+export function formatMoneyIn(value: number | string, currency: string): string {
+    const amount = new Intl.NumberFormat("en-US", {maximumFractionDigits: 2}).format(Number(value));
+    return `${amount} ${CURRENCY_SIGNS[currency] ?? currency}`;
+}
+
 const DEFAULT_LOCALE = "ru-RU"; // primary target market language, not a browser guess
 
 /**

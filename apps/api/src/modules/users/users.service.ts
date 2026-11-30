@@ -23,6 +23,7 @@ import {resolveOrderBy} from "@/common/utils/sort.util";
 import {canActorSeeUser} from "@/modules/users/users.constants";
 import {activityText} from "@/modules/activities/activity-templates";
 import {HandoverService} from "@/modules/team/handover.service";
+import {PlanLimitsService} from "@/modules/plans/plan-limits.service";
 
 const USER_SAFE_SELECT = {
     id: true,
@@ -47,6 +48,7 @@ export class UsersService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly moduleRef: ModuleRef,
+        private readonly planLimits: PlanLimitsService,
     ) {}
 
     /**
@@ -248,6 +250,8 @@ export class UsersService {
 
         await this.ensureBranchAssignmentValid(user.companyId, role, dto.branchId);
 
+        await this.planLimits.assertCanAddUser(user.companyId);
+
         const passwordHash = await bcrypt.hash(dto.password, 10);
 
         const created = await this.prisma.user.create({
@@ -311,6 +315,10 @@ export class UsersService {
         const roleChanged = dto.roleId !== undefined && dto.roleId !== target.roleId;
         const beingDeactivated = dto.isActive === false && target.isActive === true;
         const beingReactivated = dto.isActive === true && target.isActive === false;
+
+        if (beingReactivated) {
+            await this.planLimits.assertCanAddUser(user.companyId);
+        }
         const changes = diffChangedFields(dto, target, ["fullName", "email", "phone"]);
 
         const updated = await this.prisma.user.update({

@@ -21,6 +21,7 @@ import {
   PaymentRegisterQueryDto,
   ReceivablesQueryDto,
 } from '../dto/payments/payment-register-query.dto';
+import {RequireFeature} from '@/modules/plans/plan-feature.guard';
 
 const XLSX_CONTENT_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -41,6 +42,7 @@ export class PaymentsController {
     return this.register.findAll(user, query);
   }
 
+  @RequireFeature('excel_export')
   @Get('export')
   async export(
     @CurrentUser() user: AuthUser,
@@ -59,6 +61,7 @@ export class PaymentsController {
     return new StreamableFile(buffer);
   }
 
+  @RequireFeature('excel_export')
   @Get('receivables/export')
   async exportReceivables(
     @CurrentUser() user: AuthUser,

@@ -1,7 +1,7 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Building2, CalendarClock, ScrollText} from "lucide-react";
+import {Building2, CalendarClock, ScrollText, WalletCards} from "lucide-react";
 import {SettingsLayout, SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {useSettingsSection} from "@/components/shared/use-settings-section.ts";
 import {Button} from "@/components/ui/button.tsx";
@@ -14,6 +14,7 @@ import {
     type UpdateOwnCompanyPayload,
 } from "@/features/companies/api/companies.api.ts";
 import {SettingOptionSelect} from "@/features/setting-options/components/setting-option-select.tsx";
+import {OwnPlanSection} from "@/features/plans/components/own-plan-section.tsx";
 
 const EMPTY: UpdateOwnCompanyPayload = {name: "", currency: "", locale: "", timezone: ""};
 
@@ -66,7 +67,7 @@ const EMPTY_LEGAL: LegalForm = {
     bankName: "", bankAccount: "", bankBic: "",
 };
 
-const SECTION_IDS = ["general", "reservations", "legal"] as const;
+const SECTION_IDS = ["general", "reservations", "legal", "plan"] as const;
 
 export function CompanySettingsPage() {
     const {t} = useTranslation("settings");
@@ -156,6 +157,7 @@ export function CompanySettingsPage() {
                     {id: "general", label: t("page.formTitle"), icon: Building2},
                     {id: "reservations", label: t("reservations.title"), icon: CalendarClock},
                     {id: "legal", label: t("legal.title"), icon: ScrollText},
+                    {id: "plan", label: t("own.title", {ns: "plans"}), icon: WalletCards},
                 ]}
                 activeSection={activeSection}
                 onSelect={selectSection}
@@ -305,6 +307,7 @@ export function CompanySettingsPage() {
                         </Button>
                     </form>
                 )}
+                {activeSection === "plan" && <OwnPlanSection />}
             </SettingsLayout>
         </div>
     );

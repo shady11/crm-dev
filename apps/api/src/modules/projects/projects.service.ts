@@ -8,10 +8,14 @@ import {UpdateProjectDto} from "@/modules/projects/dto/update-project.dto";
 import {ACTIVE_DEAL_STATUSES} from "@/modules/deals/deal.constants";
 import {diffChangedFields} from "@/common/utils/activity-diff.util";
 import {activityText} from "@/modules/activities/activity-templates";
+import {PlanLimitsService, takesProjectSlot} from "@/modules/plans/plan-limits.service";
 
 @Injectable()
 export class ProjectsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        private readonly planLimits: PlanLimitsService,
+    ) {}
 
     /**
      * Records a company-scoped project activity — same pattern as
@@ -160,11 +164,16 @@ export class ProjectsService {
 
         await this.ensureProjectNameIsUniqueInsideCompany(dto.name, user.companyId);
 
+        const status = dto.status ?? ProjectStatus.DRAFT;
+        if (takesProjectSlot(status)) {
+            await this.planLimits.assertCanAddProject(user.companyId);
+        }
+
         const created = await this.prisma.project.create({
             data: {
                 name: dto.name,
                 address: dto.address,
-                status: dto.status ?? ProjectStatus.DRAFT,
+                status,
                 handoverDate: dto.handoverDate ? new Date(dto.handoverDate) : null,
                 companyId: user.companyId,
             },
@@ -198,6 +207,12 @@ export class ProjectsService {
         }
 
         const statusChanged = dto.status !== undefined && dto.status !== existing.status;
+
+        // Only a project moving into sale takes a new slot; one already in
+        // sale (PLANNING → ACTIVE, say) keeps the one it has.
+        if (statusChanged && takesProjectSlot(dto.status) && !takesProjectSlot(existing.status)) {
+            await this.planLimits.assertCanAddProject(user.companyId);
+        }
         const changes = diffChangedFields(dto, existing, ["name", "address"]);
 
         const updated = await this.prisma.project.update({

@@ -26,6 +26,12 @@ enum AuditAction {
   LOGIN_FAILED
 
   COMPANY_SETTINGS_UPDATED
+
+  PLAN_CREATED
+  PLAN_UPDATED
+  PLAN_DELETED
+  SUBSCRIPTION_UPDATED
+  SUBSCRIPTION_REMOVED
 }
 
 // A platform-operator audit trail, separate from Activity (which is a

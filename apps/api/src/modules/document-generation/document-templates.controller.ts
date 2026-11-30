@@ -20,6 +20,7 @@ import { DocumentType } from '@/generated/prisma/client';
 import { DocumentTemplatesService } from './document-templates.service';
 import { UpsertDocumentTemplateDto } from './dto/upsert-document-template.dto';
 import { PreviewDocumentTemplateDto } from './dto/preview-document-template.dto';
+import {RequireFeature} from '@/modules/plans/plan-feature.guard';
 
 @UseGuards(JwtAuthGuard, CompanyGuard, PermissionsGuard)
 @RequirePermissions('documents.manage_templates')
@@ -66,6 +67,7 @@ export class DocumentTemplatesController {
     return this.templatesService.findByType(user, type);
   }
 
+  @RequireFeature('custom_document_templates')
   @Put()
   upsert(
     @CurrentUser() user: AuthUser,

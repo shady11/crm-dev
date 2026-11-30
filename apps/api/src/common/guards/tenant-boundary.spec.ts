@@ -26,6 +26,7 @@ describe("tenant boundary", () => {
         "audit-log": "SUPER_ADMIN platform-wide audit trail, not data inside a tenant",
         impersonation: "acts on behalf of a SUPER_ADMIN, who has no companyId of their own",
         "setting-options": "platform-wide currency/locale/timezone pool, not data inside a tenant",
+        plans: "SUPER_ADMIN plan catalog and subscriptions; GET /plans/me reads only the caller's own companyId",
         rbac: "spans system, global-custom and tenant-custom roles; scoped internally by RbacService instead",
     };
 
@@ -112,6 +113,7 @@ describe("branch boundary", () => {
         "audit-log": "SUPER_ADMIN platform-wide audit trail, not data inside a tenant",
         impersonation: "acts on behalf of a SUPER_ADMIN, who has no companyId of their own",
         "setting-options": "platform-wide currency/locale/timezone pool, not data inside a tenant",
+        plans: "SUPER_ADMIN plan catalog and subscriptions; GET /plans/me reads only the caller's own companyId",
 
         branches: "manages the branches themselves, not branch-scoped data",
         users: "branch assignment is a field on User; reads narrow a branch-scoped role to its own branch inside UsersService",

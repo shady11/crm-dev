@@ -1,0 +1,131 @@
+// Billing plans the platform operator sells, and which plan each tenant is on.
+//
+// Every field of a Plan is editable from the super-admin Plans screen; nothing
+// about a plan is hardcoded except the catalog of feature keys it can switch on
+// (see src/modules/plans/plan-features.ts), since each key gates real code.
+//
+// A Company with no Subscription row is unrestricted. That keeps every tenant
+// that existed before plans did working exactly as before until the operator
+// puts it on a plan.
+
+enum BillingCycle {
+  MONTHLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+model Plan {
+  id String @id @default(uuid())
+
+  name        String  @unique
+  description String?
+
+  // Prices are list prices in `currency`. priceYearly is the whole year's
+  // price, so a yearly discount is whatever the operator makes it.
+  priceMonthly Decimal @db.Decimal(12, 2)
+  priceYearly  Decimal @db.Decimal(12, 2)
+  currency     String  @default("USD")
+
+  // null = unlimited. Projects count only while they take a sales slot
+  // (PLANNING, ACTIVE, PAUSED); users count only while active. See
+  // PlanLimitsService.
+  maxProjects Int?
+  maxUsers    Int?
+
+  // Price of one extra project slot / user seat per month on top of the
+  // plan's limit. null = the plan can't be extended, only upgraded.
+  extraProjectPrice Decimal? @db.Decimal(12, 2)
+  extraUserPrice    Decimal? @db.Decimal(12, 2)
+
+  // Keys from PLAN_FEATURES — what @RequireFeature() checks.
+  features String[] @default([])
+
+  // Free-text selling points ("Chat support", "Onboarding call"), shown on
+  // the plan card. Not enforced by anything.
+  highlights String[] @default([])
+
+  // An inactive plan can't be given to another company; the ones already on
+  // it keep it.
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  subscriptions Subscription[]
+  requests      PlanRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Subscription {
+  id String @id @default(uuid())
+
+  companyId String  @unique
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  status       SubscriptionStatus @default(ACTIVE)
+  billingCycle BillingCycle       @default(MONTHLY)
+
+  // Add-ons bought on top of the plan's own limits.
+  extraProjects Int @default(0)
+  extraUsers    Int @default(0)
+
+  // Paid-up-to (or trial-ends) date. Informational for now: nothing
+  // suspends a tenant on it automatically.
+  currentPeriodEnd DateTime?
+
+  note String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([planId])
+}
+
+enum PlanRequestStatus {
+  PENDING
+  // The operator put the company on the requested plan.
+  APPROVED
+  DISMISSED
+  // Withdrawn by the company, or replaced by a newer request.
+  CANCELED
+}
+
+// A company asking to move to another plan, from its Compare plans view.
+// Nothing changes until the operator assigns the plan; doing so approves
+// the company's pending request for it (see PlansService.upsertSubscription).
+// A company has at most one PENDING request at a time.
+model PlanRequest {
+  id String @id @default(uuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  requestedById String
+  requestedBy   User   @relation("PlanRequestRequestedBy", fields: [requestedById], references: [id])
+
+  message String?
+
+  status PlanRequestStatus @default(PENDING)
+
+  // The operator who approved or dismissed it. Plain id: kept readable in
+  // the audit log, no relation needed for display.
+  resolvedById String?
+  resolvedAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([companyId, status])
+}

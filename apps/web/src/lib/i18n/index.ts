@@ -24,6 +24,7 @@ import auditLogEn from "./locales/en/auditLog.json";
 import activitiesEn from "./locales/en/activities.json";
 import settingsEn from "./locales/en/settings.json";
 import settingOptionsEn from "./locales/en/settingOptions.json";
+import plansEn from "./locales/en/plans.json";
 import rbacEn from "./locales/en/rbac.json";
 import superAdminDashboardEn from "./locales/en/superAdminDashboard.json";
 
@@ -49,6 +50,7 @@ import auditLogRu from "./locales/ru/auditLog.json";
 import activitiesRu from "./locales/ru/activities.json";
 import settingsRu from "./locales/ru/settings.json";
 import settingOptionsRu from "./locales/ru/settingOptions.json";
+import plansRu from "./locales/ru/plans.json";
 import rbacRu from "./locales/ru/rbac.json";
 import superAdminDashboardRu from "./locales/ru/superAdminDashboard.json";
 
@@ -74,6 +76,7 @@ import auditLogKy from "./locales/ky/auditLog.json";
 import activitiesKy from "./locales/ky/activities.json";
 import settingsKy from "./locales/ky/settings.json";
 import settingOptionsKy from "./locales/ky/settingOptions.json";
+import plansKy from "./locales/ky/plans.json";
 import rbacKy from "./locales/ky/rbac.json";
 import superAdminDashboardKy from "./locales/ky/superAdminDashboard.json";
 
@@ -101,6 +104,7 @@ export const resources = {
         activities: activitiesEn,
         settings: settingsEn,
         settingOptions: settingOptionsEn,
+        plans: plansEn,
         rbac: rbacEn,
         superAdminDashboard: superAdminDashboardEn,
     },
@@ -127,6 +131,7 @@ export const resources = {
         activities: activitiesRu,
         settings: settingsRu,
         settingOptions: settingOptionsRu,
+        plans: plansRu,
         rbac: rbacRu,
         superAdminDashboard: superAdminDashboardRu,
     },
@@ -153,6 +158,7 @@ export const resources = {
         activities: activitiesKy,
         settings: settingsKy,
         settingOptions: settingOptionsKy,
+        plans: plansKy,
         rbac: rbacKy,
         superAdminDashboard: superAdminDashboardKy,
     },

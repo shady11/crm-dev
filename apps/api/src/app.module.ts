@@ -34,6 +34,7 @@ import {ActivitiesModule} from "@/modules/activities/activities.module";
 import {ImpersonationAuditInterceptor} from "@/common/interceptors/impersonation-audit.interceptor";
 import {PasswordChangeInterceptor} from "@/common/interceptors/password-change.interceptor";
 import {RbacModule} from "@/modules/rbac/rbac.module";
+import {PlansModule} from "@/modules/plans/plans.module";
 
 @Module({
   imports: [
@@ -62,6 +63,9 @@ import {RbacModule} from "@/modules/rbac/rbac.module";
       // SessionValidationService depends on it to compute a request's
       // effective permissions.
       RbacModule,
+      // Billing plans and their limits. Global: projects, users and
+      // @RequireFeature() on several controllers check them.
+      PlansModule,
       AuthModule,
       UsersModule,
       BranchesModule,

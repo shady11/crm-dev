@@ -129,6 +129,9 @@ export const PERMISSIONS_CATALOG: PermissionDefinition[] = [
     ...group("setting_options", {
         manage: "Manage currency/locale/timezone options",
     }),
+    ...group("plans", {
+        manage: "Manage billing plans and which plan each company is on",
+    }),
     ...group("audit_log", {
         view: "View the platform audit log",
         view_own: "View this company's own login activity",
@@ -152,6 +155,7 @@ export const PLATFORM_ONLY_PERMISSION_KEYS: readonly string[] = [
     "companies.manage",
     "setting_options.manage",
     "audit_log.view",
+    "plans.manage",
 ];
 
 export function isPlatformOnlyPermission(key: string): boolean {

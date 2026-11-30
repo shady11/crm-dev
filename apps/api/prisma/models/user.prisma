@@ -69,6 +69,8 @@ model User {
 
   auditLogs AuditLog[] @relation("AuditLogActor")
 
+  planRequests PlanRequest[] @relation("PlanRequestRequestedBy")
+
   impersonationsStarted  ImpersonationSession[] @relation("ImpersonationsStarted")
   impersonationsReceived ImpersonationSession[] @relation("ImpersonationsReceived")
 

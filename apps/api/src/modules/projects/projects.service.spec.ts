@@ -3,6 +3,9 @@ import {ProjectStatus} from '@/generated/prisma/client';
 import {AuthUser} from '@/common/types/auth-user.type';
 import {ProjectsService} from './projects.service';
 
+// These tests are about the services' own rules; plan limits have their own spec.
+const NO_PLAN_LIMITS = {assertCanAddProject: jest.fn(), assertCanAddUser: jest.fn()} as any;
+
 /**
  * ProjectsService: name uniqueness scoped per-company, and remove()'s guard
  * against deleting a project that still has blocks or units attached —
@@ -40,7 +43,7 @@ describe('ProjectsService', () => {
             },
         };
 
-        const service = new ProjectsService(prisma as any);
+        const service = new ProjectsService(prisma as any, NO_PLAN_LIMITS);
         return {service, prisma};
     }
 

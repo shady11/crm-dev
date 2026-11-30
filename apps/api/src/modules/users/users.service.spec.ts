@@ -3,6 +3,9 @@ import {AuthUser} from "@/common/types/auth-user.type";
 import {PrismaService} from "@/database/prisma.service";
 import {UsersService} from "./users.service";
 
+// These tests are about the services' own rules; plan limits have their own spec.
+const NO_PLAN_LIMITS = {assertCanAddProject: jest.fn(), assertCanAddUser: jest.fn()} as any;
+
 /**
  * Guards the privilege boundary: a COMPANY_ADMIN administers their own company
  * and must never be able to reach a SUPER_ADMIN — not by creating one, not by
@@ -77,7 +80,7 @@ describe("UsersService — role boundaries", () => {
                 create: jest.fn().mockResolvedValue({id: "activity-1"}),
             },
         };
-        return {service: new UsersService(prisma as unknown as PrismaService, {get: jest.fn()} as any), prisma};
+        return {service: new UsersService(prisma as unknown as PrismaService, {get: jest.fn()} as any, NO_PLAN_LIMITS), prisma};
     };
 
     describe("create", () => {
@@ -274,7 +277,7 @@ describe("UsersService — handing work over when a user leaves or moves (CA-B1,
         const handover = {handOver: jest.fn().mockResolvedValue({leads: 2, deals: 1, tasks: 4})};
         const moduleRef = {get: jest.fn().mockReturnValue(handover)};
 
-        return {service: new UsersService(prisma as unknown as PrismaService, moduleRef as any), prisma, handover};
+        return {service: new UsersService(prisma as unknown as PrismaService, moduleRef as any, NO_PLAN_LIMITS), prisma, handover};
     };
 
     it("reports the open leads, active deals and open tasks that would move", async () => {
