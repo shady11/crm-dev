@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {useParams, useSearchParams} from "react-router-dom";
 import {CalendarIcon, FileTextIcon, MoreVerticalIcon} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
@@ -458,27 +459,30 @@ export function DealDetailsPage() {
                 a right-hand column live in the Overview tab, tasks in Tasks. */}
             <div className="min-w-0">
                     <Tabs value={tab} onValueChange={({ value }) => setTab(value)} className="gap-4">
-                        <TabsList variant="page" className="max-w-full justify-start overflow-x-auto">
-                            <TabsTrigger value="overview" className="grow-0 px-3">
-                                {t("tabs.overview")}
-                            </TabsTrigger>
-                            <TabsTrigger value="payments" className="grow-0 px-3">
-                                {t("tabs.payments")}
-                                <TabCount count={deal.payments.length} />
-                            </TabsTrigger>
-                            <TabsTrigger value="documents" className="grow-0 px-3">
-                                {t("tabs.documents")}
-                                <TabCount count={documentsCount} />
-                            </TabsTrigger>
-                            <TabsTrigger value="tasks" className="grow-0 px-3">
-                                {t("tabs.tasks")}
-                                <TabCount count={dealTasks.length} />
-                            </TabsTrigger>
-                            <TabsTrigger value="activity" className="grow-0 px-3">
-                                {t("tabs.activity")}
-                                <TabCount count={deal.activities.length} />
-                            </TabsTrigger>
-                        </TabsList>
+                        {/* Scrolls sideways on a phone, in ScrollArea like the other tab strips. */}
+                        <ScrollArea className="max-w-full">
+                            <TabsList variant="page" className="justify-start">
+                                <TabsTrigger value="overview" className="grow-0 px-3">
+                                    {t("tabs.overview")}
+                                </TabsTrigger>
+                                <TabsTrigger value="payments" className="grow-0 px-3">
+                                    {t("tabs.payments")}
+                                    <TabCount count={deal.payments.length} />
+                                </TabsTrigger>
+                                <TabsTrigger value="documents" className="grow-0 px-3">
+                                    {t("tabs.documents")}
+                                    <TabCount count={documentsCount} />
+                                </TabsTrigger>
+                                <TabsTrigger value="tasks" className="grow-0 px-3">
+                                    {t("tabs.tasks")}
+                                    <TabCount count={dealTasks.length} />
+                                </TabsTrigger>
+                                <TabsTrigger value="activity" className="grow-0 px-3">
+                                    {t("tabs.activity")}
+                                    <TabCount count={deal.activities.length} />
+                                </TabsTrigger>
+                            </TabsList>
+                        </ScrollArea>
 
                         <TabsContent value="overview">
                             <DealDetailsSidebar

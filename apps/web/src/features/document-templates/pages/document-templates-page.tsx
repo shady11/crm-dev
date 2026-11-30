@@ -189,14 +189,16 @@ export function DocumentTemplatesPage() {
             {/* Document type tabs, with this template's status and versions beside them. */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Tabs value={type} onValueChange={({value}) => setType(value as TemplateType)}>
-                    <TabsList variant="page" className="max-w-full justify-start overflow-x-auto">
-                        {TEMPLATE_TYPES.map((value) => (
-                            <TabsTrigger key={value} value={value} className="grow-0 px-3">
-                                {t(TYPE_LABEL_KEYS[value])}
-                                {drafts[value] && <span className="bg-primary size-1.5 rounded-full" aria-label={t("templates.unsaved")} />}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
+                    <ScrollArea className="max-w-full">
+                        <TabsList variant="page" className="justify-start">
+                            {TEMPLATE_TYPES.map((value) => (
+                                <TabsTrigger key={value} value={value} className="grow-0 px-3">
+                                    {t(TYPE_LABEL_KEYS[value])}
+                                    {drafts[value] && <span className="bg-primary size-1.5 rounded-full" aria-label={t("templates.unsaved")} />}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </ScrollArea>
                 </Tabs>
                 {!editorQuery.isLoading && data && draft && (
                     <StatusBar
@@ -227,14 +229,17 @@ export function DocumentTemplatesPage() {
                             </label>
 
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Tabs value={mode} onValueChange={({value}) => setMode(value as Mode)}>
-                                    <TabsList>
-                                        {MODES.map((value) => (
-                                            <TabsTrigger key={value} value={value}>
-                                                {t(`templates.modes.${value}`)}
-                                            </TabsTrigger>
-                                        ))}
-                                    </TabsList>
+                                <Tabs value={mode} onValueChange={({value}) => setMode(value as Mode)} className="min-w-0 max-w-full">
+                                    {/* Scrolls sideways where the three modes don't fit (a phone in Kyrgyz). */}
+                                    <ScrollArea>
+                                        <TabsList>
+                                            {MODES.map((value) => (
+                                                <TabsTrigger key={value} value={value}>
+                                                    {t(`templates.modes.${value}`)}
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </ScrollArea>
                                 </Tabs>
                                 <span className="text-muted-foreground flex items-center gap-2 text-xs">
                                     {previewQuery.isFetching && <Spinner className="size-3.5" />}

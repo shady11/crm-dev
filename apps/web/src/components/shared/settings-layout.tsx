@@ -1,6 +1,7 @@
-import type {ReactNode} from "react";
+import {type ReactNode, useEffect, useRef} from "react";
 import type {LucideIcon} from "lucide-react";
 import {Card} from "@/components/ui/card.tsx";
+import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {cn} from "@/lib/utils";
 
 export type SettingsSectionItem<T extends string> = {id: T; label: string; icon: LucideIcon};
@@ -14,31 +15,40 @@ type SettingsLayoutProps<T extends string> = {
 
 /** Section menu beside a content card — shared by the settings and profile pages. */
 export function SettingsLayout<T extends string>({sections, activeSection, onSelect, children}: SettingsLayoutProps<T>) {
+    const navRef = useRef<HTMLElement>(null);
+
+    // On a phone the menu is a row that scrolls sideways; keep the open section in view.
+    useEffect(() => {
+        navRef.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({block: "nearest", inline: "nearest"});
+    }, [activeSection]);
+
     return (
         <div className="grid max-w-5xl items-start gap-6 md:grid-cols-[220px_1fr]">
-            <Card className="p-2 py-2">
-                <nav className="flex gap-1 overflow-x-auto md:flex-col">
-                    {sections.map(({id, label, icon: Icon}) => (
-                        <button
-                            key={id}
-                            type="button"
-                            onClick={() => onSelect(id)}
-                            aria-current={activeSection === id ? "page" : undefined}
-                            className={cn(
-                                "flex shrink-0 items-center gap-2 rounded-[6px] px-3 py-2 text-left text-sm font-medium transition-colors",
-                                activeSection === id
-                                    ? "seg-thumb font-semibold text-foreground [&>svg]:text-primary"
-                                    : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                            )}
-                        >
-                            <Icon className="size-4" />
-                            {label}
-                        </button>
-                    ))}
-                </nav>
+            <Card className="min-w-0 p-2 py-2">
+                <ScrollArea>
+                    <nav ref={navRef} className="flex gap-1 md:flex-col">
+                        {sections.map(({id, label, icon: Icon}) => (
+                            <button
+                                key={id}
+                                type="button"
+                                onClick={() => onSelect(id)}
+                                aria-current={activeSection === id ? "page" : undefined}
+                                className={cn(
+                                    "flex shrink-0 items-center gap-2 rounded-[6px] px-3 py-2 text-left text-sm font-medium transition-colors",
+                                    activeSection === id
+                                        ? "seg-thumb font-semibold text-foreground [&>svg]:text-primary"
+                                        : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                                )}
+                            >
+                                <Icon className="size-4" />
+                                {label}
+                            </button>
+                        ))}
+                    </nav>
+                </ScrollArea>
             </Card>
 
-            <Card className="px-6">{children}</Card>
+            <Card className="min-w-0 px-6">{children}</Card>
         </div>
     );
 }
