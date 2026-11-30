@@ -1,4 +1,5 @@
 import {useState} from "react";
+import type {UpdateUnitPayload} from "@/features/units/types/unit-payload.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {MoreVertical} from "lucide-react";
 import {Button} from "@/components/ui/button.tsx";
@@ -56,7 +57,7 @@ export function UnitTable({ units }: UnitTableProps) {
     const [deleteUnitDialog, setDeleteUnitDialog] = useState<Unit | null>(null);
 
     const updateUnitMutation = useMutation({
-        mutationFn: ({ unitId, payload }: { unitId: string; payload: any }) =>
+        mutationFn: ({ unitId, payload }: { unitId: string; payload: UpdateUnitPayload }) =>
             updateUnit(unitId, payload),
         onSuccess: async (unit) => {
             await queryClient.invalidateQueries({ queryKey: ["project-tree"] });

@@ -3,7 +3,10 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {PROJECT_STATUS_BADGE_CLASSES, PROJECT_STATUS_LABEL_KEYS} from "@/features/projects/types/project.types.ts";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import {ArrowLeft, Loader2, Pen, Trash2} from "lucide-react";
+import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
+import {EllipsisVertical, Pen, Trash2} from "lucide-react";
+import {Spinner} from "@/components/ui/spinner.tsx";
 import {useState} from "react";
 import {
     AlertDialog,
@@ -14,11 +17,10 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger
 } from "@/components/ui/alert-dialog.tsx";
 import {ProjectForm} from "@/features/projects/components/project-form.tsx";
 import {ProjectTabs} from "@/features/projects/components/project-tabs.tsx";
-import {deleteProject, getProject, updateProject} from "@/features/projects/api/projects.api.ts";
+import {deleteProject, getProject, type ProjectPayload, updateProject} from "@/features/projects/api/projects.api.ts";
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
@@ -36,6 +38,7 @@ export function ProjectPage() {
     const queryClient = useQueryClient();
 
     const [open, setOpen] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
 
     const projectQuery = useQuery({
         queryKey: ["project", projectId],
@@ -44,7 +47,7 @@ export function ProjectPage() {
     });
 
     const updateMutation = useMutation({
-        mutationFn: (payload: any) => updateProject(projectId!, payload),
+        mutationFn: (payload: ProjectPayload) => updateProject(projectId!, payload),
         onSuccess: async (_, variables) => {
             await queryClient.invalidateQueries({queryKey: ["projects"]});
             await queryClient.invalidateQueries({queryKey: ["project", projectId]});
@@ -76,7 +79,7 @@ export function ProjectPage() {
     if (projectQuery.isLoading) {
         return (
             <div className="flex h-48 items-center justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-gray-500"/>
+                <Spinner className="size-6 text-muted-foreground" />
             </div>
         );
     }
@@ -90,51 +93,66 @@ export function ProjectPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-4">
-                    <h1 className="text-3xl font-bold">{project.name}</h1>
+            <DetailPageHeader
+                backTo="/projects"
+                title={project.name}
+                meta={
                     <Badge variant="default" className={PROJECT_STATUS_BADGE_CLASSES[project.status]}>
                         {t(PROJECT_STATUS_LABEL_KEYS[project.status])}
                     </Badge>
-                </div>
+                }
+                actions={canManage ? (
+                    <>
+                        {/* From md up the actions as buttons; on phones behind one ⋮ menu. */}
+                        <div className="hidden items-center gap-2 md:flex">
+                            <Button onClick={() => setOpen(true)}>
+                                <Pen className="size-3"/> {t("common:actions.edit")}</Button>
+                            <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
+                                <Trash2 className="size-3"/> {t("common:actions.delete")}</Button>
+                        </div>
+                        <Menu positioning={{placement: "bottom-end"}}>
+                            <MenuTrigger asChild>
+                                <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("common:actions.moreActions")}>
+                                    <EllipsisVertical className="size-4" />
+                                </Button>
+                            </MenuTrigger>
+                            <MenuContent className="w-44">
+                                <MenuItem value="edit" onClick={() => setOpen(true)}>
+                                    <Pen />
+                                    {t("common:actions.edit")}
+                                </MenuItem>
+                                <MenuItem value="delete" variant="destructive" onClick={() => setDeleteOpen(true)}>
+                                    <Trash2 />
+                                    {t("common:actions.delete")}
+                                </MenuItem>
+                            </MenuContent>
+                        </Menu>
+                    </>
+                ) : null}
+            />
 
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" onClick={() => navigate("/projects")}>
-                        <ArrowLeft className="size-3"/> {t("common:actions.back")}</Button>
-
-                    {canManage && (
-                        <Button onClick={() => setOpen(true)}>
-                            <Pen className="size-3"/> {t("common:actions.edit")}</Button>
-                    )}
-
-                    {canManage && (
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="destructive">
-                                    <Trash2 className="size-3"/> {t("common:actions.delete")}</Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>{t("card.deleteTitle")}</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        {t("page.deleteDescription", { name: project.name })}
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel disabled={deleteMutation.isPending}>{t("common:actions.cancel")}</AlertDialogCancel>
-                                    <AlertDialogAction
-                                        variant="destructive"
-                                        disabled={deleteMutation.isPending}
-                                        onClick={() => deleteMutation.mutate()}
-                                    >
-                                        {deleteMutation.isPending ? t("common:actions.deleting") : t("common:actions.delete")}
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                    )}
-                </div>
-            </div>
+            {canManage && (
+                <AlertDialog open={deleteOpen} onOpenChange={({open}) => setDeleteOpen(open)}>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>{t("card.deleteTitle")}</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                {t("page.deleteDescription", { name: project.name })}
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel disabled={deleteMutation.isPending}>{t("common:actions.cancel")}</AlertDialogCancel>
+                            <AlertDialogAction
+                                variant="destructive"
+                                disabled={deleteMutation.isPending}
+                                onClick={() => deleteMutation.mutate()}
+                            >
+                                {deleteMutation.isPending ? t("common:actions.deleting") : t("common:actions.delete")}
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            )}
 
             <ProjectTabs/>
 

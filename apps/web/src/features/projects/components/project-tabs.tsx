@@ -1,12 +1,16 @@
-import {NavLink} from "react-router-dom";
+import {useEffect, useRef} from "react";
+import {NavLink, useLocation} from "react-router-dom";
 import {cn} from "@/lib/utils";
 import {useTranslation} from "react-i18next";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access.ts";
+import {ScrollArea} from "@/components/ui/scroll-area";
 
 export function ProjectTabs() {
     const { t } = useTranslation("common");
     const { user } = useAuth();
+    const { pathname } = useLocation();
+    const navRef = useRef<HTMLElement>(null);
 
     const tabs = [
         { label: t("nav.overview"), to: "overview" },
@@ -18,11 +22,17 @@ export function ProjectTabs() {
         // "sales" is routed but still a "coming soon" placeholder, so it stays out of the tabs until it exists.
     ];
 
+    // On a phone the strip scrolls sideways; keep the open tab in view.
+    useEffect(() => {
+        navRef.current?.querySelector<HTMLElement>("[aria-current=page]")?.scrollIntoView({block: "nearest", inline: "nearest"});
+    }, [pathname]);
+
     return (
         // Same look as the page-level tabs elsewhere: a glass track with the
-        // active tab on a white pill.
-        <div className="max-w-full overflow-x-auto">
-            <nav className="seg-surface inline-flex gap-1 rounded-[8px] p-[4px]">
+        // active tab on a white pill. Too wide for a phone in some languages,
+        // so it scrolls sideways there, in ScrollArea like the chessboard.
+        <ScrollArea className="max-w-full">
+            <nav ref={navRef} className="seg-surface inline-flex gap-1 rounded-[8px] p-[4px]">
                 {tabs.map((tab) => (
                     <NavLink
                         key={tab.to}
@@ -31,7 +41,7 @@ export function ProjectTabs() {
                         end={tab.to !== "chessboard"}
                         className={({ isActive }) =>
                             cn(
-                                "inline-flex h-9 items-center rounded-[6px] px-4 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors",
+                                "inline-flex h-9 shrink-0 items-center rounded-[6px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors sm:px-4",
                                 "hover:text-foreground",
                                 isActive && "seg-thumb text-foreground"
                             )
@@ -41,6 +51,6 @@ export function ProjectTabs() {
                     </NavLink>
                 ))}
             </nav>
-        </div>
+        </ScrollArea>
     );
 }

@@ -1,12 +1,14 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useState} from "react";
-import {Link, useParams} from "react-router-dom";
+import {useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {ArrowLeft, PauseCircle, Pencil, PlayCircle, Users} from "lucide-react";
+import {EllipsisVertical, PauseCircle, Pencil, PlayCircle, Users} from "lucide-react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access.ts";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
@@ -100,40 +102,64 @@ export function BranchDetailPage() {
     const data = branch.data;
     const deactivated = isDeactivated(data);
 
+    const userStatus = (isActive: boolean) => (
+        <Badge variant="secondary" className={isActive ? "bg-emerald-500" : "bg-gray-400"}>
+            {isActive ? t("status.active", {ns: "users"}) : t("status.inactive", {ns: "users"})}
+        </Badge>
+    );
+
     return (
         <div className="space-y-6">
-            <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-2xl font-bold tracking-tight">{data.name}</h2>
-                        <Badge variant="default" className={BRANCH_STATUS_BADGE_CLASSES[deactivated ? 1 : 0]}>
-                            {deactivated ? t("status.deactivated") : t("status.active")}
-                        </Badge>
-                    </div>
-                </div>
-                <div className="flex items-center gap-2">
-                    <Button asChild variant="ghost">
-                        <Link to={paths.branches.root}>
-                            <ArrowLeft className="size-3"/> {t("common:actions.back")}
-                        </Link>
-                    </Button>
-                    {canEdit && (
+            <DetailPageHeader
+                backTo={paths.branches.root}
+                title={data.name}
+                meta={
+                    <Badge variant="default" className={BRANCH_STATUS_BADGE_CLASSES[deactivated ? 1 : 0]}>
+                        {deactivated ? t("status.deactivated") : t("status.active")}
+                    </Badge>
+                }
+                actions={
+                    canEdit ? (
                         <>
-                            <Button variant="default" onClick={() => setFormOpen(true)}>
-                                <Pencil className="size-3.5" />
-                                {t("detail.edit")}
-                            </Button>
-                            <Button
-                                variant="destructive"
-                                onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
-                            >
-                                {deactivated ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
-                                {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
-                            </Button>
+                            {/* From md up the actions as buttons; on phones behind one ⋮ menu, as on the company page. */}
+                            <div className="hidden items-center gap-2 md:flex">
+                                <Button variant="default" onClick={() => setFormOpen(true)}>
+                                    <Pencil className="size-3.5" />
+                                    {t("detail.edit")}
+                                </Button>
+                                <Button
+                                    variant={deactivated ? "secondary" : "destructive"}
+                                    onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
+                                >
+                                    {deactivated ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
+                                    {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
+                                </Button>
+                            </div>
+                            <Menu positioning={{placement: "bottom-end"}}>
+                                <MenuTrigger asChild>
+                                    <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={tCommon("actions.moreActions")}>
+                                        <EllipsisVertical className="size-4" />
+                                    </Button>
+                                </MenuTrigger>
+                                <MenuContent className="w-44">
+                                    <MenuItem value="edit" onClick={() => setFormOpen(true)}>
+                                        <Pencil />
+                                        {t("detail.edit")}
+                                    </MenuItem>
+                                    <MenuItem
+                                        value="toggle"
+                                        variant={deactivated ? "default" : "destructive"}
+                                        onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
+                                    >
+                                        {deactivated ? <PlayCircle /> : <PauseCircle />}
+                                        {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
+                                    </MenuItem>
+                                </MenuContent>
+                            </Menu>
                         </>
-                    )}
-                </div>
-            </div>
+                    ) : null
+                }
+            />
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Stat label={t("detail.stats.users")} value={data.stats.users} />
@@ -174,7 +200,21 @@ export function BranchDetailPage() {
                                 </EmptyHeader>
                             </Empty>
                         ) : (
-                            <Table>
+                            <>
+                            {/* On phones a row per user instead of a table that's cut off. */}
+                            <div className="divide-y md:hidden">
+                                {data.users.map((user) => (
+                                    <div key={user.id} className="space-y-1 py-3 first:pt-0 last:pb-0">
+                                        <p className="truncate font-medium">{user.fullName}</p>
+                                        <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                                        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                            {roleLabel(t, user.role.name)}
+                                            {userStatus(user.isActive)}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <Table className="hidden md:table">
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>{t("detail.usersCard.headers.name")}</TableHead>
@@ -190,17 +230,12 @@ export function BranchDetailPage() {
                                                 <div className="text-muted-foreground text-xs">{user.email}</div>
                                             </TableCell>
                                             <TableCell>{roleLabel(t, user.role.name)}</TableCell>
-                                            <TableCell>
-                                                <Badge variant={user.isActive ? "secondary" : "outline"}>
-                                                    {user.isActive
-                                                        ? t("status.active", {ns: "users"})
-                                                        : t("status.inactive", {ns: "users"})}
-                                                </Badge>
-                                            </TableCell>
+                                            <TableCell>{userStatus(user.isActive)}</TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
                             </Table>
+                            </>
                         )}
                     </CardContent>
                 </Card>

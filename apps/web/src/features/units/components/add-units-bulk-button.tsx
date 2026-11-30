@@ -4,7 +4,7 @@ import {LayoutGrid} from "lucide-react";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { api } from "@/lib/api.ts";
-import {BulkUnitsForm} from "@/features/units/components/bulk-units-form.tsx";
+import {BulkUnitsForm, type UnitRow} from "@/features/units/components/bulk-units-form.tsx";
 import type {Unit} from "@/features/units/types/unit.types.ts";
 import {useTranslation} from "react-i18next";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
@@ -27,7 +27,7 @@ export function AddUnitsBulkButton({
     const [open, setOpen] = useState(false);
 
     const createUnitsBulkMutation = useMutation({
-        mutationFn: (payload: { units: any[] }) =>
+        mutationFn: (payload: { units: UnitRow[] }) =>
             api.post(`/floors/${floorId}/units/bulk`, payload),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["project-tree"] });

@@ -1,4 +1,5 @@
 import {useMemo, useRef, useState} from "react";
+import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {createListCollection} from "@ark-ui/react";
@@ -188,14 +189,16 @@ export function DocumentTemplatesPage() {
             {/* Document type tabs, with this template's status and versions beside them. */}
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <Tabs value={type} onValueChange={({value}) => setType(value as TemplateType)}>
-                    <TabsList variant="page" className="max-w-full justify-start overflow-x-auto">
-                        {TEMPLATE_TYPES.map((value) => (
-                            <TabsTrigger key={value} value={value} className="grow-0 px-3">
-                                {t(TYPE_LABEL_KEYS[value])}
-                                {drafts[value] && <span className="bg-primary size-1.5 rounded-full" aria-label={t("templates.unsaved")} />}
-                            </TabsTrigger>
-                        ))}
-                    </TabsList>
+                    <ScrollArea className="max-w-full">
+                        <TabsList variant="page" className="justify-start">
+                            {TEMPLATE_TYPES.map((value) => (
+                                <TabsTrigger key={value} value={value} className="grow-0 px-3">
+                                    {t(TYPE_LABEL_KEYS[value])}
+                                    {drafts[value] && <span className="bg-primary size-1.5 rounded-full" aria-label={t("templates.unsaved")} />}
+                                </TabsTrigger>
+                            ))}
+                        </TabsList>
+                    </ScrollArea>
                 </Tabs>
                 {!editorQuery.isLoading && data && draft && (
                     <StatusBar
@@ -226,14 +229,17 @@ export function DocumentTemplatesPage() {
                             </label>
 
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <Tabs value={mode} onValueChange={({value}) => setMode(value as Mode)}>
-                                    <TabsList>
-                                        {MODES.map((value) => (
-                                            <TabsTrigger key={value} value={value}>
-                                                {t(`templates.modes.${value}`)}
-                                            </TabsTrigger>
-                                        ))}
-                                    </TabsList>
+                                <Tabs value={mode} onValueChange={({value}) => setMode(value as Mode)} className="min-w-0 max-w-full">
+                                    {/* Scrolls sideways where the three modes don't fit (a phone in Kyrgyz). */}
+                                    <ScrollArea>
+                                        <TabsList>
+                                            {MODES.map((value) => (
+                                                <TabsTrigger key={value} value={value}>
+                                                    {t(`templates.modes.${value}`)}
+                                                </TabsTrigger>
+                                            ))}
+                                        </TabsList>
+                                    </ScrollArea>
                                 </Tabs>
                                 <span className="text-muted-foreground flex items-center gap-2 text-xs">
                                     {previewQuery.isFetching && <Spinner className="size-3.5" />}
@@ -276,15 +282,17 @@ export function DocumentTemplatesPage() {
 
                             {mode === "preview" && (
                                 <>
-                                    <div className="bg-muted/50 max-h-[52rem] overflow-auto rounded-lg border p-4 sm:p-6">
-                                        {/* sandbox="" : no scripts, no forms, no navigation. */}
-                                        <iframe
-                                            title={t("templates.preview.title")}
-                                            sandbox=""
-                                            srcDoc={previewQuery.data ? withHeadMarkup(previewQuery.data, `<style>${data.font.css}</style>`) : ""}
-                                            className="mx-auto block h-[60rem] w-full max-w-[794px] bg-white shadow-sm"
-                                        />
-                                    </div>
+                                    <ScrollArea className="bg-muted/50 max-h-[52rem] rounded-lg border [&>[data-slot=scroll-area-viewport]]:max-h-[inherit]">
+                                        <div className="p-4 sm:p-6">
+                                            {/* sandbox="" : no scripts, no forms, no navigation. */}
+                                            <iframe
+                                                title={t("templates.preview.title")}
+                                                sandbox=""
+                                                srcDoc={previewQuery.data ? withHeadMarkup(previewQuery.data, `<style>${data.font.css}</style>`) : ""}
+                                                className="mx-auto block h-[60rem] w-full max-w-[794px] bg-white shadow-sm"
+                                            />
+                                        </div>
+                                    </ScrollArea>
                                     <p className="text-muted-foreground text-xs">{t("templates.preview.hint")}</p>
                                 </>
                             )}
@@ -301,7 +309,8 @@ export function DocumentTemplatesPage() {
                             <p className="text-muted-foreground text-xs">
                                 {mode === "preview" ? t("templates.placeholders.hintPreview") : t("templates.placeholders.hint")}
                             </p>
-                            <ul className="max-h-[36rem] divide-y overflow-y-auto">
+                            <ScrollArea className="max-h-[36rem] [&>[data-slot=scroll-area-viewport]]:max-h-[inherit]">
+                            <ul className="divide-y">
                                 {placeholders.map((placeholder) => (
                                     <li key={placeholder.token}>
                                         <button
@@ -318,6 +327,7 @@ export function DocumentTemplatesPage() {
                                     </li>
                                 ))}
                             </ul>
+                            </ScrollArea>
                         </aside>
                     </div>
                 </>

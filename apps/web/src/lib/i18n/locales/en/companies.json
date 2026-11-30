@@ -112,7 +112,6 @@
     }
   },
   "detail": {
-    "backToCompanies": "Companies",
     "notFound": "Company not found.",
     "suspendedBanner": "Suspended on {{date}}. Nobody in this company can log in until it is resumed. Their data is untouched.",
     "stats": {

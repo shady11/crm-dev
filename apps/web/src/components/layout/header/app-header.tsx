@@ -19,16 +19,15 @@ import {getBranch} from "@/features/branches/api/branches.api.ts";
 import type {Block} from "@/features/blocks/types/block.types.ts";
 import {namedLabel} from "@/lib/i18n/named-label.ts";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-// Finds the UUID `offset` positions after `segmentKey` in the path (e.g. the
+// Finds the id `offset` positions after `segmentKey` in the path (e.g. the
 // project id right after "projects" in /projects/<id>/overview), so
 // breadcrumbs can resolve it to a human-readable name instead of the raw id.
+// Taken by position, not by looking like a UUID: every route under these
+// parents puts the record's id there, and not every id is a UUID (the demo
+// company's is "local-company-id").
 function findIdAfterSegment(segments: string[], segmentKey: string, offset = 1) {
     const index = segments.indexOf(segmentKey);
-    const candidate = index !== -1 ? segments[index + offset] : undefined;
-
-    return UUID_PATTERN.test(candidate ?? "") ? candidate : undefined;
+    return index !== -1 ? segments[index + offset] : undefined;
 }
 
 export function AppHeader() {
@@ -100,8 +99,11 @@ export function AppHeader() {
     );
 
     return (
-        <header className="h-16 px-6 shrink-0 flex items-center justify-between bg-background md:bg-transparent">
-            <div className="flex items-center gap-2">
+        <header className="h-16 px-4 sm:px-6 shrink-0 flex items-center justify-between gap-3 bg-background md:bg-transparent">
+            {/* On a phone only the first crumb: the list, which is the way
+                back there. The current page's name is the title right
+                below, so repeating it here would only crowd the buttons. */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
 
                 <SidebarTrigger aria-label={t("nav.toggleSidebar")} />
                 <Separator orientation='vertical' className='hidden h-4! data-vertical:self-center sm:block' />
@@ -110,17 +112,20 @@ export function AppHeader() {
                     const isLast = index === breadcrumbs.length - 1;
 
                     return (
-                        <div key={crumb.href} className="flex items-center gap-2">
+                        <div
+                            key={crumb.href}
+                            className={`min-w-0 items-center gap-2 ${index === 0 ? "flex" : "hidden sm:flex"}`}
+                        >
                             {index > 0 && <Separator orientation="vertical" className="h-4" />}
 
                             {isLast ? (
-                                <span className="text-sm font-semibold text-foreground">
+                                <span className="truncate text-sm font-semibold text-foreground">
                                   {crumb.label}
                                 </span>
                             ) : (
                                 <Link
                                     to={crumb.href!}
-                                    className="text-sm text-muted-foreground hover:text-foreground"
+                                    className="truncate text-sm text-muted-foreground hover:text-foreground"
                                 >
                                     {crumb.label}
                                 </Link>
@@ -130,7 +135,7 @@ export function AppHeader() {
                 })}
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
                 {/* SA-9: notifications belong to a company; the platform
                     admin has none, and the API refuses them its endpoints. */}
                 {user?.companyId ? <NotificationBell /> : null}

@@ -1,4 +1,5 @@
 import {useCallback, useMemo, useState} from "react";
+import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {createPortal} from "react-dom";
 import {
     type CollisionDetection,
@@ -108,18 +109,21 @@ export function TaskKanbanBoard({ search, assignedToId, branchId, onStatusChange
             onDragEnd={handleDragEnd}
             onDragCancel={() => setActive(null)}
         >
-            <div className="flex gap-4 overflow-x-auto pb-2">
-                {Object.values(TaskStatus).map((status) => (
-                    <TaskKanbanColumn
-                        key={status}
-                        status={status}
-                        tasks={tasksByStatus.get(status) ?? []}
-                        sourceStatus={active?.task.status ?? null}
-                        canMoveTask={isMovable}
-                        onCardClick={onCardClick}
-                    />
-                ))}
-            </div>
+            {/* Columns side by side, scrolling sideways in ScrollArea where they don't fit. */}
+            <ScrollArea>
+                <div className="flex w-max min-w-full gap-4 pb-2">
+                    {Object.values(TaskStatus).map((status) => (
+                        <TaskKanbanColumn
+                            key={status}
+                            status={status}
+                            tasks={tasksByStatus.get(status) ?? []}
+                            sourceStatus={active?.task.status ?? null}
+                            canMoveTask={isMovable}
+                            onCardClick={onCardClick}
+                        />
+                    ))}
+                </div>
+            </ScrollArea>
 
             {/* Portalled to <body>: the app's glass panel has a backdrop-filter,
                 which makes it the containing block for position:fixed and

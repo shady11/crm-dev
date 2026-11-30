@@ -1,12 +1,14 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useState} from "react";
-import {Link, useNavigate, useParams} from "react-router-dom";
+import {useNavigate, useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
-import {ArrowLeft, Eye, KeyRound, PauseCircle, Pencil, PlayCircle, Trash2} from "lucide-react";
+import {EllipsisVertical, Eye, KeyRound, PauseCircle, Pencil, PlayCircle, Trash2} from "lucide-react";
 import {useTranslation} from "react-i18next";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list.tsx";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
@@ -110,54 +112,169 @@ export function CompanyDetailPage() {
     const data = company.data;
     const suspended = isSuspended(data);
 
+    const userStatus = (isActive: boolean) => (
+        <Badge variant="secondary" className={isActive ? "bg-emerald-500" : "bg-gray-400"}>
+            {isActive ? t("status.active", {ns: "users"}) : t("status.inactive", {ns: "users"})}
+        </Badge>
+    );
+
+    const userActions = (user: (typeof data.users)[number]) => (
+        <div className="flex justify-end gap-1">
+            {user.isActive ? (
+                <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={t("detail.usersCard.rowActions.impersonate", {
+                        ns: "companies",
+                        name: user.fullName,
+                    })}
+                    onClick={() => setPendingImpersonate(user)}
+                >
+                    <Eye className="size-3.5" />
+                </Button>
+            ) : null}
+            <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={
+                    user.isActive
+                        ? t("detail.usersCard.rowActions.deactivate", {
+                              ns: "companies",
+                              name: user.fullName,
+                          })
+                        : t("detail.usersCard.rowActions.reactivate", {
+                              ns: "companies",
+                              name: user.fullName,
+                          })
+                }
+                onClick={() =>
+                    user.isActive
+                        ? setPendingDeactivate(user)
+                        : setPending({action: "reactivate", user})
+                }
+            >
+                {user.isActive ? (
+                    <PauseCircle className="size-3.5" />
+                ) : (
+                    <PlayCircle className="size-3.5" />
+                )}
+            </Button>
+            <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("detail.usersCard.rowActions.resetPassword", {
+                    ns: "companies",
+                    name: user.fullName,
+                })}
+                onClick={() => setPending({action: "resetPassword", user})}
+            >
+                <KeyRound className="size-3.5" />
+            </Button>
+        </div>
+    );
+
+    // Phones: a user's actions behind one ⋮ menu instead of three icon buttons.
+    const userMenu = (user: (typeof data.users)[number]) => (
+        <Menu positioning={{placement: "bottom-end"}}>
+            <MenuTrigger asChild>
+                <Button size="icon-sm" variant="ghost" aria-label={t("actions.moreActions", {ns: "common"})}>
+                    <EllipsisVertical className="size-4" />
+                </Button>
+            </MenuTrigger>
+            <MenuContent className="w-52">
+                {user.isActive ? (
+                    <MenuItem value="impersonate" onClick={() => setPendingImpersonate(user)}>
+                        <Eye />
+                        {t("detail.usersCard.confirmDialog.impersonate.confirm", {ns: "companies"})}
+                    </MenuItem>
+                ) : null}
+                <MenuItem value="resetPassword" onClick={() => setPending({action: "resetPassword", user})}>
+                    <KeyRound />
+                    {t("detail.usersCard.confirmDialog.resetPassword.confirm", {ns: "companies"})}
+                </MenuItem>
+                <MenuItem
+                    value="toggle"
+                    variant={user.isActive ? "destructive" : "default"}
+                    onClick={() => (user.isActive ? setPendingDeactivate(user) : setPending({action: "reactivate", user}))}
+                >
+                    {user.isActive ? <PauseCircle /> : <PlayCircle />}
+                    {user.isActive
+                        ? t("detail.usersCard.confirmDialog.deactivate.confirm", {ns: "companies"})
+                        : t("detail.usersCard.confirmDialog.reactivate.confirm", {ns: "companies"})}
+                </MenuItem>
+            </MenuContent>
+        </Menu>
+    );
+
     return (
         <div className="space-y-6">
-            <div className="flex items-start justify-between gap-4">
-                <div className="space-y-1">
-                    <Button asChild size="sm" variant="ghost" className="-ml-2">
-                        <Link to="/companies">
-                            <ArrowLeft className="size-4" />
-                            {t("detail.backToCompanies", {ns: "companies"})}
-                        </Link>
-                    </Button>
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-2xl font-bold tracking-tight">{data.name}</h2>
-                        <Badge variant={suspended ? "destructive" : "secondary"}>
-                            {suspended
-                                ? t("status.suspended", {ns: "companies"})
-                                : t("status.active", {ns: "companies"})}
-                        </Badge>
-                    </div>
-                </div>
-
-                <div className="flex flex-wrap justify-end gap-2 pt-9">
-                    <Button variant="outline" size="sm" onClick={() => actions.request("edit", data)}>
-                        <Pencil className="size-3.5" />
-                        {t("detail.actions.edit", {ns: "companies"})}
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => actions.request(suspended ? "resume" : "suspend", data)}
-                    >
-                        {suspended ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
-                        {suspended
-                            ? t("confirmDialog.resume.confirm", {ns: "companies"})
-                            : t("confirmDialog.suspend.confirm", {ns: "companies"})}
-                    </Button>
-                    {/* SA-3: only a suspended company can be deleted. */}
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        disabled={!suspended}
-                        title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {ns: "companies", name: data.name})}
-                        onClick={() => actions.request("delete", data)}
-                    >
-                        <Trash2 className="text-destructive size-3.5" />
-                        {t("confirmDialog.delete.confirm", {ns: "companies"})}
-                    </Button>
-                </div>
-            </div>
+            <DetailPageHeader
+                backTo="/companies"
+                title={data.name}
+                meta={
+                    <Badge variant={suspended ? "destructive" : "secondary"} className={suspended ? undefined : "bg-emerald-500"}>
+                        {suspended ? t("status.suspended", {ns: "companies"}) : t("status.active", {ns: "companies"})}
+                    </Badge>
+                }
+                actions={
+                    <>
+                        {/* From md up the actions as buttons; on phones behind one ⋮ menu. */}
+                        <div className="hidden items-center gap-2 md:flex">
+                            <Button onClick={() => actions.request("edit", data)}>
+                                <Pencil className="size-3.5" />
+                                {t("detail.actions.edit", {ns: "companies"})}
+                            </Button>
+                            <Button
+                                variant={suspended ? "secondary" : "destructive"}
+                                onClick={() => actions.request(suspended ? "resume" : "suspend", data)}
+                            >
+                                {suspended ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
+                                {suspended
+                                    ? t("confirmDialog.resume.confirm", {ns: "companies"})
+                                    : t("confirmDialog.suspend.confirm", {ns: "companies"})}
+                            </Button>
+                            {/* SA-3: only a suspended company can be deleted. */}
+                            <Button
+                                variant="destructive"
+                                disabled={!suspended}
+                                title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {ns: "companies", name: data.name})}
+                                onClick={() => actions.request("delete", data)}
+                            >
+                                <Trash2 className="size-3.5" />
+                                {t("confirmDialog.delete.confirm", {ns: "companies"})}
+                            </Button>
+                        </div>
+                        <Menu positioning={{placement: "bottom-end"}}>
+                            <MenuTrigger asChild>
+                                <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("actions.moreActions", {ns: "common"})}>
+                                    <EllipsisVertical className="size-4" />
+                                </Button>
+                            </MenuTrigger>
+                            <MenuContent className="w-44">
+                                <MenuItem value="edit" onClick={() => actions.request("edit", data)}>
+                                    <Pencil />
+                                    {t("detail.actions.edit", {ns: "companies"})}
+                                </MenuItem>
+                                <MenuItem value="suspend" onClick={() => actions.request(suspended ? "resume" : "suspend", data)}>
+                                    {suspended ? <PlayCircle /> : <PauseCircle />}
+                                    {suspended
+                                        ? t("confirmDialog.resume.confirm", {ns: "companies"})
+                                        : t("confirmDialog.suspend.confirm", {ns: "companies"})}
+                                </MenuItem>
+                                <MenuItem
+                                    value="delete"
+                                    variant="destructive"
+                                    disabled={!suspended}
+                                    onClick={() => actions.request("delete", data)}
+                                >
+                                    <Trash2 />
+                                    {t("confirmDialog.delete.confirm", {ns: "companies"})}
+                                </MenuItem>
+                            </MenuContent>
+                        </Menu>
+                    </>
+                }
+            />
 
             {actions.dialogs}
 
@@ -220,7 +337,24 @@ export function CompanyDetailPage() {
                                 {t("detail.usersCard.empty", {ns: "companies"})}
                             </p>
                         ) : (
-                            <Table>
+                            <>
+                            {/* On phones a row per user instead of a table that's cut off. */}
+                            <div className="divide-y md:hidden">
+                                {data.users.map((user) => (
+                                    <div key={user.id} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                                        <div className="min-w-0 space-y-1">
+                                            <p className="truncate font-medium">{user.fullName}</p>
+                                            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                                            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                                                {roleLabel(t, user.role.name)}
+                                                {userStatus(user.isActive)}
+                                            </div>
+                                        </div>
+                                        {userMenu(user)}
+                                    </div>
+                                ))}
+                            </div>
+                            <Table className="hidden md:table">
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead>
@@ -246,70 +380,16 @@ export function CompanyDetailPage() {
                                                 {roleLabel(t, user.role.name)}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant={user.isActive ? "secondary" : "outline"}>
-                                                    {user.isActive
-                                                        ? t("status.active", {ns: "users"})
-                                                        : t("status.inactive", {ns: "users"})}
-                                                </Badge>
+                                                {userStatus(user.isActive)}
                                             </TableCell>
                                             <TableCell>
-                                                <div className="flex justify-end gap-1">
-                                                    {user.isActive ? (
-                                                        <Button
-                                                            size="icon-sm"
-                                                            variant="ghost"
-                                                            aria-label={t("detail.usersCard.rowActions.impersonate", {
-                                                                ns: "companies",
-                                                                name: user.fullName,
-                                                            })}
-                                                            onClick={() => setPendingImpersonate(user)}
-                                                        >
-                                                            <Eye className="size-3.5" />
-                                                        </Button>
-                                                    ) : null}
-                                                    <Button
-                                                        size="icon-sm"
-                                                        variant="ghost"
-                                                        aria-label={
-                                                            user.isActive
-                                                                ? t("detail.usersCard.rowActions.deactivate", {
-                                                                      ns: "companies",
-                                                                      name: user.fullName,
-                                                                  })
-                                                                : t("detail.usersCard.rowActions.reactivate", {
-                                                                      ns: "companies",
-                                                                      name: user.fullName,
-                                                                  })
-                                                        }
-                                                        onClick={() =>
-                                                            user.isActive
-                                                                ? setPendingDeactivate(user)
-                                                                : setPending({action: "reactivate", user})
-                                                        }
-                                                    >
-                                                        {user.isActive ? (
-                                                            <PauseCircle className="size-3.5" />
-                                                        ) : (
-                                                            <PlayCircle className="size-3.5" />
-                                                        )}
-                                                    </Button>
-                                                    <Button
-                                                        size="icon-sm"
-                                                        variant="ghost"
-                                                        aria-label={t("detail.usersCard.rowActions.resetPassword", {
-                                                            ns: "companies",
-                                                            name: user.fullName,
-                                                        })}
-                                                        onClick={() => setPending({action: "resetPassword", user})}
-                                                    >
-                                                        <KeyRound className="size-3.5" />
-                                                    </Button>
-                                                </div>
+                                                {userActions(user)}
                                             </TableCell>
                                         </TableRow>
                                     ))}
                                 </TableBody>
                             </Table>
+                            </>
                         )}
                     </CardContent>
                 </Card>

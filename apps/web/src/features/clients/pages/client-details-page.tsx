@@ -1,17 +1,17 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
-import {Link, useNavigate, useParams} from "react-router-dom";
-import {ArrowLeft, ArrowLeftRight, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
+import {Link, useParams} from "react-router-dom";
+import {ArrowLeftRight, EllipsisVertical, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
+import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list.tsx";
 import {ClientFormSheet} from "@/features/clients/components/client-form-sheet.tsx";
 import {useClient} from "@/features/clients/hooks/use-client.ts";
-import {initials} from "@/features/clients/utils/format.ts";
 import {
     transferClientBranch,
     updateClient,
@@ -20,7 +20,7 @@ import {
 import {ClientHistoryCard} from "@/features/clients/components/client-history-card.tsx";
 import {ClientTasksCard} from "@/features/tasks/components/client-tasks-card.tsx";
 import {DEAL_STATUS_LABEL_KEYS, DEAL_STATUS_VISUALS} from "@/features/deals/types/deal.types.ts";
-import {LEAD_STATUS_LABEL_KEYS} from "@/features/leads/types/lead.types.ts";
+import {LEAD_STATUS_CLASSES, LEAD_STATUS_LABEL_KEYS} from "@/features/leads/types/lead.types.ts";
 import {paths} from "@/routes/paths.ts";
 import {EntityDocumentsCard} from "@/features/documents/components/entity-documents-card.tsx";
 import {WhatsAppLink} from "@/components/shared/whatsapp-link.tsx";
@@ -43,7 +43,6 @@ export function ClientDetailsPage() {
     const canReserve = hasPermission(user, "deals.create");
     const [reserveOpen, setReserveOpen] = useState(false);
     const { clientId } = useParams<{ clientId: string }>();
-    const navigate = useNavigate();
     const queryClient = useQueryClient();
     const clientQuery = useClient(clientId);
     const [editOpen, setEditOpen] = useState(false);
@@ -105,45 +104,69 @@ export function ClientDetailsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="space-y-3">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                        <Avatar className="size-12">
-                            <AvatarFallback className="text-base">{initials(client.fullName)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <h1 className="text-2xl font-semibold">{client.fullName}</h1>
-                            <p className="text-sm text-muted-foreground">
-                                {t("detail.clientSince", { date: formatDay(client.createdAt) })}
-                            </p>
+            <DetailPageHeader
+                backTo={paths.clients.root}
+                title={client.fullName}
+                meta={
+                    <p className="text-sm text-muted-foreground">
+                        {t("detail.clientSince", { date: formatDay(client.createdAt) })}
+                    </p>
+                }
+                actions={
+                    <>
+                        {/* From md up the actions as buttons; on phones behind one ⋮ menu, as on the other detail pages. */}
+                        <div className="hidden items-center gap-2 md:flex">
+                            {canTransferBranch && (
+                                <Button variant="secondary" onClick={() => setTransferOpen(true)}>
+                                    <ArrowLeftRight className="size-3" />
+                                    {t("moveDialog.title", { ns: "branches" })}
+                                </Button>
+                            )}
+                            {canReserve && (
+                                <Button variant="secondary" onClick={() => setReserveOpen(true)}>
+                                    <LayoutGridIcon className="size-3" />
+                                    {t("reserveUnit", { ns: "deals" })}
+                                </Button>
+                            )}
+                            {canEdit && (
+                                <Button variant="default" onClick={() => setEditOpen(true)}>
+                                    <Pen className="size-3"/>
+                                    {t("actions.edit", { ns: "common" })}
+                                </Button>
+                            )}
                         </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="ghost" onClick={() => navigate(paths.clients.root)}>
-                            <ArrowLeft className="size-3"/>
-                            {t("actions.back", { ns: "common" })}
-                        </Button>
-                        {canTransferBranch && (
-                            <Button variant="secondary" onClick={() => setTransferOpen(true)}>
-                                <ArrowLeftRight className="size-3" />
-                                {t("moveDialog.title", { ns: "branches" })}
-                            </Button>
+                        {(canTransferBranch || canReserve || canEdit) && (
+                            <Menu positioning={{placement: "bottom-end"}}>
+                                <MenuTrigger asChild>
+                                    <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("actions.moreActions", { ns: "common" })}>
+                                        <EllipsisVertical className="size-4" />
+                                    </Button>
+                                </MenuTrigger>
+                                <MenuContent className="w-52">
+                                    {canEdit && (
+                                        <MenuItem value="edit" onClick={() => setEditOpen(true)}>
+                                            <Pen />
+                                            {t("actions.edit", { ns: "common" })}
+                                        </MenuItem>
+                                    )}
+                                    {canReserve && (
+                                        <MenuItem value="reserve" onClick={() => setReserveOpen(true)}>
+                                            <LayoutGridIcon />
+                                            {t("reserveUnit", { ns: "deals" })}
+                                        </MenuItem>
+                                    )}
+                                    {canTransferBranch && (
+                                        <MenuItem value="transfer" onClick={() => setTransferOpen(true)}>
+                                            <ArrowLeftRight />
+                                            {t("moveDialog.title", { ns: "branches" })}
+                                        </MenuItem>
+                                    )}
+                                </MenuContent>
+                            </Menu>
                         )}
-                        {canReserve && (
-                            <Button variant="secondary" onClick={() => setReserveOpen(true)}>
-                                <LayoutGridIcon className="size-3" />
-                                {t("reserveUnit", { ns: "deals" })}
-                            </Button>
-                        )}
-                        {canEdit && (
-                            <Button variant="default" onClick={() => setEditOpen(true)}>
-                                <Pen className="size-3"/>
-                                {t("actions.edit", { ns: "common" })}
-                            </Button>
-                        )}
-                    </div>
-                </div>
-            </div>
+                    </>
+                }
+            />
 
             {/* Left: who the client is, what they're buying and their paperwork;
                 right: to-dos and the timeline. */}
@@ -275,7 +298,7 @@ export function ClientDetailsPage() {
                                                 <p className="font-medium">{lead.fullName}</p>
                                                 {lead.source && <p className="text-xs text-muted-foreground">{lead.source}</p>}
                                             </div>
-                                            <Badge variant="secondary">{t(LEAD_STATUS_LABEL_KEYS[lead.status])}</Badge>
+                                            <Badge variant="secondary" className={LEAD_STATUS_CLASSES[lead.status]}>{t(LEAD_STATUS_LABEL_KEYS[lead.status])}</Badge>
                                         </div>
                                     ))}
                                 </div>
