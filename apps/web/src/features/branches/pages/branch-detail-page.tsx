@@ -4,9 +4,10 @@ import {Link, useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {ArrowLeft, PauseCircle, Pencil, PlayCircle, Users} from "lucide-react";
+import {ArrowLeft, EllipsisVertical, PauseCircle, Pencil, PlayCircle, Users} from "lucide-react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access.ts";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
@@ -125,17 +126,41 @@ export function BranchDetailPage() {
                     </Button>
                     {canEdit && (
                         <>
-                            <Button variant="default" onClick={() => setFormOpen(true)}>
-                                <Pencil className="size-3.5" />
-                                {t("detail.edit")}
-                            </Button>
-                            <Button
-                                variant="destructive"
-                                onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
-                            >
-                                {deactivated ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
-                                {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
-                            </Button>
+                            {/* From md up the actions as buttons; on phones behind one ⋮ menu, as on the company page. */}
+                            <div className="hidden items-center gap-2 md:flex">
+                                <Button variant="default" onClick={() => setFormOpen(true)}>
+                                    <Pencil className="size-3.5" />
+                                    {t("detail.edit")}
+                                </Button>
+                                <Button
+                                    variant="destructive"
+                                    onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
+                                >
+                                    {deactivated ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
+                                    {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
+                                </Button>
+                            </div>
+                            <Menu positioning={{placement: "bottom-end"}}>
+                                <MenuTrigger asChild>
+                                    <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={tCommon("actions.moreActions")}>
+                                        <EllipsisVertical className="size-4" />
+                                    </Button>
+                                </MenuTrigger>
+                                <MenuContent className="w-44">
+                                    <MenuItem value="edit" onClick={() => setFormOpen(true)}>
+                                        <Pencil />
+                                        {t("detail.edit")}
+                                    </MenuItem>
+                                    <MenuItem
+                                        value="toggle"
+                                        variant={deactivated ? "default" : "destructive"}
+                                        onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
+                                    >
+                                        {deactivated ? <PlayCircle /> : <PauseCircle />}
+                                        {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
+                                    </MenuItem>
+                                </MenuContent>
+                            </Menu>
                         </>
                     )}
                 </div>
