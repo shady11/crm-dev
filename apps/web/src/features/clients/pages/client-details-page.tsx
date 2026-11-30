@@ -4,7 +4,6 @@ import {Link, useParams} from "react-router-dom";
 import {ArrowLeftRight, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
-import {Avatar, AvatarFallback} from "@/components/ui/avatar.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
@@ -12,7 +11,6 @@ import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list.tsx";
 import {ClientFormSheet} from "@/features/clients/components/client-form-sheet.tsx";
 import {useClient} from "@/features/clients/hooks/use-client.ts";
-import {initials} from "@/features/clients/utils/format.ts";
 import {
     transferClientBranch,
     updateClient,
@@ -107,11 +105,6 @@ export function ClientDetailsPage() {
         <div className="space-y-6">
             <DetailPageHeader
                 backTo={paths.clients.root}
-                leading={
-                    <Avatar className="size-12 shrink-0">
-                        <AvatarFallback className="text-base">{initials(client.fullName)}</AvatarFallback>
-                    </Avatar>
-                }
                 title={client.fullName}
                 meta={
                     <p className="text-sm text-muted-foreground">
