@@ -47,7 +47,10 @@ export function NavUser({
                     <MenuTrigger asChild>
                         <SidebarMenuButton
                             size="lg"
-                            className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                            // Card look so the account sits apart from the nav
+                            // above; dropped when collapsed to an icon, where a
+                            // bordered 32px box around the avatar looks off.
+                            className="rounded-xl border border-sidebar-border bg-card shadow-sm hover:bg-sidebar-accent data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground group-data-[collapsible=icon]:border-transparent group-data-[collapsible=icon]:bg-transparent group-data-[collapsible=icon]:shadow-none"
                         >
                             <Avatar className="h-8 w-8 rounded-lg bg-transparent after:border-sidebar-border after:mix-blend-normal">
                                 <AvatarImage src={user.avatar} alt={user.name} />
