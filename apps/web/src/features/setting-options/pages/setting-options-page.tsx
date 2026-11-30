@@ -7,10 +7,9 @@ import {Pencil, Plus, SlidersHorizontal, Trash2} from "lucide-react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Switch} from "@/components/ui/switch.tsx";
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
-import {Spinner} from "@/components/ui/spinner.tsx";
+import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
+import {DataTable} from "@/components/shared/data-table.tsx";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs.tsx";
-import {Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -116,6 +115,47 @@ function OptionsPanel({type}: {type: SettingOptionType}) {
 
     const items = optionsQuery.data ?? [];
 
+    const statusControl = (option: SettingOption) => (
+        <div className="flex items-center gap-2">
+            <Switch
+                checked={option.isActive}
+                onCheckedChange={() => toggleActive.mutate(option)}
+                aria-label={
+                    option.isActive
+                        ? t("page.rowActions.deactivate", {code: option.code})
+                        : t("page.rowActions.activate", {code: option.code})
+                }
+            />
+            <Badge variant="secondary" className={option.isActive ? "bg-emerald-500" : "bg-gray-400"}>
+                {option.isActive ? t("status.active") : t("status.inactive")}
+            </Badge>
+        </div>
+    );
+
+    const rowActions = (option: SettingOption) => (
+        <div className="flex justify-end gap-1">
+            <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("page.rowActions.edit", {code: option.code})}
+                onClick={() => {
+                    setEditing(option);
+                    setFormOpen(true);
+                }}
+            >
+                <Pencil className="size-3.5" />
+            </Button>
+            <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t("page.rowActions.delete", {code: option.code})}
+                onClick={() => setPending({action: "delete", option})}
+            >
+                <Trash2 className="text-destructive size-3.5" />
+            </Button>
+        </div>
+    );
+
     return (
         <div className="space-y-4">
             <div className="flex justify-end">
@@ -130,81 +170,45 @@ function OptionsPanel({type}: {type: SettingOptionType}) {
                 </Button>
             </div>
 
-            {optionsQuery.isLoading ? (
-                <div className="flex h-48 items-center justify-center">
-                    <Spinner />
-                </div>
-            ) : items.length === 0 ? (
-                <Empty>
-                    <EmptyHeader>
-                        <EmptyMedia variant="icon">
-                            <SlidersHorizontal />
-                        </EmptyMedia>
-                        <EmptyTitle>{t("page.empty.title")}</EmptyTitle>
-                        <EmptyDescription>{t("page.empty.description")}</EmptyDescription>
-                    </EmptyHeader>
-                </Empty>
-            ) : (
-                <div className="table-card">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{t("page.table.headers.code")}</TableHead>
-                                <TableHead>{t("page.table.headers.label")}</TableHead>
-                                <TableHead>{t("page.table.headers.status")}</TableHead>
-                                <TableHead className="w-0" />
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {items.map((option) => (
-                                <TableRow key={option.id} className={option.isActive ? undefined : "opacity-60"}>
-                                    <TableCell className="font-mono text-sm">{option.code}</TableCell>
-                                    <TableCell>{option.label}</TableCell>
-                                    <TableCell>
-                                        <div className="flex items-center gap-2">
-                                            <Switch
-                                                checked={option.isActive}
-                                                onCheckedChange={() => toggleActive.mutate(option)}
-                                                aria-label={
-                                                    option.isActive
-                                                        ? t("page.rowActions.deactivate", {code: option.code})
-                                                        : t("page.rowActions.activate", {code: option.code})
-                                                }
-                                            />
-                                            <Badge variant={option.isActive ? "secondary" : "outline"}>
-                                                {option.isActive ? t("status.active") : t("status.inactive")}
-                                            </Badge>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <div className="flex justify-end gap-1">
-                                            <Button
-                                                size="icon-sm"
-                                                variant="ghost"
-                                                aria-label={t("page.rowActions.edit", {code: option.code})}
-                                                onClick={() => {
-                                                    setEditing(option);
-                                                    setFormOpen(true);
-                                                }}
-                                            >
-                                                <Pencil className="size-3.5" />
-                                            </Button>
-                                            <Button
-                                                size="icon-sm"
-                                                variant="ghost"
-                                                aria-label={t("page.rowActions.delete", {code: option.code})}
-                                                onClick={() => setPending({action: "delete", option})}
-                                            >
-                                                <Trash2 className="text-destructive size-3.5" />
-                                            </Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-            )}
+            <DataTable
+                isLoading={optionsQuery.isLoading}
+                isEmpty={items.length === 0}
+                emptyIcon={<SlidersHorizontal />}
+                emptyTitle={t("page.empty.title")}
+                emptyDescription={t("page.empty.description")}
+                // On phones a card per option, so the switch and actions stay in reach.
+                cards={items.map((option) => (
+                    <div key={option.id} className={`space-y-3 rounded-lg border border-secondary p-4 ${option.isActive ? "" : "opacity-60"}`}>
+                        <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                                <p className="truncate font-medium">{option.label}</p>
+                                <p className="font-mono text-xs text-muted-foreground">{option.code}</p>
+                            </div>
+                            {rowActions(option)}
+                        </div>
+                        {statusControl(option)}
+                    </div>
+                ))}
+            >
+                <TableHeader>
+                    <TableRow>
+                        <TableHead>{t("page.table.headers.code")}</TableHead>
+                        <TableHead>{t("page.table.headers.label")}</TableHead>
+                        <TableHead>{t("page.table.headers.status")}</TableHead>
+                        <TableHead className="w-0" />
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {items.map((option) => (
+                        <TableRow key={option.id} className={option.isActive ? undefined : "opacity-60"}>
+                            <TableCell className="font-mono text-sm">{option.code}</TableCell>
+                            <TableCell>{option.label}</TableCell>
+                            <TableCell>{statusControl(option)}</TableCell>
+                            <TableCell>{rowActions(option)}</TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </DataTable>
 
             <SettingOptionFormSheet
                 open={formOpen}
