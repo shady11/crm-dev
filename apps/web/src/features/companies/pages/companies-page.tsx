@@ -2,9 +2,10 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Building2, PauseCircle, Pencil, PlayCircle, Plus, RotateCcw, Search, SlidersHorizontal, Trash2} from "lucide-react";
+import {Building2, EllipsisVertical, PauseCircle, Pencil, PlayCircle, Plus, RotateCcw, Search, SlidersHorizontal, Trash2} from "lucide-react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
@@ -144,6 +145,50 @@ export function CompaniesPage() {
         );
     };
 
+    // Phones: one ⋮ button with a menu instead of a row of icon buttons.
+    const rowMenu = (company: Company) => {
+        const suspended = isSuspended(company);
+        return (
+            <Menu positioning={{placement: "bottom-end"}}>
+                <MenuTrigger asChild>
+                    <Button size="icon-sm" variant="ghost" aria-label={t("actions.moreActions", {ns: "common"})}>
+                        <EllipsisVertical className="size-4" />
+                    </Button>
+                </MenuTrigger>
+                <MenuContent className="w-44">
+                    {company.deletedAt ? (
+                        <MenuItem value="restore" onClick={() => actions.request("restore", company)}>
+                            <RotateCcw />
+                            {t("page.rowActions.restore")}
+                        </MenuItem>
+                    ) : (
+                        <>
+                            <MenuItem value="edit" onClick={() => actions.request("edit", company)}>
+                                <Pencil />
+                                {t("detail.actions.edit")}
+                            </MenuItem>
+                            <MenuItem value="suspend" onClick={() => actions.request(suspended ? "resume" : "suspend", company)}>
+                                {suspended ? <PlayCircle /> : <PauseCircle />}
+                                {suspended ? t("confirmDialog.resume.confirm") : t("confirmDialog.suspend.confirm")}
+                            </MenuItem>
+                            {/* SA-3: only a suspended company can be deleted. */}
+                            <MenuItem
+                                value="delete"
+                                variant="destructive"
+                                disabled={!suspended}
+                                title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {name: company.name})}
+                                onClick={() => actions.request("delete", company)}
+                            >
+                                <Trash2 />
+                                {t("confirmDialog.delete.confirm")}
+                            </MenuItem>
+                        </>
+                    )}
+                </MenuContent>
+            </Menu>
+        );
+    };
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -225,7 +270,7 @@ export function CompaniesPage() {
                                 <p className="truncate font-medium">{nameCell(company)}</p>
                                 {statusBadge(company)}
                             </div>
-                            {rowActions(company)}
+                            {rowMenu(company)}
                         </div>
                         <p className="mt-2 text-xs text-muted-foreground">
                             {[
