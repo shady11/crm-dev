@@ -1,8 +1,9 @@
 import {useState} from "react";
-import {useNavigate, useParams, useSearchParams} from "react-router-dom";
-import {ArrowLeft, CalendarIcon, FileTextIcon, MoreVerticalIcon} from "lucide-react";
+import {useParams, useSearchParams} from "react-router-dom";
+import {CalendarIcon, FileTextIcon, MoreVerticalIcon} from "lucide-react";
 import {Badge} from "@/components/ui/badge";
 import {Button} from "@/components/ui/button";
+import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
 import {Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader} from "@/components/ui/dialog";
 import {Input} from "@/components/ui/input";
 import {Textarea} from "@/components/ui/textarea";
@@ -70,7 +71,6 @@ export function DealDetailsPage() {
     const { t, i18n } = useTranslation(["deals", "payments"]);
     const { formatCurrency } = useCompanyFormatters();
     const { dealId } = useParams<{ dealId: string }>();
-    const navigate = useNavigate();
     const dealQuery = useDeal(dealId);
     // Same query as the Tasks tab's card, so this only reads the cache for the tab count.
     const { tasks: dealTasks } = useDealTasks(dealId!);
@@ -256,103 +256,101 @@ export function DealDetailsPage() {
     return (
         <div className="space-y-6">
             {/* Header: who and what at a glance, and the one next step for this stage. */}
-            <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex min-w-0 flex-col gap-1.5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                        <h1 className="text-2xl font-bold tracking-tight">{t("detailsPage.dealNumber", { number: deal.dealNumber })}</h1>
+            <DetailPageHeader
+                backTo="/deals"
+                title={t("detailsPage.dealNumber", { number: deal.dealNumber })}
+                meta={
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
                         <Badge className={`${visual?.bg} text-white`}>{visual && t(visual.headingKey)}</Badge>
+                        <p className="min-w-0 truncate text-sm text-muted-foreground">
+                            {[
+                                t("unitCard.unitNumber", { number: deal.unit.number }),
+                                blockLabel(t, deal.unit.block),
+                                deal.project.name,
+                                deal.client.fullName,
+                            ].filter(Boolean).join(" · ")}
+                        </p>
                     </div>
-                    <p className="truncate text-sm text-muted-foreground">
-                        {[
-                            t("unitCard.unitNumber", { number: deal.unit.number }),
-                            blockLabel(t, deal.unit.block),
-                            deal.project.name,
-                            deal.client.fullName,
-                        ].filter(Boolean).join(" · ")}
-                    </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="ghost" onClick={() => navigate("/deals")}>
-                        <ArrowLeft className="size-3"/>
-                        {t("detailsPage.back")}
-                    </Button>
-                    {deal.status === "RESERVED" && canManage && (
-                        <>
-                            {canAskForExtension ? (
+                }
+                actions={
+                    <>
+                        {deal.status === "RESERVED" && canManage && (
+                            <>
+                                {canAskForExtension ? (
+                                    <Button
+                                        variant="secondary"
+                                        disabled={actions.requestExtension.isPending || actions.requestExtension.isSuccess}
+                                        isLoading={actions.requestExtension.isPending}
+                                        title={t("detailsPage.askToExtendHint")}
+                                        onClick={() => actions.requestExtension.mutate()}
+                                    >
+                                        {actions.requestExtension.isSuccess ? t("detailsPage.askedToExtend") : t("detailsPage.askToExtend")}
+                                    </Button>
+                                ) : (
+                                    <Button
+                                        variant="secondary"
+                                        disabled={!canExtend}
+                                        title={!canExtend ? t("detailsPage.extendUnavailable") : undefined}
+                                        onClick={openExtendDialog}
+                                    >
+                                        {t("detailsPage.extendReservation")}
+                                    </Button>
+                                )}
                                 <Button
-                                    variant="secondary"
-                                    disabled={actions.requestExtension.isPending || actions.requestExtension.isSuccess}
-                                    isLoading={actions.requestExtension.isPending}
-                                    title={t("detailsPage.askToExtendHint")}
-                                    onClick={() => actions.requestExtension.mutate()}
+                                    onClick={() => setSignOpen(true)}
+                                    disabled={deal.discountApprovalStatus === "PENDING"}
+                                    title={deal.discountApprovalStatus === "PENDING" ? t("discountBanner.signBlocked") : undefined}
                                 >
-                                    {actions.requestExtension.isSuccess ? t("detailsPage.askedToExtend") : t("detailsPage.askToExtend")}
+                                    {t("detailsPage.signContract")}
                                 </Button>
-                            ) : (
-                                <Button
-                                    variant="secondary"
-                                    disabled={!canExtend}
-                                    title={!canExtend ? t("detailsPage.extendUnavailable") : undefined}
-                                    onClick={openExtendDialog}
-                                >
-                                    {t("detailsPage.extendReservation")}
-                                </Button>
-                            )}
-                            <Button
-                                onClick={() => setSignOpen(true)}
-                                disabled={deal.discountApprovalStatus === "PENDING"}
-                                title={deal.discountApprovalStatus === "PENDING" ? t("discountBanner.signBlocked") : undefined}
-                            >
-                                {t("detailsPage.signContract")}
+                            </>
+                        )}
+                        {deal.status === "CONTRACT_SIGNED" && canManage && (
+                            <Button onClick={() => setActivateOpen(true)}>
+                                {t("detailsPage.activateDeal")}
                             </Button>
-                        </>
-                    )}
-                    {deal.status === "CONTRACT_SIGNED" && canManage && (
-                        <Button onClick={() => setActivateOpen(true)}>
-                            {t("detailsPage.activateDeal")}
-                        </Button>
-                    )}
-                    {deal.status === "ACTIVE" && canManagePayments && (
-                        deal.paymentSchedules.length === 0 ? (
-                            <Button variant="secondary" onClick={() => setScheduleOpen(true)}>
-                                {t("paymentSchedule.generate")}
-                            </Button>
-                        ) : null
-                    )}
-                    {deal.status === "ACTIVE" && canManagePayments && (
-                        <Button onClick={openPaymentDialog}>{t("paymentsHistory.record")}</Button>
-                    )}
-                    {isOpen && (canCancel || (deal.status === "ACTIVE" && canManage) || canChangeDiscount) && (
-                        <Menu>
-                            <MenuTrigger asChild>
-                                <Button variant="ghost" size="icon-sm" aria-label={t("detailsPage.moreActions")}>
-                                    <MoreVerticalIcon className="size-4" />
+                        )}
+                        {deal.status === "ACTIVE" && canManagePayments && (
+                            deal.paymentSchedules.length === 0 ? (
+                                <Button variant="secondary" onClick={() => setScheduleOpen(true)}>
+                                    {t("paymentSchedule.generate")}
                                 </Button>
-                            </MenuTrigger>
-                            <MenuContent>
-                                {canChangeDiscount && (
-                                    <MenuItem value="discount" onSelect={() => setDiscountOpen(true)}>
-                                        {t("requestDiscount.menuItem")}
-                                    </MenuItem>
-                                )}
-                                {canChangeDiscount && canCancel && <MenuSeparator />}
-                                {deal.status === "ACTIVE" && canManage && (
-                                    <MenuItem value="complete" onSelect={() => actions.complete.mutate()}>
-                                        {t("detailsPage.markCompleted")}
-                                    </MenuItem>
-                                )}
-                                {deal.status === "ACTIVE" && canManage && canCancel && <MenuSeparator />}
-                                {canCancel && (
-                                    <MenuItem value="cancel" variant="destructive" onSelect={() => setCancelOpen(true)}>
-                                        {t("detailsPage.cancelDeal")}
-                                    </MenuItem>
-                                )}
-                            </MenuContent>
-                        </Menu>
-                    )}
-                </div>
-            </header>
+                            ) : null
+                        )}
+                        {deal.status === "ACTIVE" && canManagePayments && (
+                            <Button onClick={openPaymentDialog}>{t("paymentsHistory.record")}</Button>
+                        )}
+                        {isOpen && (canCancel || (deal.status === "ACTIVE" && canManage) || canChangeDiscount) && (
+                            <Menu>
+                                <MenuTrigger asChild>
+                                    <Button variant="outline" size="icon-sm" aria-label={t("detailsPage.moreActions")}>
+                                        <MoreVerticalIcon className="size-4" />
+                                    </Button>
+                                </MenuTrigger>
+                                <MenuContent>
+                                    {canChangeDiscount && (
+                                        <MenuItem value="discount" onSelect={() => setDiscountOpen(true)}>
+                                            {t("requestDiscount.menuItem")}
+                                        </MenuItem>
+                                    )}
+                                    {canChangeDiscount && canCancel && <MenuSeparator />}
+                                    {deal.status === "ACTIVE" && canManage && (
+                                        <MenuItem value="complete" onSelect={() => actions.complete.mutate()}>
+                                            {t("detailsPage.markCompleted")}
+                                        </MenuItem>
+                                    )}
+                                    {deal.status === "ACTIVE" && canManage && canCancel && <MenuSeparator />}
+                                    {canCancel && (
+                                        <MenuItem value="cancel" variant="destructive" onSelect={() => setCancelOpen(true)}>
+                                            {t("detailsPage.cancelDeal")}
+                                        </MenuItem>
+                                    )}
+                                </MenuContent>
+                            </Menu>
+                        )}
+                    </>
+                }
+            />
 
             <DealStageTracker deal={deal} />
 

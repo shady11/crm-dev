@@ -1,12 +1,13 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
-import {Link, useNavigate, useParams} from "react-router-dom";
-import {ArrowLeft, ArrowLeftRight, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
+import {Link, useParams} from "react-router-dom";
+import {ArrowLeftRight, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list.tsx";
 import {ClientFormSheet} from "@/features/clients/components/client-form-sheet.tsx";
@@ -43,7 +44,6 @@ export function ClientDetailsPage() {
     const canReserve = hasPermission(user, "deals.create");
     const [reserveOpen, setReserveOpen] = useState(false);
     const { clientId } = useParams<{ clientId: string }>();
-    const navigate = useNavigate();
     const queryClient = useQueryClient();
     const clientQuery = useClient(clientId);
     const [editOpen, setEditOpen] = useState(false);
@@ -105,24 +105,21 @@ export function ClientDetailsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="space-y-3">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                        <Avatar className="size-12">
-                            <AvatarFallback className="text-base">{initials(client.fullName)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight">{client.fullName}</h1>
-                            <p className="text-sm text-muted-foreground">
-                                {t("detail.clientSince", { date: formatDay(client.createdAt) })}
-                            </p>
-                        </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button variant="ghost" onClick={() => navigate(paths.clients.root)}>
-                            <ArrowLeft className="size-3"/>
-                            {t("actions.back", { ns: "common" })}
-                        </Button>
+            <DetailPageHeader
+                backTo={paths.clients.root}
+                leading={
+                    <Avatar className="size-12 shrink-0">
+                        <AvatarFallback className="text-base">{initials(client.fullName)}</AvatarFallback>
+                    </Avatar>
+                }
+                title={client.fullName}
+                meta={
+                    <p className="text-sm text-muted-foreground">
+                        {t("detail.clientSince", { date: formatDay(client.createdAt) })}
+                    </p>
+                }
+                actions={
+                    <>
                         {canTransferBranch && (
                             <Button variant="secondary" onClick={() => setTransferOpen(true)}>
                                 <ArrowLeftRight className="size-3" />
@@ -141,9 +138,9 @@ export function ClientDetailsPage() {
                                 {t("actions.edit", { ns: "common" })}
                             </Button>
                         )}
-                    </div>
-                </div>
-            </div>
+                    </>
+                }
+            />
 
             {/* Left: who the client is, what they're buying and their paperwork;
                 right: to-dos and the timeline. */}

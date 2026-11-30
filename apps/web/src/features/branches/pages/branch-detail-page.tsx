@@ -1,12 +1,13 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useState} from "react";
-import {Link, useParams} from "react-router-dom";
+import {useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {ArrowLeft, EllipsisVertical, PauseCircle, Pencil, PlayCircle, Users} from "lucide-react";
+import {EllipsisVertical, PauseCircle, Pencil, PlayCircle, Users} from "lucide-react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
 import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access.ts";
@@ -109,22 +110,16 @@ export function BranchDetailPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <h2 className="text-2xl font-bold tracking-tight">{data.name}</h2>
-                        <Badge variant="default" className={BRANCH_STATUS_BADGE_CLASSES[deactivated ? 1 : 0]}>
-                            {deactivated ? t("status.deactivated") : t("status.active")}
-                        </Badge>
-                    </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button asChild variant="ghost">
-                        <Link to={paths.branches.root}>
-                            <ArrowLeft className="size-3"/> {t("common:actions.back")}
-                        </Link>
-                    </Button>
-                    {canEdit && (
+            <DetailPageHeader
+                backTo={paths.branches.root}
+                title={data.name}
+                meta={
+                    <Badge variant="default" className={BRANCH_STATUS_BADGE_CLASSES[deactivated ? 1 : 0]}>
+                        {deactivated ? t("status.deactivated") : t("status.active")}
+                    </Badge>
+                }
+                actions={
+                    canEdit ? (
                         <>
                             {/* From md up the actions as buttons; on phones behind one ⋮ menu, as on the company page. */}
                             <div className="hidden items-center gap-2 md:flex">
@@ -162,9 +157,9 @@ export function BranchDetailPage() {
                                 </MenuContent>
                             </Menu>
                         </>
-                    )}
-                </div>
-            </div>
+                    ) : null
+                }
+            />
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <Stat label={t("detail.stats.users")} value={data.stats.users} />
