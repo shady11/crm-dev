@@ -19,16 +19,15 @@ import {getBranch} from "@/features/branches/api/branches.api.ts";
 import type {Block} from "@/features/blocks/types/block.types.ts";
 import {namedLabel} from "@/lib/i18n/named-label.ts";
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-// Finds the UUID `offset` positions after `segmentKey` in the path (e.g. the
+// Finds the id `offset` positions after `segmentKey` in the path (e.g. the
 // project id right after "projects" in /projects/<id>/overview), so
 // breadcrumbs can resolve it to a human-readable name instead of the raw id.
+// Taken by position, not by looking like a UUID: every route under these
+// parents puts the record's id there, and not every id is a UUID (the demo
+// company's is "local-company-id").
 function findIdAfterSegment(segments: string[], segmentKey: string, offset = 1) {
     const index = segments.indexOf(segmentKey);
-    const candidate = index !== -1 ? segments[index + offset] : undefined;
-
-    return UUID_PATTERN.test(candidate ?? "") ? candidate : undefined;
+    return index !== -1 ? segments[index + offset] : undefined;
 }
 
 export function AppHeader() {

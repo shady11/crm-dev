@@ -34,8 +34,6 @@ const ROUTE_LABEL_KEYS: Record<string, string> = {
     "super-admin-dashboard": "nav.superAdminDashboard",
 };
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 export function getBreadcrumbs(
     pathname: string,
     t: (key: string) => string,
@@ -50,12 +48,10 @@ export function getBreadcrumbs(
     for (const segment of segments) {
         path += `/${segment}`;
 
+        // A record's name wherever the header resolved one, whatever its id
+        // looks like; otherwise the route's own label, or the segment as is.
         const key = ROUTE_LABEL_KEYS[segment];
-        const label = key
-            ? t(key)
-            : UUID_PATTERN.test(segment)
-                ? (entityNames[segment] ?? segment)
-                : segment;
+        const label = entityNames[segment] ?? (key ? t(key) : segment);
 
         breadcrumbs.push({
             label,
