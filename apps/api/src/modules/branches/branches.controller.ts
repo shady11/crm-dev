@@ -9,6 +9,7 @@ import {BranchesService} from "./branches.service";
 import {CreateBranchDto} from "./dto/create-branch.dto";
 import {UpdateBranchDto} from "./dto/update-branch.dto";
 import {QueryBranchesDto} from "./dto/query-branches.dto";
+import {RequireFeature} from "@/modules/plans/plan-feature.guard";
 
 // No BranchGuard here — branches are what branch-scoping is built from, not
 // branch-scoped data themselves.
@@ -30,6 +31,7 @@ export class BranchesController {
     }
 
     @RequirePermissions("branches.create")
+    @RequireFeature("multiple_branches")
     @Post()
     create(@CurrentUser() user: AuthUser, @Body() dto: CreateBranchDto) {
         return this.branchesService.create(user, dto);

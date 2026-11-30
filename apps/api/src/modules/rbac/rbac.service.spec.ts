@@ -269,7 +269,7 @@ describe("RbacService", () => {
     });
 
     describe("platform-only permissions (CA-1)", () => {
-        const platformKeys = ["companies.manage", "audit_log.view", "setting_options.manage"];
+        const platformKeys = ["companies.manage", "audit_log.view", "setting_options.manage", "plans.manage"];
 
         it.each(platformKeys)("refuses %s on a company's new role", async (key) => {
             const {service, prisma} = build();

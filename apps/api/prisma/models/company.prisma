@@ -69,4 +69,7 @@ model Company {
   roles Role[]
 
   unitPriceRequests UnitPriceRequest[]
+
+  // null = no plan, no limits. See plan.prisma.
+  subscription Subscription?
 }

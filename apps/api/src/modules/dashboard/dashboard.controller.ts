@@ -8,6 +8,7 @@ import {RequirePermissions} from "@/common/decorators/permissions.decorator";
 import {CurrentUser} from "@/common/decorators/current-user.decorator";
 import {AuthUser} from "@/common/types/auth-user.type";
 import {DashboardService, parseDashboardPeriod} from "./dashboard.service";
+import {RequireFeature} from "@/modules/plans/plan-feature.guard";
 
 // No BranchGuard here — branch filtering is applied conditionally inside the
 // service (BR-B1 auto-filter, BR-B3 optional branchId param), not via a
@@ -104,6 +105,7 @@ export class DashboardController {
         return this.dashboardService.getFunnel(user, projectId, branchId, managerId || undefined);
     }
 
+    @RequireFeature("excel_export")
     @Get("funnel/export")
     async exportFunnel(
         @CurrentUser() user: AuthUser,

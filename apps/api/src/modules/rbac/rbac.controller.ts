@@ -10,6 +10,7 @@ import { CreateRoleDto } from "./dto/create-role.dto";
 import { UpdateRoleDto } from "./dto/update-role.dto";
 import { CopyRoleDto } from "./dto/copy-role.dto";
 import { SetRolePermissionsDto } from "./dto/set-role-permissions.dto";
+import {RequireFeature} from "@/modules/plans/plan-feature.guard";
 
 /**
  * Role & permission administration. Every endpoint requires rbac.manage,
@@ -34,6 +35,7 @@ export class RbacController {
         return this.rbacService.listRoles(actor);
     }
 
+    @RequireFeature("custom_roles")
     @Post("roles")
     createRole(@CurrentUser() actor: AuthUser, @Body() dto: CreateRoleDto) {
         return this.rbacService.createRole(actor, dto);
@@ -41,6 +43,7 @@ export class RbacController {
 
     // CA-2: an editable company copy of any visible role, built-in ones
     // included, which a company admin can't change directly.
+    @RequireFeature("custom_roles")
     @Post("roles/:id/copy")
     copyRole(@CurrentUser() actor: AuthUser, @Param("id") id: string, @Body() dto: CopyRoleDto) {
         return this.rbacService.copyRole(actor, id, dto);
@@ -66,6 +69,7 @@ export class RbacController {
         return this.rbacService.setCompanyDiscountLimit(actor, id, dto.discountLimit);
     }
 
+    @RequireFeature("custom_roles")
     @Put("roles/:id/permissions")
     setRolePermissions(
         @CurrentUser() actor: AuthUser,
