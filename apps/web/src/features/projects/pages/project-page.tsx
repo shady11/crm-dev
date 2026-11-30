@@ -3,7 +3,8 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {PROJECT_STATUS_BADGE_CLASSES, PROJECT_STATUS_LABEL_KEYS} from "@/features/projects/types/project.types.ts";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import {ArrowLeft, Pen, Trash2} from "lucide-react";
+import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
+import {ArrowLeft, EllipsisVertical, Pen, Trash2} from "lucide-react";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {useState} from "react";
 import {
@@ -15,7 +16,6 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger
 } from "@/components/ui/alert-dialog.tsx";
 import {ProjectForm} from "@/features/projects/components/project-form.tsx";
 import {ProjectTabs} from "@/features/projects/components/project-tabs.tsx";
@@ -37,6 +37,7 @@ export function ProjectPage() {
     const queryClient = useQueryClient();
 
     const [open, setOpen] = useState(false);
+    const [deleteOpen, setDeleteOpen] = useState(false);
 
     const projectQuery = useQuery({
         queryKey: ["project", projectId],
@@ -104,16 +105,36 @@ export function ProjectPage() {
                         <ArrowLeft className="size-3"/> {t("common:actions.back")}</Button>
 
                     {canManage && (
-                        <Button onClick={() => setOpen(true)}>
-                            <Pen className="size-3"/> {t("common:actions.edit")}</Button>
+                        <>
+                            {/* From md up the actions as buttons; on phones behind one ⋮ menu, as on the company page. */}
+                            <div className="hidden items-center gap-2 md:flex">
+                                <Button onClick={() => setOpen(true)}>
+                                    <Pen className="size-3"/> {t("common:actions.edit")}</Button>
+                                <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
+                                    <Trash2 className="size-3"/> {t("common:actions.delete")}</Button>
+                            </div>
+                            <Menu positioning={{placement: "bottom-end"}}>
+                                <MenuTrigger asChild>
+                                    <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("common:actions.moreActions")}>
+                                        <EllipsisVertical className="size-4" />
+                                    </Button>
+                                </MenuTrigger>
+                                <MenuContent className="w-44">
+                                    <MenuItem value="edit" onClick={() => setOpen(true)}>
+                                        <Pen />
+                                        {t("common:actions.edit")}
+                                    </MenuItem>
+                                    <MenuItem value="delete" variant="destructive" onClick={() => setDeleteOpen(true)}>
+                                        <Trash2 />
+                                        {t("common:actions.delete")}
+                                    </MenuItem>
+                                </MenuContent>
+                            </Menu>
+                        </>
                     )}
 
                     {canManage && (
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button variant="destructive">
-                                    <Trash2 className="size-3"/> {t("common:actions.delete")}</Button>
-                            </AlertDialogTrigger>
+                        <AlertDialog open={deleteOpen} onOpenChange={({open}) => setDeleteOpen(open)}>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>{t("card.deleteTitle")}</AlertDialogTitle>
