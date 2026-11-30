@@ -94,9 +94,6 @@ export function ChessboardBlocks() {
                                         </div>
                                         <div>
                                             <h3 className="text-lg font-bold">{namedLabel(t, "chessboard.blockLabel", block.name)}</h3>
-                                            {(block as any).code && (
-                                                <p className="text-xs text-muted-foreground">{(block as any).code}</p>
-                                            )}
                                         </div>
                                     </div>
                                 </div>

@@ -155,7 +155,6 @@ export function UserForm({
             roleId: initialRoleId,
             branchId: user?.branchId ?? undefined,
         });
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [form, initialRoleId, user]);
 
     const isSelectedRoleBranchScoped = branchScopedRoleIds.has(selectedRoleId);

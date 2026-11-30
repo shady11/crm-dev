@@ -32,7 +32,7 @@ import {
 import {Alert, AlertTitle} from "@/components/ui/alert.tsx";
 import {useTranslation} from "react-i18next";
 
-interface UnitRow {
+export interface UnitRow {
     number: string;
     type: UnitType;
     rooms: number | undefined;
@@ -103,7 +103,7 @@ export function BulkUnitsForm({
         setUnits(units.filter((_, i) => i !== index));
     };
 
-    const updateUnit = (index: number, field: keyof UnitRow, value: any) => {
+    const updateUnit = <K extends keyof UnitRow>(index: number, field: K, value: UnitRow[K]) => {
         const updated = [...units];
         updated[index] = { ...updated[index], [field]: value };
         setUnits(updated);

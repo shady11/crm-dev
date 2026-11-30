@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/alert-dialog.tsx";
 import {ProjectForm} from "@/features/projects/components/project-form.tsx";
 import {ProjectTabs} from "@/features/projects/components/project-tabs.tsx";
-import {deleteProject, getProject, updateProject} from "@/features/projects/api/projects.api.ts";
+import {deleteProject, getProject, type ProjectPayload, updateProject} from "@/features/projects/api/projects.api.ts";
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
@@ -47,7 +47,7 @@ export function ProjectPage() {
     });
 
     const updateMutation = useMutation({
-        mutationFn: (payload: any) => updateProject(projectId!, payload),
+        mutationFn: (payload: ProjectPayload) => updateProject(projectId!, payload),
         onSuccess: async (_, variables) => {
             await queryClient.invalidateQueries({queryKey: ["projects"]});
             await queryClient.invalidateQueries({queryKey: ["project", projectId]});
