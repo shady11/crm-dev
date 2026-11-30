@@ -92,17 +92,27 @@ export function ProjectPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-4">
-                    <h1 className="text-2xl font-bold tracking-tight">{project.name}</h1>
-                    <Badge variant="default" className={PROJECT_STATUS_BADGE_CLASSES[project.status]}>
-                        {t(PROJECT_STATUS_LABEL_KEYS[project.status])}
-                    </Badge>
+            {/* Back at the start, then the name with its status under it, as on the chessboard; actions on the right. */}
+            <div className="flex items-center justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                    <Button
+                        variant="outline"
+                        size="icon-lg"
+                        className="shrink-0"
+                        onClick={() => navigate("/projects")}
+                        aria-label={t("common:actions.back")}
+                    >
+                        <ArrowLeft />
+                    </Button>
+                    <div className="min-w-0 space-y-1">
+                        <h1 className="text-2xl font-bold tracking-tight break-words">{project.name}</h1>
+                        <Badge variant="default" className={PROJECT_STATUS_BADGE_CLASSES[project.status]}>
+                            {t(PROJECT_STATUS_LABEL_KEYS[project.status])}
+                        </Badge>
+                    </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                    <Button variant="ghost" onClick={() => navigate("/projects")}>
-                        <ArrowLeft className="size-3"/> {t("common:actions.back")}</Button>
+                <div className="flex shrink-0 items-center gap-2">
 
                     {canManage && (
                         <>
