@@ -173,14 +173,8 @@ export function CompanyDetailPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
-                <div className="space-y-1">
-                    <Button asChild size="sm" variant="ghost" className="-ml-2">
-                        <Link to="/companies">
-                            <ArrowLeft className="size-4" />
-                            {t("detail.backToCompanies", {ns: "companies"})}
-                        </Link>
-                    </Button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
                     <div className="flex flex-wrap items-center gap-3">
                         <h2 className="text-2xl font-bold tracking-tight">{data.name}</h2>
                         <Badge variant={suspended ? "destructive" : "secondary"} className={suspended ? undefined : "bg-emerald-500"}>
@@ -191,7 +185,14 @@ export function CompanyDetailPage() {
                     </div>
                 </div>
 
-                <div className="flex flex-wrap gap-2 sm:justify-end sm:pt-9">
+                {/* Back first among the actions, as on the other detail pages. */}
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button asChild size="sm" variant="ghost">
+                        <Link to="/companies">
+                            <ArrowLeft className="size-3.5" />
+                            {t("actions.back", {ns: "common"})}
+                        </Link>
+                    </Button>
                     <Button variant="outline" size="sm" onClick={() => actions.request("edit", data)}>
                         <Pencil className="size-3.5" />
                         {t("detail.actions.edit", {ns: "companies"})}
