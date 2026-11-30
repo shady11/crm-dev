@@ -5,6 +5,7 @@ import {Spinner} from "@/components/ui/spinner.tsx";
 import {formatDay} from "@/utils/date-formatter.ts";
 import {getOwnPlan} from "../api/plans.api";
 import {PlanFeatureList, PlanHighlights, PlanPrice, PlanUsage, SubscriptionStatusBadge} from "./plan-display";
+import {ComparePlans} from "./compare-plans";
 
 /** Read-only: the company's plan, what it includes and how much of it is used. */
 export function OwnPlanSection() {
@@ -57,7 +58,6 @@ export function OwnPlanSection() {
                         )}
                     </div>
 
-                    <p className="text-muted-foreground text-sm">{t("own.changeHint")}</p>
                 </>
             ) : (
                 <>
@@ -65,6 +65,8 @@ export function OwnPlanSection() {
                     <PlanUsage data={data} />
                 </>
             )}
+
+            {data && <ComparePlans current={data} />}
         </div>
     );
 }

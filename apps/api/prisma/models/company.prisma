@@ -72,4 +72,5 @@ model Company {
 
   // null = no plan, no limits. See plan.prisma.
   subscription Subscription?
+  planRequests PlanRequest[]
 }

@@ -151,6 +151,10 @@
             "saved": "Plan saved",
             "removed": "Plan removed",
             "saveError": "Couldn't change the plan"
+        },
+        "request": {
+            "title": "Asked for {{plan}}",
+            "apply": "Apply"
         }
     },
     "own": {
@@ -160,7 +164,43 @@
         "slotHint": "Drafts, sold-out, completed and archived projects don't count toward the limit.",
         "features": "Features",
         "alsoIncluded": "Also included",
-        "changeHint": "To change your plan or add projects or users, contact us.",
         "none": "Your company isn't on a plan yet, so no limits apply."
+    },
+    "compare": {
+        "title": "Compare plans",
+        "description": "Everything each plan includes. Ask for another plan and we'll move you over.",
+        "current": "Your plan",
+        "requested": "Requested",
+        "request": "Request this plan",
+        "pending": {
+            "title": "You asked for {{plan}}",
+            "body": "Sent on {{date}} by {{name}}. We'll contact you to switch the plan.",
+            "cancel": "Cancel request"
+        },
+        "dialog": {
+            "title": "Request {{plan}}",
+            "description": "We'll get in touch to confirm the change. Nothing changes until then.",
+            "replaces": "This replaces your request for {{plan}}. Nothing changes until we confirm.",
+            "message": "Message (optional)",
+            "messagePlaceholder": "E.g. we're opening a second building in spring",
+            "send": "Send request"
+        },
+        "toasts": {
+            "sent": "Request sent",
+            "sentDescription": "We'll contact you to switch the plan.",
+            "canceled": "Request canceled",
+            "error": "Couldn't send the request"
+        }
+    },
+    "requests": {
+        "title": "Plan requests",
+        "noPlan": "No plan",
+        "by": "{{name}} ({{email}}) · {{date}}",
+        "dismiss": "Dismiss",
+        "open": "Open company",
+        "toasts": {
+            "dismissed": "Request dismissed",
+            "error": "Couldn't update the request"
+        }
     }
 }

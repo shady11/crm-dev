@@ -1,5 +1,5 @@
 import {api} from "@/lib/api";
-import type {BillingCycle, CompanyPlan, Plan, SubscriptionStatus} from "../types/plan.types";
+import type {BillingCycle, CompanyPlan, Plan, PlanRequestWithCompany, SubscriptionStatus} from "../types/plan.types";
 
 export async function getPlans(params: {includeInactive?: boolean} = {}) {
     const response = await api.get<Plan[]>("/plans", {params});
@@ -65,5 +65,33 @@ export async function setCompanyPlan(companyId: string, payload: SubscriptionPay
 
 export async function removeCompanyPlan(companyId: string) {
     const response = await api.delete<{success: boolean}>(`/plans/companies/${companyId}`);
+    return response.data;
+}
+
+/** The plans on offer, for a company to compare. */
+export async function getAvailablePlans() {
+    const response = await api.get<Plan[]>("/plans/available");
+    return response.data;
+}
+
+/** The signed-in user's company asks for another plan; replaces a pending request. */
+export async function requestPlan(payload: {planId: string; message?: string}) {
+    const response = await api.post<CompanyPlan>("/plans/requests", payload);
+    return response.data;
+}
+
+export async function cancelPlanRequest() {
+    const response = await api.delete<CompanyPlan>("/plans/requests/me");
+    return response.data;
+}
+
+/** The operator's pending requests. */
+export async function getPlanRequests() {
+    const response = await api.get<PlanRequestWithCompany[]>("/plans/requests");
+    return response.data;
+}
+
+export async function dismissPlanRequest(id: string) {
+    const response = await api.post(`/plans/requests/${id}/dismiss`);
     return response.data;
 }

@@ -56,6 +56,7 @@ model Plan {
   sortOrder Int     @default(0)
 
   subscriptions Subscription[]
+  requests      PlanRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -87,4 +88,44 @@ model Subscription {
   updatedAt DateTime @updatedAt
 
   @@index([planId])
+}
+
+enum PlanRequestStatus {
+  PENDING
+  // The operator put the company on the requested plan.
+  APPROVED
+  DISMISSED
+  // Withdrawn by the company, or replaced by a newer request.
+  CANCELED
+}
+
+// A company asking to move to another plan, from its Compare plans view.
+// Nothing changes until the operator assigns the plan; doing so approves
+// the company's pending request for it (see PlansService.upsertSubscription).
+// A company has at most one PENDING request at a time.
+model PlanRequest {
+  id String @id @default(uuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  requestedById String
+  requestedBy   User   @relation("PlanRequestRequestedBy", fields: [requestedById], references: [id])
+
+  message String?
+
+  status PlanRequestStatus @default(PENDING)
+
+  // The operator who approved or dismissed it. Plain id: kept readable in
+  // the audit log, no relation needed for display.
+  resolvedById String?
+  resolvedAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([status])
+  @@index([companyId, status])
 }

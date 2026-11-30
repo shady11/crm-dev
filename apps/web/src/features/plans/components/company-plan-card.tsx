@@ -1,10 +1,11 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Pencil, Trash2} from "lucide-react";
+import {Clock, Pencil, Trash2} from "lucide-react";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardAction, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Input} from "@/components/ui/input.tsx";
@@ -32,6 +33,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog.tsx";
 import {
+    dismissPlanRequest,
     getCompanyPlan,
     getPlans,
     removeCompanyPlan,
@@ -47,6 +49,8 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
     const {t: tCommon} = useTranslation("common");
     const queryClient = useQueryClient();
     const [editing, setEditing] = useState(false);
+    // Set when "Apply" on a request opens the sheet: preselects the requested plan.
+    const [presetPlanId, setPresetPlanId] = useState<string | null>(null);
     const [removing, setRemoving] = useState(false);
 
     const queryKey = ["plans", "company", companyId];
@@ -82,8 +86,23 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
         },
     });
 
+    const dismiss = useMutation({
+        mutationFn: dismissPlanRequest,
+        onSuccess: () => {
+            void refresh();
+            toast.success({title: t("requests.toasts.dismissed")});
+        },
+        onError: (error) => toast.error({title: t("requests.toasts.error"), description: apiErrorMessage(error)}),
+    });
+
     const data = planQuery.data;
     const subscription = data?.subscription ?? null;
+    const pendingRequest = data?.pendingRequest ?? null;
+
+    const openSheet = (planId: string | null) => {
+        setPresetPlanId(planId);
+        setEditing(true);
+    };
 
     return (
         <Card>
@@ -91,7 +110,7 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
                 <CardTitle>{t("company.title")}</CardTitle>
                 {data && (
                     <CardAction className="flex gap-1">
-                        <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+                        <Button size="sm" variant="outline" onClick={() => openSheet(null)}>
                             <Pencil className="size-3.5" />
                             {subscription ? t("company.change") : t("company.assign")}
                         </Button>
@@ -115,6 +134,36 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
                     </div>
                 ) : (
                     <>
+                        {pendingRequest && (
+                            <Alert variant="warning">
+                                <Clock />
+                                <AlertTitle>{t("company.request.title", {plan: pendingRequest.plan.name})}</AlertTitle>
+                                <AlertDescription>
+                                    <p>
+                                        {t("requests.by", {
+                                            name: pendingRequest.requestedBy.fullName,
+                                            email: pendingRequest.requestedBy.email,
+                                            date: formatDay(pendingRequest.createdAt),
+                                        })}
+                                    </p>
+                                    {pendingRequest.message && <p className="break-words italic">“{pendingRequest.message}”</p>}
+                                    {/* Under the text: the card is too narrow for buttons beside it. */}
+                                    <div className="flex gap-2 pt-2">
+                                    <Button
+                                        size="sm"
+                                        variant="secondary"
+                                        disabled={dismiss.isPending}
+                                        onClick={() => dismiss.mutate(pendingRequest.id)}
+                                    >
+                                        {t("requests.dismiss")}
+                                    </Button>
+                                    <Button size="sm" onClick={() => openSheet(pendingRequest.planId)}>
+                                        {t("company.request.apply")}
+                                    </Button>
+                                    </div>
+                                </AlertDescription>
+                            </Alert>
+                        )}
                         {subscription ? (
                             <dl className="divide-y text-sm">
                                 <Row label={t("company.fields.plan")}>
@@ -151,6 +200,7 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
                 <SubscriptionSheet
                     open={editing}
                     current={data}
+                    presetPlanId={presetPlanId}
                     isSubmitting={save.isPending}
                     onOpenChange={setEditing}
                     onSubmit={(payload) => save.mutate(payload)}
@@ -197,12 +247,14 @@ type Form = {
 function SubscriptionSheet({
     open,
     current,
+    presetPlanId,
     isSubmitting,
     onOpenChange,
     onSubmit,
 }: {
     open: boolean;
     current: CompanyPlan;
+    presetPlanId: string | null;
     isSubmitting: boolean;
     onOpenChange(open: boolean): void;
     onSubmit(payload: SubscriptionPayload): void;
@@ -217,7 +269,7 @@ function SubscriptionSheet({
     useEffect(() => {
         if (!open) return;
         setForm({
-            planId: subscription?.planId ?? "",
+            planId: presetPlanId ?? subscription?.planId ?? "",
             status: subscription?.status ?? "ACTIVE",
             billingCycle: subscription?.billingCycle ?? "MONTHLY",
             extraProjects: String(subscription?.extraProjects ?? 0),
@@ -225,7 +277,7 @@ function SubscriptionSheet({
             currentPeriodEnd: subscription?.currentPeriodEnd?.slice(0, 10) ?? "",
             note: subscription?.note ?? "",
         });
-    }, [open, subscription]);
+    }, [open, subscription, presetPlanId]);
 
     // An inactive plan can only be kept, not newly chosen.
     const choosable = (plansQuery.data ?? []).filter(

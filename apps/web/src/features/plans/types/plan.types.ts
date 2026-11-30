@@ -51,9 +51,29 @@ export type Subscription = {
     note: string | null;
 };
 
+export type PlanRequestStatus = "PENDING" | "APPROVED" | "DISMISSED" | "CANCELED";
+
+/** A company asking to move to another plan. */
+export type PlanRequest = {
+    id: string;
+    companyId: string;
+    planId: string;
+    plan: {id: string; name: string};
+    requestedBy: {id: string; fullName: string; email: string};
+    message: string | null;
+    status: PlanRequestStatus;
+    createdAt: string;
+};
+
+/** The operator's queue: the request plus the company and the plan it's on now. */
+export type PlanRequestWithCompany = PlanRequest & {
+    company: {id: string; name: string; subscription: {plan: {id: string; name: string}} | null};
+};
+
 /** GET /plans/me and /plans/companies/:id. Limits include add-ons; null = unlimited. */
 export type CompanyPlan = {
     subscription: Subscription | null;
     limits: {maxProjects: number | null; maxUsers: number | null};
     usage: {projects: number; users: number};
+    pendingRequest: PlanRequest | null;
 };

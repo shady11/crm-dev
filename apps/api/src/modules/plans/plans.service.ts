@@ -1,5 +1,5 @@
 import {BadRequestException, ConflictException, Injectable, NotFoundException} from "@nestjs/common";
-import {AuditAction, Prisma, SettingOptionType} from "@/generated/prisma/client";
+import {AuditAction, PlanRequestStatus, Prisma, SettingOptionType} from "@/generated/prisma/client";
 import {PrismaService} from "@/database/prisma.service";
 import {AuditLogService} from "@/modules/audit-log/audit-log.service";
 import {SettingOptionsService} from "@/modules/setting-options/setting-options.service";
@@ -7,8 +7,14 @@ import {AuthUser} from "@/common/types/auth-user.type";
 import {CreatePlanDto, UpdatePlanDto} from "./dto/plan.dto";
 import {UpsertSubscriptionDto} from "./dto/subscription.dto";
 import {PlanLimitsService} from "./plan-limits.service";
+import {CreatePlanRequestDto, QueryPlanRequestsDto} from "./dto/plan-request.dto";
 
 const PLAN_INCLUDE = {_count: {select: {subscriptions: true}}} satisfies Prisma.PlanInclude;
+
+const REQUEST_INCLUDE = {
+    plan: {select: {id: true, name: true}},
+    requestedBy: {select: {id: true, fullName: true, email: true}},
+} satisfies Prisma.PlanRequestInclude;
 
 @Injectable()
 export class PlansService {
@@ -94,19 +100,109 @@ export class PlansService {
 
     // ---- Subscriptions -------------------------------------------------
 
-    /** The company's plan, its effective limits and what it currently uses. */
+    /** The company's plan, its effective limits, what it uses, and any plan it has asked for. */
     async getCompanyPlan(companyId: string) {
-        const [subscription, entitlements, usage] = await Promise.all([
+        const [subscription, entitlements, usage, pendingRequest] = await Promise.all([
             this.prisma.subscription.findUnique({where: {companyId}, include: {plan: true}}),
             this.planLimits.getEntitlements(companyId),
             this.planLimits.getUsage(companyId),
+            this.prisma.planRequest.findFirst({
+                where: {companyId, status: PlanRequestStatus.PENDING},
+                include: REQUEST_INCLUDE,
+                orderBy: {createdAt: "desc"},
+            }),
         ]);
 
         return {
             subscription,
             limits: {maxProjects: entitlements.maxProjects, maxUsers: entitlements.maxUsers},
             usage,
+            pendingRequest,
         };
+    }
+
+    /**
+     * What a company can compare and ask for: the plans on offer. Leaves out
+     * how many companies are on each, which is the operator's business.
+     */
+    listAvailable() {
+        return this.prisma.plan.findMany({
+            where: {isActive: true},
+            orderBy: [{sortOrder: "asc"}, {priceMonthly: "asc"}, {name: "asc"}],
+        });
+    }
+
+    // ---- Plan requests ---------------------------------------------------
+
+    /** A company asks for another plan. A newer request replaces a pending one. */
+    async createRequest(actor: AuthUser, companyId: string, dto: CreatePlanRequestDto) {
+        const plan = await this.prisma.plan.findUnique({where: {id: dto.planId}});
+        if (!plan || !plan.isActive) {
+            throw new BadRequestException("This plan isn't on offer");
+        }
+
+        const current = await this.prisma.subscription.findUnique({where: {companyId}, select: {planId: true}});
+        if (current?.planId === plan.id) {
+            throw new BadRequestException("Your company is already on this plan");
+        }
+
+        await this.prisma.$transaction([
+            this.prisma.planRequest.updateMany({
+                where: {companyId, status: PlanRequestStatus.PENDING},
+                data: {status: PlanRequestStatus.CANCELED, resolvedAt: new Date()},
+            }),
+            this.prisma.planRequest.create({
+                data: {
+                    companyId,
+                    planId: plan.id,
+                    requestedById: actor.id,
+                    message: dto.message?.trim() || null,
+                },
+            }),
+        ]);
+
+        return this.getCompanyPlan(companyId);
+    }
+
+    async cancelOwnRequest(companyId: string) {
+        const {count} = await this.prisma.planRequest.updateMany({
+            where: {companyId, status: PlanRequestStatus.PENDING},
+            data: {status: PlanRequestStatus.CANCELED, resolvedAt: new Date()},
+        });
+        if (count === 0) {
+            throw new NotFoundException("There is no pending plan request");
+        }
+        return this.getCompanyPlan(companyId);
+    }
+
+    /** The operator's queue, newest first. Pending only unless a status is given. */
+    listRequests(query: QueryPlanRequestsDto) {
+        return this.prisma.planRequest.findMany({
+            where: {status: query.status ?? PlanRequestStatus.PENDING, company: {deletedAt: null}},
+            include: {
+                ...REQUEST_INCLUDE,
+                company: {
+                    select: {id: true, name: true, subscription: {select: {plan: {select: {id: true, name: true}}}}},
+                },
+            },
+            orderBy: {createdAt: "desc"},
+            take: 200,
+        });
+    }
+
+    async dismissRequest(actor: AuthUser, id: string) {
+        const request = await this.prisma.planRequest.findUnique({where: {id}});
+        if (!request) {
+            throw new NotFoundException("Plan request not found");
+        }
+        if (request.status !== PlanRequestStatus.PENDING) {
+            throw new ConflictException("This request has already been dealt with");
+        }
+
+        return this.prisma.planRequest.update({
+            where: {id},
+            data: {status: PlanRequestStatus.DISMISSED, resolvedById: actor.id, resolvedAt: new Date()},
+        });
     }
 
     async upsertSubscription(actor: AuthUser, companyId: string, dto: UpsertSubscriptionDto) {
@@ -138,6 +234,12 @@ export class PlansService {
             where: {companyId},
             create: {companyId, ...data},
             update: data,
+        });
+
+        // Giving the company the plan it asked for answers its request.
+        await this.prisma.planRequest.updateMany({
+            where: {companyId, planId: plan.id, status: PlanRequestStatus.PENDING},
+            data: {status: PlanRequestStatus.APPROVED, resolvedById: actor.id, resolvedAt: new Date()},
         });
 
         await this.audit(actor, AuditAction.SUBSCRIPTION_UPDATED, companyId, {

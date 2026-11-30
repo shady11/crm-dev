@@ -24,6 +24,7 @@ import {createPlan, deletePlan, getPlans, type PlanPayload, updatePlan} from "..
 import type {Plan} from "../types/plan.types";
 import {PlanFormSheet} from "../components/plan-form-sheet";
 import {PlanFeatureList, PlanHighlights, PlanLimits, PlanPrice} from "../components/plan-display";
+import {PlanRequestsPanel} from "../components/plan-requests-panel";
 
 const PLANS_QUERY_KEY = ["plans"] as const;
 
@@ -96,6 +97,8 @@ export function PlansPage() {
                     {t("page.newPlan")}
                 </Button>
             </div>
+
+            <PlanRequestsPanel />
 
             {plansQuery.isLoading ? (
                 <div className="flex h-48 items-center justify-center">
