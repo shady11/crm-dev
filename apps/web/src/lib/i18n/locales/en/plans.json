@@ -1,0 +1,166 @@
+{
+    "perMonth": "/ mo",
+    "perYear": "/ yr",
+    "unlimited": "Unlimited",
+    "notAvailable": "Not available",
+    "inactive": "Inactive",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "fields": {
+        "maxProjects": "Projects in sale",
+        "maxUsers": "Active users",
+        "extraProjectPrice": "Extra project",
+        "extraUserPrice": "Extra user"
+    },
+    "features": {
+        "custom_roles": {
+            "label": "Custom roles",
+            "description": "Create, copy and change the permissions of company roles"
+        },
+        "custom_document_templates": {
+            "label": "Custom document templates",
+            "description": "Edit contract, reservation and receipt templates"
+        },
+        "multiple_branches": {
+            "label": "Several branches",
+            "description": "Open branches beyond the first one"
+        },
+        "excel_export": {
+            "label": "Excel export",
+            "description": "Download payments, receivables and the sales funnel"
+        },
+        "bulk_import": {
+            "label": "Unit import",
+            "description": "Create a project's units from a spreadsheet"
+        }
+    },
+    "status": {
+        "TRIAL": "Trial",
+        "ACTIVE": "Active",
+        "PAST_DUE": "Past due",
+        "CANCELED": "Canceled"
+    },
+    "billingCycle": {
+        "MONTHLY": "Billed monthly",
+        "YEARLY": "Billed yearly"
+    },
+    "usage": {
+        "projects": "Projects in sale",
+        "users": "Active users",
+        "of": "{{used}} of {{limit}}",
+        "ofUnlimited": "{{used}} · unlimited"
+    },
+    "page": {
+        "heading": "Plans",
+        "description": "What each plan costs, its limits and the features it includes. Changes apply to every company on the plan at once.",
+        "newPlan": "New plan",
+        "companies_one": "{{count}} company on this plan",
+        "companies_few": "{{count}} companies on this plan",
+        "companies_many": "{{count}} companies on this plan",
+        "companies_other": "{{count}} companies on this plan",
+        "empty": {
+            "title": "No plans yet",
+            "description": "Create a plan to put companies on it."
+        },
+        "rowActions": {
+            "edit": "Edit {{name}}",
+            "delete": "Delete {{name}}",
+            "activate": "Offer {{name}} again",
+            "deactivate": "Stop offering {{name}}"
+        }
+    },
+    "form": {
+        "newTitle": "New plan",
+        "editTitle": "Edit {{name}}",
+        "description": "Every field can be changed later.",
+        "sections": {
+            "pricing": "Pricing",
+            "limits": "Limits and add-ons",
+            "features": "Features"
+        },
+        "fields": {
+            "name": "Name",
+            "description": "Description",
+            "priceMonthly": "Monthly price",
+            "priceYearly": "Yearly price",
+            "currency": "Currency",
+            "maxProjects": "Projects in sale",
+            "maxUsers": "Active users",
+            "extraProjectPrice": "Extra project, per month",
+            "extraUserPrice": "Extra user, per month",
+            "highlights": "Also included",
+            "sortOrder": "Order",
+            "isActive": "Offered to new companies"
+        },
+        "hints": {
+            "limits": "Leave a limit empty for unlimited, and an add-on price empty if it can't be bought.",
+            "maxProjects": "Planning, active and paused projects. Drafts and finished projects are free.",
+            "maxUsers": "Deactivated users don't count.",
+            "features": "Switched-off features are refused for companies on this plan.",
+            "highlights": "One selling point per line, e.g. \"Chat support\". Shown on the plan, not enforced.",
+            "sortOrder": "Lower numbers are listed first."
+        },
+        "submit": {
+            "create": "Create plan"
+        }
+    },
+    "toasts": {
+        "createSuccess": "Plan created",
+        "createError": "Couldn't create the plan",
+        "updateSuccess": "Plan saved",
+        "updateError": "Couldn't save the plan",
+        "deleteSuccess": "Plan deleted",
+        "deleteError": "Couldn't delete the plan"
+    },
+    "confirmDialog": {
+        "working": "Deleting…",
+        "delete": {
+            "title": "Delete this plan?",
+            "body": "{{name}} will be removed for good. A plan that companies are on can't be deleted; stop offering it instead.",
+            "confirm": "Delete"
+        }
+    },
+    "company": {
+        "title": "Plan",
+        "none": "No plan. The company has no limits and every feature.",
+        "assign": "Assign",
+        "change": "Change",
+        "remove": "Remove plan",
+        "extrasValue": "+{{projects}} projects, +{{users}} users",
+        "fields": {
+            "plan": "Plan",
+            "status": "Status",
+            "billingCycle": "Billing",
+            "extras": "Add-ons",
+            "extraProjects": "Extra projects",
+            "extraUsers": "Extra users",
+            "currentPeriodEnd": "Paid until",
+            "note": "Note"
+        },
+        "sheet": {
+            "title": "Company plan",
+            "description": "Limits are the plan's own plus the add-ons bought here.",
+            "choosePlan": "Choose a plan"
+        },
+        "removeDialog": {
+            "title": "Remove this company's plan?",
+            "body": "Without a plan the company has no limits and every feature.",
+            "confirm": "Remove"
+        },
+        "toasts": {
+            "saved": "Plan saved",
+            "removed": "Plan removed",
+            "saveError": "Couldn't change the plan"
+        }
+    },
+    "own": {
+        "title": "Plan & usage",
+        "description": "Your plan, what it includes and how much of it you use.",
+        "paidUntil": "paid until {{date}}",
+        "slotHint": "Drafts, sold-out, completed and archived projects don't count toward the limit.",
+        "features": "Features",
+        "alsoIncluded": "Also included",
+        "changeHint": "To change your plan or add projects or users, contact us.",
+        "none": "Your company isn't on a plan yet, so no limits apply."
+    }
+}

@@ -29,6 +29,7 @@ import {
     Settings,
     ShieldCheck,
     SlidersHorizontal,
+    WalletCards,
     SquareUser,
     TagIcon,
     Users,
@@ -88,6 +89,7 @@ const NAV_GROUPS: {labelKey?: string; items: NavItem[]}[] = [
         labelKey: "navGroup.platform",
         items: [
             { titleKey: "nav.companies", feature: "companies", url: "/companies", icon: Landmark },
+            { titleKey: "nav.plans", feature: "plans", url: "/plans", icon: WalletCards },
             { titleKey: "nav.settingOptions", feature: "settingOptions", url: "/setting-options", icon: SlidersHorizontal },
         ],
     },

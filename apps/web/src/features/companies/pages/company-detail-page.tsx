@@ -25,6 +25,7 @@ import {Dialog, DialogBody, DialogContent, DialogFooter, DialogHeader, DialogTit
 import {formatDate} from "@/utils/date-formatter";
 import {authStorage} from "@/features/auth/utils/auth-storage";
 import {landingPathFor} from "@/features/auth/access";
+import {CompanyPlanCard} from "@/features/plans/components/company-plan-card.tsx";
 import {
     getCompany,
     impersonateCompanyUser,
@@ -190,25 +191,29 @@ export function CompanyDetailPage() {
                 />
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-[1fr_2fr]">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{t("detail.settings.title", {ns: "companies"})}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <DataList className="divide-y">
-                            <Row label={t("detail.settings.currency", {ns: "companies"})} value={data.currency} />
-                            <Row label={t("detail.settings.locale", {ns: "companies"})} value={data.locale} />
-                            <Row label={t("detail.settings.timezone", {ns: "companies"})} value={data.timezone} />
-                            <Row label={t("detail.settings.phone", {ns: "companies"})} value={data.phone} />
-                            <Row label={t("detail.settings.address", {ns: "companies"})} value={data.address} />
-                            <Row
-                                label={t("detail.settings.created", {ns: "companies"})}
-                                value={formatDate(data.createdAt, i18n.language).date}
-                            />
-                        </DataList>
-                    </CardContent>
-                </Card>
+            <div className="grid items-start gap-4 lg:grid-cols-[1fr_2fr]">
+                <div className="space-y-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t("detail.settings.title", {ns: "companies"})}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <DataList className="divide-y">
+                                <Row label={t("detail.settings.currency", {ns: "companies"})} value={data.currency} />
+                                <Row label={t("detail.settings.locale", {ns: "companies"})} value={data.locale} />
+                                <Row label={t("detail.settings.timezone", {ns: "companies"})} value={data.timezone} />
+                                <Row label={t("detail.settings.phone", {ns: "companies"})} value={data.phone} />
+                                <Row label={t("detail.settings.address", {ns: "companies"})} value={data.address} />
+                                <Row
+                                    label={t("detail.settings.created", {ns: "companies"})}
+                                    value={formatDate(data.createdAt, i18n.language).date}
+                                />
+                            </DataList>
+                        </CardContent>
+                    </Card>
+
+                    <CompanyPlanCard companyId={data.id} />
+                </div>
 
                 <Card>
                     <CardHeader>
