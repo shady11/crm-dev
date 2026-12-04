@@ -4,6 +4,7 @@ import {PlansController} from "./plans.controller";
 import {PlansService} from "./plans.service";
 import {PlanLimitsService} from "./plan-limits.service";
 import {PlanFeatureGuard} from "./plan-feature.guard";
+import {PlatformNotificationsService} from "./platform-notifications.service";
 
 // Global so the limit checks (ProjectsService, UsersService) and
 // @RequireFeature() on other modules' controllers can reach PlanLimitsService
@@ -12,7 +13,7 @@ import {PlanFeatureGuard} from "./plan-feature.guard";
 @Module({
     imports: [SettingOptionsModule],
     controllers: [PlansController],
-    providers: [PlansService, PlanLimitsService, PlanFeatureGuard],
+    providers: [PlansService, PlanLimitsService, PlanFeatureGuard, PlatformNotificationsService],
     exports: [PlanLimitsService, PlanFeatureGuard],
 })
 export class PlansModule {}

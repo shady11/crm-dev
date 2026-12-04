@@ -1,7 +1,8 @@
-import {ForbiddenException, Injectable} from "@nestjs/common";
+import {ForbiddenException, Injectable, Optional} from "@nestjs/common";
 import {ProjectStatus} from "@/generated/prisma/client";
 import {PrismaService} from "@/database/prisma.service";
 import type {PlanFeature} from "./plan-features";
+import {PlatformNotificationsService} from "./platform-notifications.service";
 
 /**
  * Projects in these statuses take one of the plan's project slots. DRAFT is
@@ -37,7 +38,11 @@ export type CompanyUsage = {projects: number; users: number};
  */
 @Injectable()
 export class PlanLimitsService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(
+        private readonly prisma: PrismaService,
+        // Optional so the limit checks stand on their own in unit tests.
+        @Optional() private readonly platformNotifications?: PlatformNotificationsService,
+    ) {}
 
     async getEntitlements(companyId: string): Promise<CompanyEntitlements> {
         const subscription = await this.prisma.subscription.findUnique({
@@ -86,6 +91,7 @@ export class PlanLimitsService {
 
         const {projects} = await this.getUsage(companyId);
         if (projects >= maxProjects) {
+            await this.platformNotifications?.planLimitReached(companyId, "projects", maxProjects);
             throw limitReached("projects", maxProjects);
         }
     }
@@ -97,6 +103,7 @@ export class PlanLimitsService {
 
         const {users} = await this.getUsage(companyId);
         if (users >= maxUsers) {
+            await this.platformNotifications?.planLimitReached(companyId, "users", maxUsers);
             throw limitReached("users", maxUsers);
         }
     }

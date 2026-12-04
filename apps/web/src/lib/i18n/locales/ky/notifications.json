@@ -196,6 +196,38 @@
     "paymentScheduleCreated": {
       "title": "{{dealNumber}} бүтүмү боюнча төлөм графигин {{byName}} түздү"
     },
-    "discountApprovedPartially": "{{dealNumber}} келишими боюнча арзандатуу макулдашылды: {{requested}}% ордуна {{percent}}%"
+    "discountApprovedPartially": "{{dealNumber}} келишими боюнча арзандатуу макулдашылды: {{requested}}% ордуна {{percent}}%",
+    "planRequested": {
+      "title": "{{companyName}} {{planName}} тарифин сурады",
+      "message": "Суроо берген: {{byName}}"
+    },
+    "planRequestApproved": {
+      "title": "{{companyName}} {{planName}} тарифине өткөрүлдү"
+    },
+    "planRequestDismissed": {
+      "title": "{{companyName}} компаниясынын {{planName}} тарифине суроосу четке кагылды"
+    },
+    "planRequestCanceled": {
+      "title": "{{companyName}} {{planName}} тарифине суроосун кайтарып алды"
+    },
+    "planLimitReached": {
+      "title": "{{companyName}} тарифтин лимитине жетти",
+      "message_projects_one": "Тариф сатуудагы {{count}} долбоорго уруксат берет",
+      "message_projects_few": "Тариф сатуудагы {{count}} долбоорго уруксат берет",
+      "message_projects_many": "Тариф сатуудагы {{count}} долбоорго уруксат берет",
+      "message_projects_other": "Тариф сатуудагы {{count}} долбоорго уруксат берет",
+      "message_users_one": "Тариф {{count}} активдүү колдонуучуга уруксат берет",
+      "message_users_few": "Тариф {{count}} активдүү колдонуучуга уруксат берет",
+      "message_users_many": "Тариф {{count}} активдүү колдонуучуга уруксат берет",
+      "message_users_other": "Тариф {{count}} активдүү колдонуучуга уруксат берет"
+    },
+    "subscriptionEnding": {
+      "title": "{{companyName}} компаниясынын {{planName}} тарифи жакында бүтөт",
+      "message": "{{date}} чейин төлөнгөн"
+    },
+    "subscriptionExpired": {
+      "title": "{{companyName}} компаниясынын {{planName}} тарифи бүттү",
+      "message": "{{date}} чейин төлөнгөн"
+    }
   }
 }

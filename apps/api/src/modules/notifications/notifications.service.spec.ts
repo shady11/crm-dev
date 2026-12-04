@@ -112,6 +112,30 @@ describe('NotificationsService', () => {
         });
     });
 
+    describe('platform operator', () => {
+        const operator = {...user, companyId: null, isSuperAdmin: true};
+
+        it('reads only their own notifications, by userId', async () => {
+            const {service, prisma} = build();
+            await service.findAll(operator, {});
+
+            expect(prisma.notification.findMany).toHaveBeenCalledWith(
+                expect.objectContaining({where: {userId: 'user-1', isRead: undefined}}),
+            );
+        });
+
+        it('counts and marks read only their own', async () => {
+            const {service, prisma} = build();
+            await service.getUnreadCount(operator);
+            await service.markAllAsRead(operator);
+
+            expect(prisma.notification.count).toHaveBeenCalledWith({where: {userId: 'user-1', isRead: false}});
+            expect(prisma.notification.updateMany).toHaveBeenCalledWith(
+                expect.objectContaining({where: {userId: 'user-1', isRead: false}}),
+            );
+        });
+    });
+
     describe('getUnreadCount', () => {
         it('rejects when the user has no company', async () => {
             const {service} = build();

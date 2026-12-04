@@ -37,6 +37,9 @@ export function useNotificationText() {
             if (typeof values.days === "number") values.count = values.days;
             // Same for the number of open tasks a reassignment handed over.
             if (typeof values.tasks === "number") values.count = values.tasks;
+            // A plan limit: "3 projects" / "15 users", worded per resource.
+            if (typeof values.limit === "number") values.count = values.limit;
+            if (values.resource === "projects" || values.resource === "users") values.context = values.resource;
 
             // Checked with the values, so a title that only has plural forms
             // (title_one, title_other…) is found too.

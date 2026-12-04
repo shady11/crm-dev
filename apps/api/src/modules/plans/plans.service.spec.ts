@@ -1,7 +1,7 @@
 import {BadRequestException, ConflictException} from "@nestjs/common";
 import {PlansService} from "./plans.service";
 
-const actor = {id: "u1", email: "admin@co.test", companyId: "c1"} as any;
+const actor = {id: "u1", email: "admin@co.test", name: "Admin", companyId: "c1"} as any;
 
 function setup(overrides: {plan?: unknown; subscription?: unknown; request?: unknown} = {}) {
     const prisma = {
@@ -13,8 +13,9 @@ function setup(overrides: {plan?: unknown; subscription?: unknown; request?: unk
         company: {findFirst: jest.fn().mockResolvedValue({id: "c1"})},
         planRequest: {
             updateMany: jest.fn().mockResolvedValue({count: 1}),
-            create: jest.fn(),
+            create: jest.fn().mockResolvedValue({id: "r-new"}),
             findFirst: jest.fn().mockResolvedValue(null),
+            findMany: jest.fn().mockResolvedValue([]),
             findUnique: jest.fn().mockResolvedValue(overrides.request ?? null),
             update: jest.fn(),
         },
@@ -25,8 +26,9 @@ function setup(overrides: {plan?: unknown; subscription?: unknown; request?: unk
         getUsage: jest.fn().mockResolvedValue({projects: 0, users: 0}),
     };
     const auditLog = {record: jest.fn()};
-    const service = new PlansService(prisma as any, auditLog as any, {} as any, planLimits as any);
-    return {service, prisma};
+    const platformNotifications = {planRequested: jest.fn(), planRequestResolved: jest.fn()};
+    const service = new PlansService(prisma as any, auditLog as any, {} as any, planLimits as any, platformNotifications as any);
+    return {service, prisma, platformNotifications};
 }
 
 describe("PlansService plan requests", () => {
@@ -71,5 +73,35 @@ describe("PlansService plan requests", () => {
         const {service} = setup({request: {id: "r1", status: "APPROVED"}});
 
         await expect(service.dismissRequest(actor, "r1")).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it("tells the operators about a new request, and that it replaced the pending one", async () => {
+        const {service, prisma, platformNotifications} = setup();
+        prisma.planRequest.findMany.mockResolvedValue([{id: "r-old", companyId: "c1", plan: {name: "Business"}}]);
+
+        await service.createRequest(actor, "c1", {planId: "p2"});
+
+        expect(platformNotifications.planRequestResolved).toHaveBeenCalledWith(
+            {id: "r-old", companyId: "c1", planName: "Business"},
+            "canceled",
+        );
+        expect(platformNotifications.planRequested).toHaveBeenCalledWith({
+            id: "r-new",
+            companyId: "c1",
+            planName: "Pro",
+            byName: "Admin",
+        });
+    });
+
+    it("marks the operators' notification approved when the plan is assigned", async () => {
+        const {service, prisma, platformNotifications} = setup();
+        prisma.planRequest.findMany.mockResolvedValue([{id: "r1", companyId: "c1", plan: {name: "Pro"}}]);
+
+        await service.upsertSubscription(actor, "c1", {planId: "p2"});
+
+        expect(platformNotifications.planRequestResolved).toHaveBeenCalledWith(
+            {id: "r1", companyId: "c1", planName: "Pro"},
+            "approved",
+        );
     });
 });

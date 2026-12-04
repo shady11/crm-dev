@@ -95,17 +95,12 @@ export class NotificationsService {
     }
 
     async findAll(user: AuthUser, query: QueryNotificationsDto) {
-        if (!user.companyId) throw new ForbiddenException("User does not belong to a company");
 
         const page = query.page ?? 1;
         const limit = query.limit ?? 20;
         const skip = (page - 1) * limit;
 
-        const where: Prisma.NotificationWhereInput = {
-            companyId: user.companyId,
-            userId: user.id,
-            isRead: query.isRead,
-        };
+        const where: Prisma.NotificationWhereInput = {...ownScope(user), isRead: query.isRead};
 
         const [items, total] = await Promise.all([
             this.prisma.notification.findMany({ where, skip, take: limit, orderBy: { createdAt: "desc" } }),
@@ -116,10 +111,8 @@ export class NotificationsService {
     }
 
     async getUnreadCount(user: AuthUser) {
-        if (!user.companyId) throw new ForbiddenException("User does not belong to a company");
-
         const count = await this.prisma.notification.count({
-            where: { companyId: user.companyId, userId: user.id, isRead: false },
+            where: { ...ownScope(user), isRead: false },
         });
 
         return { count };
@@ -138,10 +131,8 @@ export class NotificationsService {
     }
 
     async markAllAsRead(user: AuthUser) {
-        if (!user.companyId) throw new ForbiddenException("User does not belong to a company");
-
         await this.prisma.notification.updateMany({
-            where: { companyId: user.companyId, userId: user.id, isRead: false },
+            where: { ...ownScope(user), isRead: false },
             data: { isRead: true, readAt: new Date() },
         });
 
@@ -149,4 +140,15 @@ export class NotificationsService {
 
         return { success: true };
     }
+}
+/**
+ * The caller's own notifications. A company user's are also pinned to their
+ * company. The platform operator belongs to none: theirs are about many
+ * companies (see PlatformNotificationsService), and userId alone is theirs.
+ * Anyone else without a company has no notifications to read.
+ */
+function ownScope(user: AuthUser): Prisma.NotificationWhereInput {
+    if (user.companyId) return { companyId: user.companyId, userId: user.id };
+    if (user.isSuperAdmin) return { userId: user.id };
+    throw new ForbiddenException("User does not belong to a company");
 }

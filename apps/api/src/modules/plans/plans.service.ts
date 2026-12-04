@@ -7,6 +7,7 @@ import {AuthUser} from "@/common/types/auth-user.type";
 import {CreatePlanDto, UpdatePlanDto} from "./dto/plan.dto";
 import {UpsertSubscriptionDto} from "./dto/subscription.dto";
 import {PlanLimitsService} from "./plan-limits.service";
+import {PlatformNotificationsService} from "./platform-notifications.service";
 import {CreatePlanRequestDto, QueryPlanRequestsDto} from "./dto/plan-request.dto";
 
 const PLAN_INCLUDE = {_count: {select: {subscriptions: true}}} satisfies Prisma.PlanInclude;
@@ -23,6 +24,7 @@ export class PlansService {
         private readonly auditLog: AuditLogService,
         private readonly settingOptions: SettingOptionsService,
         private readonly planLimits: PlanLimitsService,
+        private readonly platformNotifications: PlatformNotificationsService,
     ) {}
 
     // ---- Plans ---------------------------------------------------------
@@ -146,7 +148,9 @@ export class PlansService {
             throw new BadRequestException("Your company is already on this plan");
         }
 
-        await this.prisma.$transaction([
+        const replaced = await this.pendingRequests({companyId});
+
+        const [, created] = await this.prisma.$transaction([
             this.prisma.planRequest.updateMany({
                 where: {companyId, status: PlanRequestStatus.PENDING},
                 data: {status: PlanRequestStatus.CANCELED, resolvedAt: new Date()},
@@ -161,10 +165,19 @@ export class PlansService {
             }),
         ]);
 
+        await this.notifyResolved(replaced, "canceled");
+        await this.platformNotifications.planRequested({
+            id: created.id,
+            companyId,
+            planName: plan.name,
+            byName: actor.name,
+        });
+
         return this.getCompanyPlan(companyId);
     }
 
     async cancelOwnRequest(companyId: string) {
+        const withdrawn = await this.pendingRequests({companyId});
         const {count} = await this.prisma.planRequest.updateMany({
             where: {companyId, status: PlanRequestStatus.PENDING},
             data: {status: PlanRequestStatus.CANCELED, resolvedAt: new Date()},
@@ -172,6 +185,7 @@ export class PlansService {
         if (count === 0) {
             throw new NotFoundException("There is no pending plan request");
         }
+        await this.notifyResolved(withdrawn, "canceled");
         return this.getCompanyPlan(companyId);
     }
 
@@ -191,7 +205,7 @@ export class PlansService {
     }
 
     async dismissRequest(actor: AuthUser, id: string) {
-        const request = await this.prisma.planRequest.findUnique({where: {id}});
+        const request = await this.prisma.planRequest.findUnique({where: {id}, include: {plan: {select: {name: true}}}});
         if (!request) {
             throw new NotFoundException("Plan request not found");
         }
@@ -199,10 +213,32 @@ export class PlansService {
             throw new ConflictException("This request has already been dealt with");
         }
 
-        return this.prisma.planRequest.update({
+        const dismissed = await this.prisma.planRequest.update({
             where: {id},
             data: {status: PlanRequestStatus.DISMISSED, resolvedById: actor.id, resolvedAt: new Date()},
         });
+        await this.notifyResolved([request], "dismissed");
+        return dismissed;
+    }
+
+    private pendingRequests(where: {companyId: string; planId?: string}) {
+        return this.prisma.planRequest.findMany({
+            where: {...where, status: PlanRequestStatus.PENDING},
+            select: {id: true, companyId: true, plan: {select: {name: true}}},
+        });
+    }
+
+    /** Brings the operators' "X asked for Pro" notifications up to date. */
+    private async notifyResolved(
+        requests: {id: string; companyId: string; plan: {name: string}}[],
+        outcome: "approved" | "dismissed" | "canceled",
+    ) {
+        for (const request of requests) {
+            await this.platformNotifications.planRequestResolved(
+                {id: request.id, companyId: request.companyId, planName: request.plan.name},
+                outcome,
+            );
+        }
     }
 
     async upsertSubscription(actor: AuthUser, companyId: string, dto: UpsertSubscriptionDto) {
@@ -237,10 +273,12 @@ export class PlansService {
         });
 
         // Giving the company the plan it asked for answers its request.
+        const answered = await this.pendingRequests({companyId, planId: plan.id});
         await this.prisma.planRequest.updateMany({
             where: {companyId, planId: plan.id, status: PlanRequestStatus.PENDING},
             data: {status: PlanRequestStatus.APPROVED, resolvedById: actor.id, resolvedAt: new Date()},
         });
+        await this.notifyResolved(answered, "approved");
 
         await this.audit(actor, AuditAction.SUBSCRIPTION_UPDATED, companyId, {
             plan: plan.name,

@@ -196,6 +196,38 @@
     "paymentScheduleCreated": {
       "title": "График платежей по сделке {{dealNumber}} создал(а) {{byName}}"
     },
-    "discountApprovedPartially": "Скидка по сделке {{dealNumber}} согласована: {{percent}}% вместо {{requested}}%"
+    "discountApprovedPartially": "Скидка по сделке {{dealNumber}} согласована: {{percent}}% вместо {{requested}}%",
+    "planRequested": {
+      "title": "{{companyName}} запросила тариф {{planName}}",
+      "message": "Запрос от: {{byName}}"
+    },
+    "planRequestApproved": {
+      "title": "{{companyName}} переведена на тариф {{planName}}"
+    },
+    "planRequestDismissed": {
+      "title": "Запрос {{companyName}} на тариф {{planName}} отклонён"
+    },
+    "planRequestCanceled": {
+      "title": "{{companyName}} отозвала запрос на тариф {{planName}}"
+    },
+    "planLimitReached": {
+      "title": "{{companyName}} упёрлась в лимит тарифа",
+      "message_projects_one": "Тариф допускает {{count}} проект в продаже",
+      "message_projects_few": "Тариф допускает {{count}} проекта в продаже",
+      "message_projects_many": "Тариф допускает {{count}} проектов в продаже",
+      "message_projects_other": "Тариф допускает {{count}} проекта в продаже",
+      "message_users_one": "Тариф допускает {{count}} активного пользователя",
+      "message_users_few": "Тариф допускает {{count}} активных пользователей",
+      "message_users_many": "Тариф допускает {{count}} активных пользователей",
+      "message_users_other": "Тариф допускает {{count}} активного пользователя"
+    },
+    "subscriptionEnding": {
+      "title": "Тариф {{planName}} у {{companyName}} скоро закончится",
+      "message": "Оплачен до {{date}}"
+    },
+    "subscriptionExpired": {
+      "title": "Тариф {{planName}} у {{companyName}} закончился",
+      "message": "Оплачен до {{date}}"
+    }
   }
 }
