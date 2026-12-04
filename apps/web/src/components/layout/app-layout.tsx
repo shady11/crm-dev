@@ -9,6 +9,7 @@ import {SkipNavContent, SkipNavLink} from "@/components/ui/skip-nav.tsx";
 import {useNotificationsSocket} from "@/features/notifications/hooks/use-notifications-socket.ts";
 import {ImpersonationBanner} from "@/features/auth/components/impersonation-banner.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
+import {TrialBanner} from "@/features/plans/components/trial-banner.tsx";
 
 export function AppLayout() {
     const { user } = useAuth();
@@ -41,6 +42,7 @@ export function AppLayout() {
             <SidebarInset className="h-svh overflow-hidden md:m-2 md:ms-0 md:h-[calc(100svh-(--spacing(4)))] md:gap-2 md:bg-transparent">
                 <div className="shrink-0 overflow-hidden bg-background md:rounded-2xl md:glass-panel">
                     <ImpersonationBanner />
+                    <TrialBanner />
                     <AppHeader />
                 </div>
 

@@ -9,7 +9,8 @@ import {useTranslation} from "react-i18next";
 
 interface LeadClientTabProps {
     lead: Lead;
-    onConvert(): void;
+    /** Absent for someone who can't convert it (no leads.edit). */
+    onConvert?: () => void;
 }
 
 export function LeadClientTab({ lead, onConvert }: LeadClientTabProps) {
@@ -28,10 +29,12 @@ export function LeadClientTab({ lead, onConvert }: LeadClientTabProps) {
                 <p className="text-sm text-muted-foreground">
                     {t("clientTab.notConverted")}
                 </p>
-                <Button onClick={onConvert}>
-                    <UserPlusIcon className="size-4" />
-                    {t("clientTab.convertToClient")}
-                </Button>
+                {onConvert ? (
+                    <Button onClick={onConvert}>
+                        <UserPlusIcon className="size-4" />
+                        {t("clientTab.convertToClient")}
+                    </Button>
+                ) : null}
             </div>
         );
     }

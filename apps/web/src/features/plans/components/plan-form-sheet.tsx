@@ -44,6 +44,7 @@ type Form = {
     highlights: string;
     isActive: boolean;
     sortOrder: string;
+    trialDays: string;
 };
 
 const EMPTY: Form = {
@@ -60,6 +61,7 @@ const EMPTY: Form = {
     highlights: "",
     isActive: true,
     sortOrder: "0",
+    trialDays: "",
 };
 
 const str = (value: string | number | null) => (value === null ? "" : String(Number(value)));
@@ -79,6 +81,7 @@ function toForm(plan: Plan): Form {
         highlights: plan.highlights.join("\n"),
         isActive: plan.isActive,
         sortOrder: String(plan.sortOrder),
+        trialDays: str(plan.trialDays),
     };
 }
 
@@ -99,6 +102,7 @@ function toPayload(form: Form): PlanPayload {
         highlights: form.highlights.split("\n").map((line) => line.trim()).filter(Boolean),
         isActive: form.isActive,
         sortOrder: Number(form.sortOrder || 0),
+        trialDays: orNull(form.trialDays),
     };
 }
 
@@ -217,6 +221,10 @@ export function PlanFormSheet({open, plan, isSubmitting, onOpenChange, onSubmit}
                                     ))}
                                 </div>
                             </Section>
+
+                            <Labeled label={t("form.fields.trialDays")} hint={t("form.hints.trialDays")}>
+                                <CountInput value={form.trialDays} placeholder={t("form.noTrial")} onChange={set("trialDays")} />
+                            </Labeled>
 
                             <Labeled label={t("form.fields.highlights")} hint={t("form.hints.highlights")}>
                                 <Textarea rows={4} value={form.highlights} onChange={set("highlights")} />

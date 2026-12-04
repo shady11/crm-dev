@@ -228,6 +228,14 @@
     "subscriptionExpired": {
       "title": "{{companyName}}'s {{planName}} plan has expired",
       "message": "Paid up to {{date}}"
+    },
+    "trialEnding": {
+      "title": "{{companyName}}'s {{planName}} trial ends soon",
+      "message": "Ends on {{date}}, then the company turns read-only"
+    },
+    "trialEnded": {
+      "title": "{{companyName}}'s trial has ended",
+      "message": "Read-only since {{date}} until you assign a plan"
     }
   }
 }

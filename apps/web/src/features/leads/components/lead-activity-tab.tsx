@@ -2,6 +2,7 @@ import {useState} from "react";
 import {createListCollection} from "@ark-ui/react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
+import {useCan} from "@/features/auth/hooks/use-can.ts";
 import {PhoneCall, MessageCircle, Users} from "lucide-react";
 import {Button} from "@/components/ui/button.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
@@ -34,6 +35,7 @@ interface LeadActivityTabProps {
 // the single freeform comment field, so a lead called five times with no
 // answer looked identical to one that had gone cold untouched.
 export function LeadActivityTab({lead}: LeadActivityTabProps) {
+    const canLog = useCan()("leads.edit");
     const {t, i18n} = useTranslation("leads");
     const activityTitle = useActivityTitle();
     const activityActor = useActivityActor();
@@ -78,6 +80,7 @@ export function LeadActivityTab({lead}: LeadActivityTabProps) {
 
     return (
         <div className="space-y-4">
+            {canLog ? (
             <div className="rounded-lg border border-secondary p-3 space-y-3">
                 <Select
                     collection={typeCollection}
@@ -117,6 +120,7 @@ export function LeadActivityTab({lead}: LeadActivityTabProps) {
                     {logMutation.isPending ? t("activityTab.logging") : t("activityTab.logButton")}
                 </Button>
             </div>
+            ) : null}
 
             {activitiesQuery.isLoading ? (
                 <div className="flex justify-center py-6">

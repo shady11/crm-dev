@@ -27,6 +27,8 @@ export type Plan = {
     highlights: string[];
     isActive: boolean;
     sortOrder: number;
+    /** New companies start on this plan for this many days; null = no trial. */
+    trialDays: number | null;
     createdAt: string;
     updatedAt: string;
     _count?: {subscriptions: number};

@@ -14,9 +14,11 @@ import {MoveToBranchDialog} from "@/features/branches/components/move-to-branch-
 import {ReassignManagerDialog} from "@/features/users/components/reassign-manager-dialog.tsx";
 import {useLeadsList} from "@/features/leads/hooks/use-leads-list.ts";
 import {useTranslation} from "react-i18next";
+import {useCan} from "@/features/auth/hooks/use-can.ts";
 
 export function LeadsPage() {
     const { t } = useTranslation("leads");
+    const can = useCan();
     const {
         filters,
         pagination,
@@ -37,10 +39,12 @@ export function LeadsPage() {
         <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">{t("page.title")}</h2>
-                <Button onClick={form.openCreateForm}>
-                    <Plus className="size-3" />
-                    {t("toolbar.addLead")}
-                </Button>
+                {can("leads.create") ? (
+                    <Button onClick={form.openCreateForm}>
+                        <Plus className="size-3" />
+                        {t("toolbar.addLead")}
+                    </Button>
+                ) : null}
             </div>
 
             <div className="space-y-4">
