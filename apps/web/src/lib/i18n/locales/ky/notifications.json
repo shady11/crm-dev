@@ -228,6 +228,14 @@
     "subscriptionExpired": {
       "title": "{{companyName}} компаниясынын {{planName}} тарифи бүттү",
       "message": "{{date}} чейин төлөнгөн"
+    },
+    "trialEnding": {
+      "title": "{{companyName}} компаниясынын {{planName}} сыноо мөөнөтү жакында бүтөт",
+      "message": "{{date}} бүтөт, андан кийин компания көрүү режимине өтөт"
+    },
+    "trialEnded": {
+      "title": "{{companyName}} компаниясынын сыноо мөөнөтү бүттү",
+      "message": "{{date}} тартып тариф дайындалганга чейин көрүү режиминде"
     }
   }
 }

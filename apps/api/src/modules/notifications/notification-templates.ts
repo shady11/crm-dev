@@ -13,6 +13,8 @@ export type NotificationTemplate =
     | {templateKey: "planLimitReached"; params: {companyName: string; resource: "projects" | "users"; limit: number}}
     | {templateKey: "subscriptionEnding"; params: {companyName: string; planName: string; date: string}}
     | {templateKey: "subscriptionExpired"; params: {companyName: string; planName: string; date: string}}
+    | {templateKey: "trialEnding"; params: {companyName: string; planName: string; date: string}}
+    | {templateKey: "trialEnded"; params: {companyName: string; planName: string; date: string}}
     | {templateKey: "discountApprovalRequested"; params: {dealNumber: string; percent: number}}
     | {templateKey: "discountApproved"; params: {dealNumber: string}}
     // E2E-21: granted at less than the manager asked.

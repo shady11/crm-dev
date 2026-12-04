@@ -20,6 +20,7 @@ export type PlanPayload = {
     highlights: string[];
     isActive: boolean;
     sortOrder: number;
+    trialDays: number | null;
 };
 
 export async function createPlan(payload: PlanPayload) {

@@ -42,6 +42,9 @@ export function LeadDetailsSheet({
     // SH-A1: reassignment is a team-lead action, gated the same way the
     // backend endpoint is (leads.assign) rather than by a specific role name.
     const canReassign = hasPermission(user, "leads.assign");
+    const canEdit = hasPermission(user, "leads.edit");
+    const canReserve = hasPermission(user, "deals.create");
+    const hasMenu = canEdit || canReassign || canTransferBranch || canDelete;
 
     if (!lead) {
         return null;
@@ -72,7 +75,7 @@ export function LeadDetailsSheet({
                             </TabsContent>
 
                             <TabsContent value="client">
-                                <LeadClientTab lead={lead} onConvert={onRequestConvert} />
+                                <LeadClientTab lead={lead} onConvert={canEdit ? onRequestConvert : undefined} />
                             </TabsContent>
                         </Tabs>
                     </div>
@@ -80,6 +83,7 @@ export function LeadDetailsSheet({
 
                 <SheetFooter className="flex-row justify-between sm:justify-between">
                     {/* Secondary actions tucked behind "⋯"; the main action stands apart. */}
+                    {hasMenu ? (
                     <Menu positioning={{placement: "top-start"}}>
                         <MenuTrigger asChild>
                             <Button variant="outline" size="icon-md" aria-label={t("common:actions.moreActions")} title={t("common:actions.moreActions")}>
@@ -87,10 +91,12 @@ export function LeadDetailsSheet({
                             </Button>
                         </MenuTrigger>
                         <MenuContent className="min-w-52">
-                            <MenuItem value="edit" onClick={onEdit}>
-                                <Pen />
-                                {t("detailsSheet.edit")}
-                            </MenuItem>
+                            {canEdit && (
+                                <MenuItem value="edit" onClick={onEdit}>
+                                    <Pen />
+                                    {t("detailsSheet.edit")}
+                                </MenuItem>
+                            )}
                             {canReassign && (
                                 <MenuItem value="reassign" onClick={onRequestReassign}>
                                     <Repeat />
@@ -114,13 +120,14 @@ export function LeadDetailsSheet({
                             )}
                         </MenuContent>
                     </Menu>
-                    {!lead.client && (
+                    ) : <span />}
+                    {!lead.client && canEdit && (
                         <Button onClick={onRequestConvert}>
                             <UserPlusIcon className="size-4" />
                             {t("detailsSheet.convert")}
                         </Button>
                     )}
-                    {lead.client && onRequestReserve && (
+                    {lead.client && onRequestReserve && canReserve && (
                         <Button onClick={onRequestReserve}>
                             <LayoutGridIcon className="size-4" />
                             {t("reserveUnit")}

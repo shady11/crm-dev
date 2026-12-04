@@ -44,8 +44,8 @@ describe("CompaniesService", () => {
         adminEmail: "Admin@BishkekDev.KG",
     };
 
-    const build = (over: {existingUser?: unknown; existingCompany?: unknown} = {}) => {
-        const created: {company?: unknown; user?: any; branch?: unknown} = {};
+    const build = (over: {existingUser?: unknown; existingCompany?: unknown; trialPlan?: unknown} = {}) => {
+        const created: {company?: unknown; user?: any; branch?: unknown; subscription?: any} = {};
 
         const tx = {
             branch: {
@@ -63,6 +63,13 @@ describe("CompaniesService", () => {
             user: {
                 create: jest.fn().mockImplementation(({data}) => {
                     created.user = data;
+                    return Promise.resolve(data);
+                }),
+            },
+            plan: {findFirst: jest.fn().mockResolvedValue(over.trialPlan ?? null)},
+            subscription: {
+                create: jest.fn().mockImplementation(({data}) => {
+                    created.subscription = data;
                     return Promise.resolve(data);
                 }),
             },
@@ -84,6 +91,25 @@ describe("CompaniesService", () => {
 
         expect(created.company).toMatchObject({name: "Bishkek Dev"});
         expect(created.user).toMatchObject({roleId: "role-company-admin", companyId: "company-1"});
+    });
+
+    it("starts the company on the trial plan, read-only once it ends", async () => {
+        const {service, created} = build({trialPlan: {id: "plan-business", name: "Business", trialDays: 14}});
+        const before = Date.now();
+
+        await service.create(actor, {...baseDto});
+
+        expect(created.subscription).toMatchObject({companyId: "company-1", planId: "plan-business", status: "TRIAL"});
+        const days = (created.subscription.currentPeriodEnd.getTime() - before) / (24 * 60 * 60 * 1000);
+        expect(Math.round(days)).toBe(14);
+    });
+
+    it("leaves the company without a plan when no plan offers a trial", async () => {
+        const {service, created} = build();
+
+        await service.create(actor, {...baseDto});
+
+        expect(created.subscription).toBeUndefined();
     });
 
     it("SA-8: starts the company with a first branch, so its sales team can be added straight away", async () => {

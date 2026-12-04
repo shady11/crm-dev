@@ -33,11 +33,22 @@ export function OwnPlanSection() {
                             {subscription.plan.description && (
                                 <p className="text-muted-foreground text-sm">{subscription.plan.description}</p>
                             )}
-                            <p className="text-muted-foreground text-sm">
-                                {t(`billingCycle.${subscription.billingCycle}`)}
-                                {subscription.currentPeriodEnd &&
-                                    ` · ${t("own.paidUntil", {date: formatDay(subscription.currentPeriodEnd, {utc: true})})}`}
-                            </p>
+                            {subscription.status === "TRIAL" ? (
+                                // Not billed yet: when the trial ends is what matters.
+                                subscription.currentPeriodEnd && (
+                                    <p className="text-muted-foreground text-sm">
+                                        {new Date(subscription.currentPeriodEnd).getTime() <= Date.now()
+                                            ? t("own.trialEnded", {date: formatDay(subscription.currentPeriodEnd, {utc: true})})
+                                            : t("own.trialUntil", {date: formatDay(subscription.currentPeriodEnd, {utc: true})})}
+                                    </p>
+                                )
+                            ) : (
+                                <p className="text-muted-foreground text-sm">
+                                    {t(`billingCycle.${subscription.billingCycle}`)}
+                                    {subscription.currentPeriodEnd &&
+                                        ` · ${t("own.paidUntil", {date: formatDay(subscription.currentPeriodEnd, {utc: true})})}`}
+                                </p>
+                            )}
                         </div>
                         <PlanPrice plan={subscription.plan} />
                     </div>

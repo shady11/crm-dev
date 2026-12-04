@@ -131,6 +131,7 @@ export class PlatformNotificationsService {
             },
             select: {
                 companyId: true,
+                status: true,
                 currentPeriodEnd: true,
                 company: {select: {name: true}},
                 plan: {select: {name: true}},
@@ -143,6 +144,12 @@ export class PlatformNotificationsService {
             const expired = end.getTime() < now.getTime();
             const companyName = subscription.company.name;
             const planName = subscription.plan.name;
+            // A trial that ends locks the company (see trial.ts), so it reads differently.
+            const trial = subscription.status === SubscriptionStatus.TRIAL;
+            const templateKey = trial
+                ? expired ? "trialEnded" : "trialEnding"
+                : expired ? "subscriptionExpired" : "subscriptionEnding";
+            const what = trial ? "trial" : "plan";
 
             await this.toOperators(
                 {
@@ -151,9 +158,9 @@ export class PlatformNotificationsService {
                     entityType: NotificationEntityType.COMPANY,
                     entityId: subscription.companyId,
                     title: expired
-                        ? `${companyName}'s ${planName} plan ended on ${date}`
-                        : `${companyName}'s ${planName} plan ends on ${date}`,
-                    templateKey: expired ? "subscriptionExpired" : "subscriptionEnding",
+                        ? `${companyName}'s ${planName} ${what} ended on ${date}`
+                        : `${companyName}'s ${planName} ${what} ends on ${date}`,
+                    templateKey,
                     params: {companyName, planName, date},
                 },
                 {params: {date}},

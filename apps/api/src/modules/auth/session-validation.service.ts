@@ -1,4 +1,5 @@
 import {Injectable, UnauthorizedException} from '@nestjs/common';
+import { isTrialOver, readOnlyPermissions, trialEndsAt } from '@/modules/plans/trial';
 import {ConfigService} from '@nestjs/config';
 import {PrismaService} from '@/database/prisma.service';
 import {AuthUser} from '@/common/types/auth-user.type';
@@ -64,6 +65,7 @@ export class SessionValidationService {
                         signatoryName: true,
                         suspendedAt: true,
                         deletedAt: true,
+                        subscription: { select: { status: true, currentPeriodEnd: true } },
                     },
                 },
                 branch: {
@@ -172,9 +174,15 @@ export class SessionValidationService {
         // added. Every other user's permissions are their Role's permission
         // set, recomputed on every request so a grant/revoke takes effect
         // immediately.
-        const permissions = user.isSuperAdmin
+        const rolePermissions = user.isSuperAdmin
             ? ['*']
             : await this.rbacService.getEffectivePermissions(user.id);
+
+        // A company whose trial has ended keeps only the view permissions:
+        // the API refuses every change, and the web app hides every add,
+        // edit and delete button, from this one list.
+        const readOnly = isTrialOver(user.company?.subscription);
+        const permissions = readOnly ? readOnlyPermissions(rolePermissions) : rolePermissions;
 
         // E2E-24: the company's own discount limit for this role, if it set one.
         const companyLimit = user.companyId
@@ -207,6 +215,12 @@ export class SessionValidationService {
                       locale: user.company.locale,
                       timezone: user.company.timezone,
                       missingLegalDetails: missingLegalDetails(user.company),
+                      trialEndsAt: trialEndsAt(user.company.subscription),
+                      readOnly,
+                      // Asking for a plan is how a read-only company gets
+                      // going again, so whoever could change the company's
+                      // settings keeps it.
+                      canRequestPlan: rolePermissions.includes('company_settings.edit'),
                   }
                 : null,
             branchId: user.branchId,

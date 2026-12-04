@@ -1,4 +1,5 @@
 import {BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException} from "@nestjs/common";
+import {startTrial} from "@/modules/plans/trial";
 import * as bcrypt from "bcrypt";
 import {generateStrongPassword} from "@/common/constants/password-policy.constants";
 import {ModuleRef} from "@nestjs/core";
@@ -295,7 +296,10 @@ export class CompaniesService {
                 },
             });
 
-            return created;
+            // On the trial plan, if there is one; read-only once it ends.
+            const trial = await startTrial(db, created.id);
+
+            return {...created, trial};
         });
 
         await this.auditLog.record({
@@ -305,7 +309,11 @@ export class CompaniesService {
             targetType: "Company",
             targetId: company.id,
             companyId: company.id,
-            metadata: {name: company.name, adminEmail},
+            metadata: {
+                name: company.name,
+                adminEmail,
+                trial: company.trial ? {plan: company.trial.plan, endsAt: company.trial.endsAt.toISOString()} : null,
+            },
         });
 
         return {

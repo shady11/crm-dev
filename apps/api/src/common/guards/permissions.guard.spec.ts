@@ -4,7 +4,7 @@ import {PermissionsGuard} from "./permissions.guard";
 import {PERMISSIONS_KEY} from "@/common/decorators/permissions.decorator";
 
 function contextWith(
-    user: {isSuperAdmin?: boolean; permissions?: string[]} | undefined,
+    user: {isSuperAdmin?: boolean; permissions?: string[]; company?: {readOnly?: boolean}} | undefined,
     requiredPermissions: string[] | undefined,
 ) {
     const handler = () => undefined;
@@ -54,6 +54,17 @@ describe("PermissionsGuard", () => {
         );
 
         expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+    });
+
+    it("tells a read-only company's user that the trial ended, not that they lack permission", () => {
+        const context = contextWith({permissions: ["leads.view"], company: {readOnly: true}}, ["leads.create"]);
+
+        try {
+            guard.canActivate(context);
+            fail("should have thrown");
+        } catch (error) {
+            expect((error as ForbiddenException).getResponse()).toMatchObject({code: "COMPANY_READ_ONLY"});
+        }
     });
 
     it("always allows SUPER_ADMIN, regardless of its permissions array", () => {

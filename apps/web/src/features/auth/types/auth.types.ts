@@ -6,6 +6,12 @@ export type AuthCompanySummary = {
     timezone: string | null;
     /** CA-4: required legal details still blank (legalName, taxId, address, signatoryName). */
     missingLegalDetails?: string[];
+    /** End of a running trial (ISO); null when not on one. */
+    trialEndsAt?: string | null;
+    /** The trial has ended: the API refuses every change, and permissions are view-only. */
+    readOnly?: boolean;
+    /** May ask for a plan, even while read-only. */
+    canRequestPlan?: boolean;
 };
 
 export type AuthBranchSummary = {

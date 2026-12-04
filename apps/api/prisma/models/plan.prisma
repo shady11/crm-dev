@@ -55,6 +55,12 @@ model Plan {
   isActive  Boolean @default(true)
   sortOrder Int     @default(0)
 
+  // A new company starts on this plan as a TRIAL for this many days, then
+  // goes read-only until the operator gives it a paid plan (see trial.ts).
+  // At most one plan has it; null on every plan = new companies start with
+  // no plan, unrestricted.
+  trialDays Int?
+
   subscriptions Subscription[]
   requests      PlanRequest[]
 
@@ -78,8 +84,9 @@ model Subscription {
   extraProjects Int @default(0)
   extraUsers    Int @default(0)
 
-  // Paid-up-to (or trial-ends) date. Informational for now: nothing
-  // suspends a tenant on it automatically.
+  // Paid-up-to (or trial-ends) date. A TRIAL past it makes the company
+  // read-only (see trial.ts); for a paid status it is informational, and
+  // the operator is reminded about it.
   currentPeriodEnd DateTime?
 
   note String?

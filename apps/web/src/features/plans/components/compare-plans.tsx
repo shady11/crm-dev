@@ -6,7 +6,6 @@ import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
-import {hasPermission} from "@/features/auth/access.ts";
 import {Alert, AlertAction, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -36,7 +35,9 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
     const {t: tCommon} = useTranslation("common");
     const {user} = useAuth();
     const queryClient = useQueryClient();
-    const canRequest = hasPermission(user, "company_settings.edit");
+    // Not company_settings.edit itself: a read-only company has lost it, and
+    // asking for a plan is how it gets going again.
+    const canRequest = Boolean(user?.company?.canRequestPlan);
     const [requesting, setRequesting] = useState<Plan | null>(null);
     const [message, setMessage] = useState("");
 

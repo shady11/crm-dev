@@ -42,15 +42,18 @@ export class PlansService {
         await this.assertNameIsFree(name);
         const currency = await this.resolveCurrency(dto.currency);
 
-        const plan = await this.prisma.plan.create({
-            data: {
-                ...this.toData(dto),
-                name,
-                currency: currency ?? "USD",
-                priceMonthly: dto.priceMonthly,
-                priceYearly: dto.priceYearly,
-            },
-            include: PLAN_INCLUDE,
+        const plan = await this.prisma.$transaction(async (db) => {
+            if (dto.trialDays != null) await db.plan.updateMany({data: {trialDays: null}});
+            return db.plan.create({
+                data: {
+                    ...this.toData(dto),
+                    name,
+                    currency: currency ?? "USD",
+                    priceMonthly: dto.priceMonthly,
+                    priceYearly: dto.priceYearly,
+                },
+                include: PLAN_INCLUDE,
+            });
         });
 
         await this.audit(actor, AuditAction.PLAN_CREATED, plan.id, {name: plan.name});
@@ -69,16 +72,22 @@ export class PlansService {
             ? await this.resolveCurrency(dto.currency)
             : undefined;
 
-        const plan = await this.prisma.plan.update({
-            where: {id},
-            data: {
-                ...this.toData(dto),
-                name,
-                currency,
-                priceMonthly: dto.priceMonthly,
-                priceYearly: dto.priceYearly,
-            },
-            include: PLAN_INCLUDE,
+        const plan = await this.prisma.$transaction(async (db) => {
+            // One trial plan at most: the new one takes over.
+            if (dto.trialDays != null) {
+                await db.plan.updateMany({where: {id: {not: id}}, data: {trialDays: null}});
+            }
+            return db.plan.update({
+                where: {id},
+                data: {
+                    ...this.toData(dto),
+                    name,
+                    currency,
+                    priceMonthly: dto.priceMonthly,
+                    priceYearly: dto.priceYearly,
+                },
+                include: PLAN_INCLUDE,
+            });
         });
 
         await this.audit(actor, AuditAction.PLAN_UPDATED, plan.id, {name: plan.name, changes: {...dto}});
@@ -316,6 +325,7 @@ export class PlansService {
             highlights: dto.highlights?.map((line) => line.trim()).filter(Boolean),
             isActive: dto.isActive,
             sortOrder: dto.sortOrder,
+            trialDays: dto.trialDays,
         };
     }
 
