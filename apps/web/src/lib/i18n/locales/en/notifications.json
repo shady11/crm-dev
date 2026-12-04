@@ -196,6 +196,38 @@
     "paymentScheduleCreated": {
       "title": "Payment schedule for deal {{dealNumber}} made by {{byName}}"
     },
-    "discountApprovedPartially": "Discount for deal {{dealNumber}} approved at {{percent}}% instead of {{requested}}%"
+    "discountApprovedPartially": "Discount for deal {{dealNumber}} approved at {{percent}}% instead of {{requested}}%",
+    "planRequested": {
+      "title": "{{companyName}} asked for the {{planName}} plan",
+      "message": "Requested by {{byName}}"
+    },
+    "planRequestApproved": {
+      "title": "{{companyName}} moved to the {{planName}} plan"
+    },
+    "planRequestDismissed": {
+      "title": "{{companyName}}'s request for {{planName}} dismissed"
+    },
+    "planRequestCanceled": {
+      "title": "{{companyName}} withdrew its request for {{planName}}"
+    },
+    "planLimitReached": {
+      "title": "{{companyName}} hit its plan limit",
+      "message_projects_one": "The plan allows {{count}} project in sale",
+      "message_projects_few": "The plan allows {{count}} projects in sale",
+      "message_projects_many": "The plan allows {{count}} projects in sale",
+      "message_projects_other": "The plan allows {{count}} projects in sale",
+      "message_users_one": "The plan allows {{count}} active user",
+      "message_users_few": "The plan allows {{count}} active users",
+      "message_users_many": "The plan allows {{count}} active users",
+      "message_users_other": "The plan allows {{count}} active users"
+    },
+    "subscriptionEnding": {
+      "title": "{{companyName}}'s {{planName}} plan ends soon",
+      "message": "Paid up to {{date}}"
+    },
+    "subscriptionExpired": {
+      "title": "{{companyName}}'s {{planName}} plan has expired",
+      "message": "Paid up to {{date}}"
+    }
   }
 }

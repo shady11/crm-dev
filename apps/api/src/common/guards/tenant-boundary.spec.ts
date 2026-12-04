@@ -27,6 +27,7 @@ describe("tenant boundary", () => {
         impersonation: "acts on behalf of a SUPER_ADMIN, who has no companyId of their own",
         "setting-options": "platform-wide currency/locale/timezone pool, not data inside a tenant",
         plans: "SUPER_ADMIN plan catalog and subscriptions; GET /plans/me reads only the caller's own companyId",
+        notifications: "personal to the recipient: every query is the caller's own userId (and company, for a company user)",
         rbac: "spans system, global-custom and tenant-custom roles; scoped internally by RbacService instead",
     };
 

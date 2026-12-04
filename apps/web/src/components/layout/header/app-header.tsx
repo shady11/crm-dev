@@ -133,7 +133,8 @@ export function AppHeader() {
             <div className="flex items-center gap-2">
                 {/* SA-9: notifications belong to a company; the platform
                     admin has none, and the API refuses them its endpoints. */}
-                {user?.companyId ? <NotificationBell /> : null}
+                {/* The platform operator has no company but gets plan and subscription news. */}
+                {user?.companyId || user?.isSuperAdmin ? <NotificationBell /> : null}
                 <LanguageDropdown
                     trigger={
                         <Button variant="ghost" size="icon-md" className="rounded-lg border border-glass-border bg-control backdrop-blur-md hover:bg-accent" title={t("language.switchLabel")}>

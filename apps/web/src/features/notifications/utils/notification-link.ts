@@ -11,6 +11,9 @@ export function getNotificationLink(notification: Notification): string | null {
         case "UNIT_PRICE_REQUEST":
         case "UNIT": return paths.priceChanges;
         case "CLIENT": return paths.clients.detail(notification.entityId);
+        // Platform operator: plan requests and subscription news live on the company page.
+        case "COMPANY":
+        case "PLAN_REQUEST": return `/companies/${notification.companyId}`;
         case "TASK": return paths.tasks?.root ?? "/tasks"; // отдельного маршрута на одну задачу пока нет
         default: return null;
     }

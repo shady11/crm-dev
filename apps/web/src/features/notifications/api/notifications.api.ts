@@ -12,6 +12,8 @@ export type Notification = {
     params: Record<string, string | number | null> | null;
     entityType: NotificationEntityType | null;
     entityId: string | null;
+    // For the platform operator: the company the notification is about.
+    companyId: string;
     isRead: boolean;
     createdAt: string;
 };

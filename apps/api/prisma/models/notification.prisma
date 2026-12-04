@@ -24,6 +24,14 @@ enum NotificationType {
   // the schedule resolves the ask.
   PAYMENT_SCHEDULE_NEEDED
   PAYMENT_SCHEDULE_CREATED
+  // To the platform operator (SUPER_ADMIN): a company asked for another
+  // plan, and how that ask ended; a company ran into its plan's limit; a
+  // company's paid period is about to end, or has.
+  PLAN_REQUESTED
+  PLAN_REQUEST_RESOLVED
+  PLAN_LIMIT_REACHED
+  SUBSCRIPTION_ENDING
+  SUBSCRIPTION_EXPIRED
 }
 
 enum NotificationEntityType {
@@ -35,11 +43,16 @@ enum NotificationEntityType {
   PAYMENT_SCHEDULE
   UNIT_PRICE_REQUEST
   UNIT
+  COMPANY
+  PLAN_REQUEST
 }
 
 model Notification {
   id String @id @default(uuid())
 
+  // The company the notification belongs to. For a company user that is
+  // their own; for the platform operator, who belongs to none, it is the
+  // company the notification is about. Reads are always by userId.
   companyId String
   company   Company @relation(fields: [companyId], references: [id])
 

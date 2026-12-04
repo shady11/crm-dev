@@ -5,6 +5,14 @@
  * reader's language. Keep in sync with the locale files.
  */
 export type NotificationTemplate =
+    // To the platform operator — see PlatformNotificationsService.
+    | {templateKey: "planRequested"; params: {companyName: string; planName: string; byName: string}}
+    | {templateKey: "planRequestApproved"; params: {companyName: string; planName: string}}
+    | {templateKey: "planRequestDismissed"; params: {companyName: string; planName: string}}
+    | {templateKey: "planRequestCanceled"; params: {companyName: string; planName: string}}
+    | {templateKey: "planLimitReached"; params: {companyName: string; resource: "projects" | "users"; limit: number}}
+    | {templateKey: "subscriptionEnding"; params: {companyName: string; planName: string; date: string}}
+    | {templateKey: "subscriptionExpired"; params: {companyName: string; planName: string; date: string}}
     | {templateKey: "discountApprovalRequested"; params: {dealNumber: string; percent: number}}
     | {templateKey: "discountApproved"; params: {dealNumber: string}}
     // E2E-21: granted at less than the manager asked.
