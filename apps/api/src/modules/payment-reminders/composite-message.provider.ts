@@ -9,11 +9,12 @@ import {
 } from './message-provider';
 
 /**
- * Routes each channel to the first delegate that actually supports it,
- * falling back to the last delegate (expected to be LoggingMessageProvider,
- * which supports everything) for channels nothing real is wired up for yet.
- * This lets SMTP go live for EMAIL today without pretending SMS/WhatsApp
- * are delivering when no gateway has been chosen for them.
+ * Routes each channel to the first delegate that actually supports it.
+ * supports() is true only for a channel a real gateway delivers on, so
+ * SMTP can go live for EMAIL without pretending SMS/WhatsApp deliver when
+ * no gateway has been chosen for them: OutboundMessageService hands those
+ * to the manager. A send() nothing supports goes to the last delegate
+ * (LoggingMessageProvider), which only logs it.
  */
 @Injectable()
 export class CompositeMessageProvider implements MessageProvider {
@@ -24,7 +25,9 @@ export class CompositeMessageProvider implements MessageProvider {
   }
 
   send(params: SendMessageParams): Promise<SendMessageResult> {
-    const delegate = this.delegates.find((d) => d.supports(params.channel));
+    const delegate =
+      this.delegates.find((d) => d.supports(params.channel)) ??
+      this.delegates[this.delegates.length - 1];
     if (!delegate) {
       throw new Error(`No message provider supports channel ${params.channel}`);
     }

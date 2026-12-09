@@ -7,6 +7,7 @@ import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {companyToday} from "@/lib/company-day.ts";
 import {useTranslation} from "react-i18next";
+import {RemindersToSendCard} from "@/features/payment-reminders/components/reminders-to-send-card.tsx";
 import {blockLabel} from "@/features/units/utils/block-label.ts";
 import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
@@ -156,6 +157,9 @@ export function PaymentsPage() {
                     </Button>
                 </div>
             </div>
+
+            {/* Reminders no gateway could send, for whoever sends them by hand. */}
+            <RemindersToSendCard />
 
             {/* Search on the left; period and filters on the right, as on every list. */}
             <div className="flex flex-wrap items-center justify-between gap-3">

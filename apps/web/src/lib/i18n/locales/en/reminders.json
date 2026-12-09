@@ -1,0 +1,70 @@
+{
+  "stage": {
+    "payment_due_soon": "3 days before due",
+    "payment_due_today": "Due today",
+    "payment_overdue_1": "1 day overdue",
+    "payment_overdue_7": "7 days overdue",
+    "payment_overdue_30": "30 days overdue"
+  },
+  "actions": {
+    "whatsapp": "Send in WhatsApp",
+    "call": "Call",
+    "copy": "Copy text"
+  },
+  "status": {
+    "waiting": "Not sent yet: send it to {{name}} from your WhatsApp, or call.",
+    "skipped": "Not needed any more: paid, or a later reminder replaced it.",
+    "sentBy": {
+      "WHATSAPP": "Sent in WhatsApp by {{name}}, {{date}}",
+      "PHONE_CALL": "Called by {{name}}, {{date}}",
+      "OTHER": "Sent by {{name}}, {{date}}",
+      "EMAIL": "Sent by {{name}}, {{date}}",
+      "SMS": "Sent by {{name}}, {{date}}"
+    },
+    "sentAutomatically": {
+      "EMAIL": "Emailed automatically, {{date}}. Follow up if you need to.",
+      "WHATSAPP": "Sent in WhatsApp automatically, {{date}}",
+      "SMS": "Sent by SMS automatically, {{date}}",
+      "PHONE_CALL": "Sent automatically, {{date}}",
+      "OTHER": "Sent automatically, {{date}}"
+    }
+  },
+  "statusLabel": {
+    "SENT": "Sent",
+    "DELIVERED": "Delivered",
+    "AWAITING_MANAGER": "Not sent yet",
+    "FAILED": "Failed",
+    "SKIPPED": "Not needed",
+    "QUEUED": "Queued"
+  },
+  "channel": {
+    "WHATSAPP": "in WhatsApp",
+    "SMS": "by SMS",
+    "EMAIL": "by email",
+    "PHONE_CALL": "by phone call",
+    "OTHER": "by hand"
+  },
+  "toasts": {
+    "marked": {
+      "WHATSAPP": "Marked as sent in WhatsApp",
+      "PHONE_CALL": "Marked as called",
+      "OTHER": "Text copied and marked as sent"
+    },
+    "error": "Couldn't mark the reminder as sent",
+    "copyError": "Couldn't copy the text"
+  },
+  "toSend": {
+    "title_one": "{{count}} payment reminder to send",
+    "title_few": "{{count}} payment reminders to send",
+    "title_many": "{{count}} payment reminders to send",
+    "title_other": "{{count}} payment reminders to send",
+    "description": "Clients we can't message automatically yet. WhatsApp opens a chat with the reminder typed in: just press Send.",
+    "due": "due {{date}}"
+  },
+  "deal": {
+    "title": "Payment reminders",
+    "sentBy": "Sent {{how}} by {{name}}, {{date}}",
+    "sentAutomatically": "Sent {{how}} automatically, {{date}}",
+    "created": "Created {{date}}"
+  }
+}

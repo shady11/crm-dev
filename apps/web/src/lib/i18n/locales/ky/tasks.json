@@ -94,7 +94,8 @@
     "created": "Түзүлгөн",
     "description": "Сүрөттөлүшү",
     "outcome": "Жыйынтык",
-    "edit": "Оңдоо"
+    "edit": "Оңдоо",
+    "paymentReminder": "Төлөм эскертмеси"
   },
   "deleteDialog": {
     "title": "Тапшырманы өчүрөсүзбү?",
@@ -134,6 +135,7 @@
   },
   "autoTitles": {
     "firstContactCall": "Чалуу: {{name}}",
-    "confirmDealDocuments": "{{dealNumber}} бүтүмү боюнча документтерди текшерүү"
+    "confirmDealDocuments": "{{dealNumber}} бүтүмү боюнча документтерди текшерүү",
+    "paymentReminder": "{{name}} кардарга {{dealNumber}} келишими боюнча төлөмдү эскертүү"
   }
 }

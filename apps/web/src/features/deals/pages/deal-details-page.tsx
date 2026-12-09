@@ -45,6 +45,7 @@ import {DealStageTracker} from "@/features/deals/components/deal-details/deal-st
 import {DealKeyFigures} from "@/features/deals/components/deal-details/deal-key-figures.tsx";
 import {DealDetailsSidebar} from "@/features/deals/components/deal-details/deal-details-sidebar.tsx";
 import {useTranslation} from "react-i18next";
+import {DealRemindersCard} from "@/features/payment-reminders/components/deal-reminders-card.tsx";
 import {blockLabel} from "@/features/units/utils/block-label.ts";
 import {PAYMENT_METHOD_LABEL_KEYS, PAYMENT_TYPE_LABEL_KEYS} from "@/features/deals/components/deal-details/deal-payments-history-card.tsx";
 import {companyToday} from "@/lib/company-day.ts";
@@ -510,6 +511,7 @@ export function DealDetailsPage() {
                                 onVoid={(payment) => { setVoidReason(""); setVoidTarget(payment); }}
                                 voidedPayments={deal.voidedPayments}
                             />
+                            <DealRemindersCard dealId={deal.id} />
                         </TabsContent>
 
                         <TabsContent value="documents" className="space-y-4">

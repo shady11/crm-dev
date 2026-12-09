@@ -94,7 +94,8 @@
     "created": "Created",
     "description": "Description",
     "outcome": "Outcome",
-    "edit": "Edit"
+    "edit": "Edit",
+    "paymentReminder": "Payment reminder"
   },
   "deleteDialog": {
     "title": "Delete task?",
@@ -134,6 +135,7 @@
   },
   "autoTitles": {
     "firstContactCall": "Call {{name}}",
-    "confirmDealDocuments": "Confirm documents for deal {{dealNumber}}"
+    "confirmDealDocuments": "Confirm documents for deal {{dealNumber}}",
+    "paymentReminder": "Remind {{name}} about the payment for deal {{dealNumber}}"
   }
 }
