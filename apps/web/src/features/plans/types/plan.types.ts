@@ -4,7 +4,6 @@ export const PLAN_FEATURES = [
     "custom_document_templates",
     "multiple_branches",
     "excel_export",
-    "bulk_import",
 ] as const;
 
 export type PlanFeature = (typeof PLAN_FEATURES)[number];

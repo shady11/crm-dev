@@ -5,7 +5,9 @@
  * operator edits; this list is the one part that lives in code, because every
  * key here is checked by @RequireFeature() on real endpoints. Adding a key is
  * adding a line here plus the decorator where it applies. Removing one would
- * leave plans carrying a key that gates nothing, so keys are only ever added.
+ * leave plans carrying a key that gates nothing, so a key that stops being a
+ * plan feature is also stripped from every plan by a migration (as
+ * "bulk_import" was: importing units is part of every plan).
  *
  * The web app labels these from plans.json ("features.<key>").
  */
@@ -18,8 +20,6 @@ export const PLAN_FEATURES = [
     "multiple_branches",
     // Excel export of payments, receivables and the sales funnel.
     "excel_export",
-    // Importing units from a spreadsheet.
-    "bulk_import",
 ] as const;
 
 export type PlanFeature = (typeof PLAN_FEATURES)[number];
