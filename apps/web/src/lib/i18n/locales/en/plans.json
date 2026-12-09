@@ -28,10 +28,6 @@
         "excel_export": {
             "label": "Excel export",
             "description": "Download payments, receivables and the sales funnel"
-        },
-        "bulk_import": {
-            "label": "Unit import",
-            "description": "Create a project's units from a spreadsheet"
         }
     },
     "status": {
