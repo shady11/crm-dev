@@ -22,16 +22,16 @@ enum TaskType {
 model Task {
   id String @id @default(uuid())
 
-  title       String
+  title          String
   // E2E-9: set on tasks the system makes (task-templates.ts), so the title
   // shows in the reader's language. Null once a person edits the title.
   templateKey    String?
   templateParams Json?
-  description String?
-  dueDate     DateTime?
-  status      TaskStatus   @default(TODO)
-  priority    TaskPriority @default(MEDIUM)
-  type        TaskType     @default(OTHER)
+  description    String?
+  dueDate        DateTime?
+  status         TaskStatus   @default(TODO)
+  priority       TaskPriority @default(MEDIUM)
+  type           TaskType     @default(OTHER)
 
   // Free text for now — required by TasksService.updateStatus whenever a task
   // is closed as DONE or CANCELLED, but not modeled as an enum yet: we don't
@@ -59,6 +59,9 @@ model Task {
   branch   Branch? @relation(fields: [branchId], references: [id])
 
   activities Activity[]
+
+  // Set on a payment-reminder task: the message to send from it.
+  paymentReminder OutboundMessage?
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

@@ -94,7 +94,8 @@
     "created": "Создано",
     "description": "Описание",
     "outcome": "Результат",
-    "edit": "Редактировать"
+    "edit": "Редактировать",
+    "paymentReminder": "Напоминание об оплате"
   },
   "deleteDialog": {
     "title": "Удалить задачу?",
@@ -134,6 +135,7 @@
   },
   "autoTitles": {
     "firstContactCall": "Позвонить: {{name}}",
-    "confirmDealDocuments": "Проверить документы по сделке {{dealNumber}}"
+    "confirmDealDocuments": "Проверить документы по сделке {{dealNumber}}",
+    "paymentReminder": "Напомнить {{name}} об оплате по сделке {{dealNumber}}"
   }
 }

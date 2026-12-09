@@ -1,4 +1,5 @@
 import {api} from "@/lib/api";
+import type {TaskReminder} from "@/features/payment-reminders/api/payment-reminders.api.ts";
 import type {PaginatedResponse} from "@/lib/api-types.ts";
 import type {TaskPriority, TaskStatus, TaskType} from "@/features/tasks/types/task.types.ts";
 
@@ -19,6 +20,8 @@ export type Task = {
     lead: { id: string; fullName: string } | null;
     client: { id: string; fullName: string } | null;
     deal: { id: string; dealNumber: string } | null;
+    /** On a payment-reminder task: the message to send from it. */
+    paymentReminder?: TaskReminder | null;
 };
 
 export type TaskStatusSummaryItem = { status: TaskStatus; count: number };

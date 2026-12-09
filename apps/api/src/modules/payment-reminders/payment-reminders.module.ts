@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from '@/database/prisma.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { RbacModule } from '@/modules/rbac/rbac.module';
+import { TasksModule } from '@/modules/tasks/tasks.module';
+import { PaymentRemindersController } from './payment-reminders.controller';
 
 import { PaymentReminderCronService } from './payment-reminder-cron.service';
 import { OutboundMessageService } from './outbound-message.service';
@@ -15,7 +17,8 @@ import { WhatsAppMessageProvider } from './whatsapp-message.provider';
 import { CompositeMessageProvider } from './composite-message.provider';
 
 @Module({
-  imports: [PrismaModule, NotificationsModule, RbacModule],
+  imports: [PrismaModule, NotificationsModule, RbacModule, TasksModule],
+  controllers: [PaymentRemindersController],
   providers: [
     PaymentReminderCronService,
     OutboundMessageService,

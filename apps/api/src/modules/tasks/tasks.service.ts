@@ -31,6 +31,18 @@ const TASK_INCLUDE = {
     lead: { select: { id: true, fullName: true } },
     client: { select: { id: true, fullName: true } },
     deal: { select: { id: true, dealNumber: true } },
+    // A payment-reminder task's message, and how far it got.
+    paymentReminder: {
+        select: {
+            id: true,
+            status: true,
+            channel: true,
+            body: true,
+            sentAt: true,
+            sentBy: { select: { id: true, fullName: true } },
+            recipientClient: { select: { id: true, fullName: true, phone: true, whatsapp: true, email: true } },
+        },
+    },
 } satisfies Prisma.TaskInclude;
 
 
@@ -622,6 +634,58 @@ export class TasksService {
                 };
             }),
         });
+
+        return tasks.length;
+    }
+
+    /**
+     * Closes system tasks by id once what they were for is settled: DONE
+     * (the reminder was sent) or CANCELLED (no longer needed, `outcome`
+     * says why). Open ones only, so a task a person already closed keeps
+     * their outcome.
+     */
+    async closeAutomatedTasks(params: {
+        /** Limits it to one company's tasks; the system's own sweeps leave it out. */
+        companyId?: string;
+        taskIds: string[];
+        status: typeof TaskStatus.DONE | typeof TaskStatus.CANCELLED;
+        outcome: string;
+        /** Who closed it; needed for DONE, which is recorded in the activity log. */
+        actorId?: string;
+    }): Promise<number> {
+        if (params.taskIds.length === 0) return 0;
+
+        const tasks = await this.prisma.task.findMany({
+            where: {
+                id: {in: params.taskIds},
+                ...(params.companyId ? {companyId: params.companyId} : {}),
+                deletedAt: null,
+                status: {in: [TaskStatus.TODO, TaskStatus.IN_PROGRESS]},
+            },
+            select: {id: true, companyId: true, title: true, status: true, templateKey: true, templateParams: true, dealId: true},
+        });
+        if (tasks.length === 0) return 0;
+
+        await this.prisma.task.updateMany({
+            where: {id: {in: tasks.map((t) => t.id)}},
+            data: {status: params.status, outcome: params.outcome},
+        });
+
+        if (params.status === TaskStatus.DONE && params.actorId) {
+            const actorId = params.actorId;
+            await this.prisma.activity.createMany({
+                data: tasks.map((task) => ({
+                    companyId: task.companyId,
+                    userId: actorId,
+                    taskId: task.id,
+                    dealId: task.dealId,
+                    action: ActivityAction.CHANGED_TASK_STATUS,
+                    type: ActivityType.TASK_STATUS_CHANGED,
+                    ...taskActivityText('taskAutoCompleted', task),
+                    metadata: {fromStatus: task.status, toStatus: TaskStatus.DONE},
+                })),
+            });
+        }
 
         return tasks.length;
     }

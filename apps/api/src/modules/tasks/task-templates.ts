@@ -15,6 +15,10 @@ const TASK_TEMPLATES = {
   // Made at reservation; done once the contract is signed.
   confirmDealDocuments: (p: { dealNumber: string }) =>
     `Confirm documents for deal ${p.dealNumber}`,
+  // Made on a payment-reminder day (payment-reminders): the message to send
+  // is on the task (Task.paymentReminder). Done once it's marked sent.
+  paymentReminder: (p: { name: string; dealNumber: string }) =>
+    `Remind ${p.name} about the payment for deal ${p.dealNumber}`,
 } as const;
 
 export type TaskTemplateKey = keyof typeof TASK_TEMPLATES;
