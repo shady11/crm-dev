@@ -47,8 +47,14 @@ export interface MessageProvider {
 export class LoggingMessageProvider implements MessageProvider {
   private readonly logger = new Logger(LoggingMessageProvider.name);
 
+  /**
+   * False: it delivers nothing, so a channel only it covers is one the
+   * client can't be reached on automatically, and the reminder goes to the
+   * manager instead (OutboundMessageService). It still takes a send() that
+   * nothing else will, as CompositeMessageProvider's last resort.
+   */
   supports(): boolean {
-    return true;
+    return false;
   }
 
   send(params: SendMessageParams): Promise<SendMessageResult> {

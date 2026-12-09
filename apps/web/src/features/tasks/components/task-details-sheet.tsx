@@ -19,6 +19,7 @@ import {DeleteTaskDialog} from "@/features/tasks/components/delete-task-dialog.t
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {formatDate} from "@/utils/date-formatter.ts";
 import {useTranslation} from "react-i18next";
+import {ReminderActions} from "@/features/payment-reminders/components/reminder-actions.tsx";
 import {useTaskTitle} from "@/features/tasks/hooks/use-task-title.ts";
 
 interface TaskDetailsSheetProps {
@@ -108,6 +109,13 @@ export function TaskDetailsSheet({ task, open, onOpenChange, onEdit }: TaskDetai
                                 <p className="text-sm font-medium">{t("details.description")}</p>
                                 <p className="whitespace-pre-wrap text-sm text-muted-foreground">{task.description || "—"}</p>
                             </div>
+
+                            {task.paymentReminder && (
+                                <div className="space-y-1.5">
+                                    <p className="text-sm font-medium">{t("details.paymentReminder")}</p>
+                                    <ReminderActions key={task.paymentReminder.id} reminder={task.paymentReminder} />
+                                </div>
+                            )}
 
                             {task.outcome && (
                                 <div className="space-y-1.5">

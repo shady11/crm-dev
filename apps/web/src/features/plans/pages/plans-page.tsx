@@ -121,7 +121,12 @@ export function PlansPage() {
                             <CardHeader className="space-y-1">
                                 <div className="flex items-start justify-between gap-2">
                                     <CardTitle className="text-lg">{plan.name}</CardTitle>
-                                    {!plan.isActive && <Badge variant="outline">{t("inactive")}</Badge>}
+                                    <div className="flex flex-wrap justify-end gap-1">
+                                        {plan.trialDays !== null && (
+                                            <Badge variant="secondary">{t("trial.badge", {count: plan.trialDays})}</Badge>
+                                        )}
+                                        {!plan.isActive && <Badge variant="outline">{t("inactive")}</Badge>}
+                                    </div>
                                 </div>
                                 {plan.description && (
                                     <p className="text-muted-foreground text-sm">{plan.description}</p>

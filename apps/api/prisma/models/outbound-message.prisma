@@ -2,6 +2,10 @@ enum OutboundChannel {
   WHATSAPP
   SMS
   EMAIL
+  // Reached by the manager by hand (see AWAITING_MANAGER): a phone call, or
+  // the text copied into some other messenger.
+  PHONE_CALL
+  OTHER
 }
 
 enum OutboundMessageStatus {
@@ -9,6 +13,12 @@ enum OutboundMessageStatus {
   SENT
   DELIVERED
   FAILED
+  // No channel could send it on its own (no WhatsApp/SMS gateway yet, or
+  // it failed): the deal's manager has a task to send it from their own
+  // WhatsApp or phone, and marks it sent. Never counts as delivered.
+  AWAITING_MANAGER
+  // Never sent: a later reminder for the same installment replaced it.
+  SKIPPED
 }
 
 // A delivery log for client-facing outbound messages (payment reminders,
@@ -45,6 +55,14 @@ model OutboundMessage {
   failureReason     String?
 
   sentAt DateTime?
+
+  // Who sent it by hand; null when a gateway sent it on its own.
+  sentById String?
+  sentBy   User?   @relation("OutboundMessageSentBy", fields: [sentById], references: [id])
+
+  // The manager's task to send it (or to follow up on an emailed one).
+  taskId String? @unique
+  task   Task?   @relation(fields: [taskId], references: [id])
 
   createdAt DateTime @default(now())
 

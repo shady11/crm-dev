@@ -1,6 +1,7 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
+import {useCan} from "@/features/auth/hooks/use-can.ts";
 import {Building2, CalendarClock, ScrollText, WalletCards} from "lucide-react";
 import {SettingsLayout, SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {useSettingsSection} from "@/components/shared/use-settings-section.ts";
@@ -73,6 +74,7 @@ export function CompanySettingsPage() {
     const {t} = useTranslation("settings");
     const {t: tCommon} = useTranslation("common");
     const queryClient = useQueryClient();
+    const canEdit = useCan()("company_settings.edit");
 
     const companyQuery = useQuery({queryKey: ["companies", "me"], queryFn: getOwnCompany});
     const [form, setForm] = useState<UpdateOwnCompanyPayload>(EMPTY);
@@ -173,6 +175,8 @@ export function CompanySettingsPage() {
                             updateMutation.mutate(form);
                         }}
                     >
+                        {/* Without company_settings.edit (a read-only company too), the fields only show. */}
+                        <fieldset disabled={!canEdit} className="min-w-0 space-y-5">
                         <SettingsSectionHeader title={t("page.formTitle")} />
 
                         <Field
@@ -207,9 +211,14 @@ export function CompanySettingsPage() {
                             </SelectField>
                         </div>
 
-                        <Button type="submit" disabled={updateMutation.isPending}>
-                            {updateMutation.isPending ? tCommon("actions.saving") : tCommon("actions.saveChanges")}
-                        </Button>
+                        {canEdit && (
+
+                            <Button type="submit" disabled={updateMutation.isPending}>
+                                {updateMutation.isPending ? tCommon("actions.saving") : tCommon("actions.saveChanges")}
+                            </Button>
+
+                        )}
+                    </fieldset>
                     </form>
                 )}
 
@@ -226,6 +235,8 @@ export function CompanySettingsPage() {
                             });
                         }}
                     >
+                        {/* Without company_settings.edit (a read-only company too), the fields only show. */}
+                        <fieldset disabled={!canEdit} className="min-w-0 space-y-5">
                         <SettingsSectionHeader title={t("reservations.title")} description={t("reservations.description")} />
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -258,9 +269,14 @@ export function CompanySettingsPage() {
                             <p className="text-sm text-destructive">{t(`reservations.errors.${policyError}`)}</p>
                         )}
 
-                        <Button type="submit" disabled={updateMutation.isPending || !!policyError}>
-                            {updateMutation.isPending ? tCommon("actions.saving") : tCommon("actions.saveChanges")}
-                        </Button>
+                        {canEdit && (
+
+                            <Button type="submit" disabled={updateMutation.isPending || !!policyError}>
+                                {updateMutation.isPending ? tCommon("actions.saving") : tCommon("actions.saveChanges")}
+                            </Button>
+
+                        )}
+                    </fieldset>
                     </form>
                 )}
                 {activeSection === "legal" && (
@@ -271,6 +287,8 @@ export function CompanySettingsPage() {
                             updateMutation.mutate(legal);
                         }}
                     >
+                        {/* Without company_settings.edit (a read-only company too), the fields only show. */}
+                        <fieldset disabled={!canEdit} className="min-w-0 space-y-5">
                         <SettingsSectionHeader title={t("legal.title")} description={t("legal.description")} />
 
                         <Field
@@ -302,9 +320,14 @@ export function CompanySettingsPage() {
                         </div>
                         <p className="text-sm text-muted-foreground">{t("legal.hint")}</p>
 
-                        <Button type="submit" disabled={updateMutation.isPending}>
-                            {updateMutation.isPending ? tCommon("actions.saving") : tCommon("actions.saveChanges")}
-                        </Button>
+                        {canEdit && (
+
+                            <Button type="submit" disabled={updateMutation.isPending}>
+                                {updateMutation.isPending ? tCommon("actions.saving") : tCommon("actions.saveChanges")}
+                            </Button>
+
+                        )}
+                    </fieldset>
                     </form>
                 )}
                 {activeSection === "plan" && <OwnPlanSection />}

@@ -67,6 +67,14 @@ api.interceptors.response.use(
             window.location.href = "/change-password";
         }
 
+        // The company's trial ended while this page was open: the session
+        // has turned read-only, so reload it and the add/edit buttons go.
+        if (error.response?.status === 403 && error.response?.data?.code === "COMPANY_READ_ONLY") {
+            window.dispatchEvent(new Event(COMPANY_READ_ONLY_EVENT));
+        }
+
         return Promise.reject(error);
     },
 );
+
+export const COMPANY_READ_ONLY_EVENT = "company-read-only";

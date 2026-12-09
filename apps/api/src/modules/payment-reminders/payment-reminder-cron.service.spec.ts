@@ -21,6 +21,7 @@ function scheduleRow(overrides: Record<string, unknown> = {}) {
       id: 'deal-1',
       dealNumber: '2026-0001',
       companyId: 'company-1',
+      clientId: 'client-1',
       managerId: 'manager-1',
       branchId: 'branch-1',
       client: {
@@ -30,7 +31,7 @@ function scheduleRow(overrides: Record<string, unknown> = {}) {
         phone: '+996700000000',
         email: null,
       },
-      company: { name: 'Acme Homes' },
+      company: { name: 'Acme Homes', locale: 'ru-RU', currency: 'KGS' },
     },
     ...overrides,
   };
@@ -49,10 +50,19 @@ function build(schedules: ReturnType<typeof scheduleRow>[]) {
     notification: {
       findFirst: jest.fn().mockResolvedValue(null),
     },
+    outboundMessage: {
+      findMany: jest.fn().mockResolvedValue([]),
+      update: jest.fn().mockResolvedValue({}),
+    },
   };
   const outboundMessages = {
     alreadySentToday: jest.fn().mockResolvedValue(false),
     sendReminder: jest.fn().mockResolvedValue({ id: 'msg-1' }),
+    skipStale: jest.fn().mockResolvedValue([]),
+  };
+  const tasks = {
+    createAutomated: jest.fn().mockResolvedValue({ id: 'task-1' }),
+    closeAutomatedTasks: jest.fn().mockResolvedValue(0),
   };
   const notifications = {
     create: jest.fn().mockResolvedValue({}),
@@ -66,8 +76,9 @@ function build(schedules: ReturnType<typeof scheduleRow>[]) {
     outboundMessages as any,
     notifications as any,
     rbacService as any,
+    tasks as any,
   );
-  return { service, prisma, outboundMessages, notifications };
+  return { service, prisma, outboundMessages, notifications, tasks };
 }
 
 describe('PaymentReminderCronService', () => {
@@ -229,5 +240,60 @@ describe('PaymentReminderCronService', () => {
     await service.runDailyReminders();
 
     expect(prisma.user.findMany).not.toHaveBeenCalled();
+  });
+
+  it("gives the manager a task to send it, linked to the message, in the company's language", async () => {
+    const { service, outboundMessages, tasks, prisma } = build([scheduleRow({ dueDate: daysFromToday(-1) })]);
+
+    await service.runDailyReminders();
+
+    expect(outboundMessages.sendReminder).toHaveBeenCalledWith(
+      expect.objectContaining({ companyLocale: 'ru-RU', companyCurrency: 'KGS' }),
+    );
+    expect(tasks.createAutomated).toHaveBeenCalledWith(
+      expect.objectContaining({
+        assignedToId: 'manager-1',
+        // No "new task" notification on top of the reminder's own.
+        actorId: 'manager-1',
+        dealId: 'deal-1',
+        clientId: 'client-1',
+        priority: 'HIGH',
+        text: expect.objectContaining({ templateKey: 'paymentReminder' }),
+      }),
+    );
+    expect(prisma.outboundMessage.update).toHaveBeenCalledWith({ where: { id: 'msg-1' }, data: { taskId: 'task-1' } });
+  });
+
+  it("closes the installment's earlier reminder task when a later stage replaces it", async () => {
+    const { service, outboundMessages, tasks, prisma } = build([scheduleRow({ dueDate: daysFromToday(-7) })]);
+    prisma.outboundMessage.findMany.mockResolvedValue([{ taskId: 'task-old' }]);
+
+    await service.runDailyReminders();
+
+    expect(outboundMessages.skipStale).toHaveBeenCalledWith({ paymentScheduleId: 'schedule-1' });
+    expect(tasks.closeAutomatedTasks).toHaveBeenCalledWith(
+      expect.objectContaining({ taskIds: ['task-old'], status: 'CANCELLED' }),
+    );
+  });
+
+  it('drops reminders nobody sent once their installment is paid', async () => {
+    const { service, outboundMessages, tasks } = build([]);
+    outboundMessages.skipStale.mockResolvedValueOnce(['task-paid']);
+
+    await service.runDailyReminders();
+
+    expect(tasks.closeAutomatedTasks).toHaveBeenCalledWith(
+      expect.objectContaining({ taskIds: ['task-paid'], status: 'CANCELLED' }),
+    );
+  });
+
+  it('makes no task for a deal without a manager; the reminder still waits in the list', async () => {
+    const row = scheduleRow();
+    const { service, tasks, outboundMessages } = build([{ ...row, deal: { ...row.deal, managerId: null } } as any]);
+
+    await service.runDailyReminders();
+
+    expect(outboundMessages.sendReminder).toHaveBeenCalled();
+    expect(tasks.createAutomated).not.toHaveBeenCalled();
   });
 });

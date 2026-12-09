@@ -32,7 +32,6 @@ import {unitsImportMulterOptions} from "@/modules/units/units-import.constants";
 import {UnitPriceRequestsService} from "./unit-price-requests.service";
 import {QueryUnitPriceRequestsDto} from "./dto/query-unit-price-requests.dto";
 import {RejectUnitPriceRequestDto} from "./dto/reject-unit-price-request.dto";
-import {RequireFeature} from "@/modules/plans/plan-feature.guard";
 
 @UseGuards(JwtAuthGuard, CompanyGuard, PermissionsGuard)
 @Controller()
@@ -144,7 +143,6 @@ export class UnitsController {
     // CA-C1: bulk-create a project's units from an uploaded CSV/XLSX, resolving
     // (and auto-creating) the block/entrance/floor hierarchy per row.
     @RequirePermissions("inventory.manage")
-    @RequireFeature("bulk_import")
     @Post("projects/:projectId/units/import")
     @UseInterceptors(FileInterceptor("file", unitsImportMulterOptions))
     importUnits(

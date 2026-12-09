@@ -101,6 +101,15 @@ export class CreatePlanDto {
     @Min(0)
     @Max(10_000)
     sortOrder?: number;
+
+    // New companies start on this plan for this many days. Setting it on
+    // one plan clears it on the others; null = this plan offers no trial.
+    @IsOptional()
+    @ValidateIf((_, value) => value !== null)
+    @IsInt()
+    @Min(1)
+    @Max(365)
+    trialDays?: number | null;
 }
 
 export class UpdatePlanDto extends PartialType(CreatePlanDto) {}

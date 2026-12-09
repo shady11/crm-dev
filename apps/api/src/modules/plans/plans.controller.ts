@@ -44,15 +44,20 @@ export class PlansController {
         return this.plansService.listAvailable();
     }
 
-    @RequirePermissions("company_settings.edit")
+    // company_settings.edit, checked by canRequestPlan: a read-only
+    // company's users have lost that permission (see trial.ts), and asking
+    // for a plan is how they get going again.
+    @RequirePermissions("company_settings.view")
     @Post("requests")
     requestPlan(@CurrentUser() actor: AuthUser, @Body() dto: CreatePlanRequestDto) {
+        assertCanRequestPlan(actor);
         return this.plansService.createRequest(actor, ownCompanyId(actor), dto);
     }
 
-    @RequirePermissions("company_settings.edit")
+    @RequirePermissions("company_settings.view")
     @Delete("requests/me")
     cancelOwnRequest(@CurrentUser() actor: AuthUser) {
+        assertCanRequestPlan(actor);
         return this.plansService.cancelOwnRequest(ownCompanyId(actor));
     }
 
@@ -107,4 +112,10 @@ function ownCompanyId(actor: AuthUser): string {
         throw new ForbiddenException("User does not belong to a company");
     }
     return actor.companyId;
+}
+
+function assertCanRequestPlan(actor: AuthUser) {
+    if (!actor.company?.canRequestPlan) {
+        throw new ForbiddenException("Only someone who can change the company's settings can ask for a plan");
+    }
 }

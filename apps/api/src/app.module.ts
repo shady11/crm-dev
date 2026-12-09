@@ -32,6 +32,7 @@ import {DashboardModule} from "@/modules/dashboard/dashboard.module";
 import {AuditLogModule} from "@/modules/audit-log/audit-log.module";
 import {ActivitiesModule} from "@/modules/activities/activities.module";
 import {ImpersonationAuditInterceptor} from "@/common/interceptors/impersonation-audit.interceptor";
+import {ReadOnlyCompanyInterceptor} from "@/common/interceptors/read-only-company.interceptor";
 import {PasswordChangeInterceptor} from "@/common/interceptors/password-change.interceptor";
 import {RbacModule} from "@/modules/rbac/rbac.module";
 import {PlansModule} from "@/modules/plans/plans.module";
@@ -115,6 +116,10 @@ import {PlansModule} from "@/modules/plans/plans.module";
       {
           provide: APP_INTERCEPTOR,
           useClass: PasswordChangeInterceptor,
+      },
+      {
+          provide: APP_INTERCEPTOR,
+          useClass: ReadOnlyCompanyInterceptor,
       },
   ],
 })

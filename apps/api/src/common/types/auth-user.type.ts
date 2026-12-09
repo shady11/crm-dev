@@ -7,6 +7,12 @@ export type AuthCompanySummary = {
     // CA-4: required legal details still blank, which contracts would print
     // as the display name and an empty signature line. See legal-details.ts.
     missingLegalDetails?: string[];
+    /** End of a running trial (ISO); null when not on one. */
+    trialEndsAt?: string | null;
+    /** The trial has ended: everything visible, nothing can be changed. */
+    readOnly?: boolean;
+    /** May ask the operator for a plan (company_settings.edit, even while read-only). */
+    canRequestPlan?: boolean;
 };
 
 export type AuthBranchSummary = {

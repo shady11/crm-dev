@@ -7,6 +7,7 @@ import {
 import { Reflector } from "@nestjs/core";
 import { PERMISSIONS_KEY } from "@/common/decorators/permissions.decorator";
 import { AuthUser } from "@/common/types/auth-user.type";
+import { companyReadOnly } from "@/common/interceptors/read-only-company.interceptor";
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
@@ -41,6 +42,10 @@ export class PermissionsGuard implements CanActivate {
         const allowed = required.some((permission) => granted.has(permission));
 
         if (!allowed) {
+            // A company whose trial ended has only its view permissions left
+            // (see plans/trial.ts): say that, not "no permission", so the
+            // web app can tell the user why and reload their session.
+            if (user.company?.readOnly) throw companyReadOnly();
             throw new ForbiddenException("You do not have permission for this action");
         }
 

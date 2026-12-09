@@ -28,10 +28,6 @@
         "excel_export": {
             "label": "Excel export",
             "description": "Download payments, receivables and the sales funnel"
-        },
-        "bulk_import": {
-            "label": "Unit import",
-            "description": "Create a project's units from a spreadsheet"
         }
     },
     "status": {
@@ -90,7 +86,8 @@
             "extraUserPrice": "Extra user, per month",
             "highlights": "Also included",
             "sortOrder": "Order",
-            "isActive": "Offered to new companies"
+            "isActive": "Offered to new companies",
+            "trialDays": "Free trial for new companies, days"
         },
         "hints": {
             "limits": "Leave a limit empty for unlimited, and an add-on price empty if it can't be bought.",
@@ -98,11 +95,13 @@
             "maxUsers": "Deactivated users don't count.",
             "features": "Switched-off features are refused for companies on this plan.",
             "highlights": "One selling point per line, e.g. \"Chat support\". Shown on the plan, not enforced.",
-            "sortOrder": "Lower numbers are listed first."
+            "sortOrder": "Lower numbers are listed first.",
+            "trialDays": "New companies start on this plan for this many days, then turn read-only until they get a plan. Only one plan can offer a trial: setting it here removes it from the others."
         },
         "submit": {
             "create": "Create plan"
-        }
+        },
+        "noTrial": "No trial"
     },
     "toasts": {
         "createSuccess": "Plan created",
@@ -164,7 +163,9 @@
         "slotHint": "Drafts, sold-out, completed and archived projects don't count toward the limit.",
         "features": "Features",
         "alsoIncluded": "Also included",
-        "none": "Your company isn't on a plan yet, so no limits apply."
+        "none": "Your company isn't on a plan yet, so no limits apply.",
+        "trialUntil": "Free trial until {{date}}",
+        "trialEnded": "Free trial ended on {{date}}"
     },
     "compare": {
         "title": "Compare plans",
@@ -202,5 +203,20 @@
             "dismissed": "Request dismissed",
             "error": "Couldn't update the request"
         }
+    },
+    "trial": {
+        "badge_one": "{{count}}-day trial",
+        "badge_few": "{{count}}-day trial",
+        "badge_many": "{{count}}-day trial",
+        "badge_other": "{{count}}-day trial",
+        "daysLeft_one": "Free trial: {{count}} day left",
+        "daysLeft_few": "Free trial: {{count}} days left",
+        "daysLeft_many": "Free trial: {{count}} days left",
+        "daysLeft_other": "Free trial: {{count}} days left",
+        "endsOn": "After {{date}} the CRM becomes read-only until a plan is chosen.",
+        "endedTitle": "Your free trial has ended",
+        "endedAdmin": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Choose a plan to keep working.",
+        "endedMember": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Ask your company admin to choose a plan.",
+        "choosePlan": "Choose a plan"
     }
 }

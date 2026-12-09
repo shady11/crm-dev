@@ -228,6 +228,14 @@
     "subscriptionExpired": {
       "title": "Тариф {{planName}} у {{companyName}} закончился",
       "message": "Оплачен до {{date}}"
+    },
+    "trialEnding": {
+      "title": "Пробный период {{planName}} у {{companyName}} скоро закончится",
+      "message": "Заканчивается {{date}}, затем компания перейдёт в режим просмотра"
+    },
+    "trialEnded": {
+      "title": "Пробный период у {{companyName}} закончился",
+      "message": "Режим просмотра с {{date}}, пока вы не назначите тариф"
     }
   }
 }
