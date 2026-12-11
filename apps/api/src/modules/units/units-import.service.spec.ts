@@ -1,5 +1,5 @@
 import {BadRequestException, ForbiddenException} from "@nestjs/common";
-import * as XLSX from "xlsx";
+import {readXlsxRows} from "@/common/utils/spreadsheet.util";
 import {PrismaService} from "@/database/prisma.service";
 import {UnitsImportService} from "./units-import.service";
 import {UnitPriceRequestsService} from "./unit-price-requests.service";
@@ -420,8 +420,8 @@ describe("UnitsImportService (CA-C1)", () => {
         it("builds a sample whose headers, in each language, import back cleanly", async () => {
             for (const lang of ["en", "ru", "ky"]) {
                 const {service} = build();
-                const sample = service.buildSample(lang);
-                const headers = XLSX.utils.sheet_to_json<string[]>(XLSX.read(sample).Sheets.Units, {header: 1})[0];
+                const sample = await service.buildSample(lang);
+                const [headers] = await readXlsxRows(sample);
                 expect(headers[0]).toBe({en: "Block", ru: "Блок", ky: "Блок"}[lang]);
 
                 const result = await service.importFromFile(actor, "project-1", {buffer: sample, originalname: "s.xlsx"} as Express.Multer.File);

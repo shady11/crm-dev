@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import { readXlsxSheets, rowsToObjects } from '@/common/utils/spreadsheet.util';
 import {
   DealStatus,
   PaymentMethod,
@@ -7,6 +7,15 @@ import {
   Prisma,
 } from '@/generated/prisma/client';
 import { PaymentRegisterService } from './payment-register.service';
+
+/** Sheet names in order, and each sheet's rows keyed by its header. */
+async function xlsx(buffer: Buffer) {
+  const sheets = await readXlsxSheets(buffer);
+  return {
+    names: sheets.map((sheet) => sheet.name),
+    sheets: Object.fromEntries(sheets.map((sheet) => [sheet.name, rowsToObjects(sheet.rows)])),
+  };
+}
 
 /**
  * FIN-2: the payments register is Finance's reconciliation view, so its
@@ -182,18 +191,14 @@ describe('PaymentRegisterService', () => {
       }),
     ]);
 
-    const workbook = XLSX.read(
+    const workbook = await xlsx(
       await service.exportXlsx(financeUser, {
         from: '2026-10-01',
         to: '2026-10-31',
       }),
     );
-    const payments = XLSX.utils.sheet_to_json<Record<string, unknown>>(
-      workbook.Sheets.Payments,
-    );
-    const summary = XLSX.utils.sheet_to_json<{ Item: string; Value: unknown }>(
-      workbook.Sheets.Summary,
-    );
+    const payments = workbook.sheets.Payments;
+    const summary = workbook.sheets.Summary;
 
     expect(payments).toHaveLength(2);
     expect(payments[0]).toEqual(
@@ -243,12 +248,10 @@ describe('PaymentRegisterService', () => {
       },
     ]);
 
-    const workbook = XLSX.read(
+    const workbook = await xlsx(
       await service.exportReceivablesXlsx(headUser, { branchId: 'branch-9' }),
     );
-    const [row] = XLSX.utils.sheet_to_json<Record<string, unknown>>(
-      workbook.Sheets[workbook.SheetNames[0]],
-    );
+    const [row] = workbook.sheets[workbook.names[0]];
 
     expect(prisma.deal.findMany.mock.calls[0][0].where).toEqual(
       expect.objectContaining({
@@ -288,17 +291,15 @@ describe('PaymentRegisterService', () => {
       },
     ]);
 
-    const payments = XLSX.read(
+    const payments = await xlsx(
       await service.exportXlsx(financeUser, { from: '2026-10-01', to: '2026-10-31' }, 'ru'),
     );
-    expect(payments.SheetNames).toEqual(['Платежи', 'Итоги']);
-    const [payment] = XLSX.utils.sheet_to_json<Record<string, unknown>>(payments.Sheets['Платежи']);
+    expect(payments.names).toEqual(['Платежи', 'Итоги']);
+    const [payment] = payments.sheets['Платежи'];
     expect(payment).toEqual(expect.objectContaining({ Тип: 'Задаток', Способ: 'Наличные' }));
 
-    const receivables = XLSX.read(await service.exportReceivablesXlsx(headUser, {}, 'ru'));
-    const [row] = XLSX.utils.sheet_to_json<Record<string, unknown>>(
-      receivables.Sheets[receivables.SheetNames[0]],
-    );
+    const receivables = await xlsx(await service.exportReceivablesXlsx(headUser, {}, 'ru'));
+    const [row] = receivables.sheets[receivables.names[0]];
     expect(row).toEqual(expect.objectContaining({ Статус: 'В процессе', Помещение: 'А / 302', Остаток: 10000 }));
   });
 });

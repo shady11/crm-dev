@@ -1,5 +1,5 @@
 import {ForbiddenException} from '@nestjs/common';
-import * as XLSX from 'xlsx';
+import {readXlsxSheets} from '@/common/utils/spreadsheet.util';
 import {DealStatus, LeadStatus, Prisma, UnitStatus} from '@/generated/prisma/client';
 import {AuthUser} from '@/common/types/auth-user.type';
 import {DashboardService, parseDashboardPeriod, periodBounds} from './dashboard.service';
@@ -774,8 +774,8 @@ describe('DashboardService', () => {
             expect(Buffer.isBuffer(buffer)).toBe(true);
             expect(buffer.length).toBeGreaterThan(0);
 
-            const workbook = XLSX.read(buffer, {type: 'buffer'});
-            expect(workbook.SheetNames).toEqual(['Leads by status', 'Deals by status', 'Summary']);
+            const sheets = await readXlsxSheets(buffer);
+            expect(sheets.map((sheet) => sheet.name)).toEqual(['Leads by status', 'Deals by status', 'Summary']);
         });
     });
 

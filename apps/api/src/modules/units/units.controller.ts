@@ -82,12 +82,12 @@ export class UnitsController {
     // language. Declared before units/:id so "import-sample" isn't an id.
     @RequirePermissions("inventory.manage")
     @Get("units/import-sample")
-    importSample(@Query("lang") lang: string, @Res({ passthrough: true }) res: Response) {
+    async importSample(@Query("lang") lang: string, @Res({ passthrough: true }) res: Response) {
         res.set({
             "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "Content-Disposition": 'attachment; filename="units-import-sample.xlsx"',
         });
-        return new StreamableFile(this.unitsImportService.buildSample(lang));
+        return new StreamableFile(await this.unitsImportService.buildSample(lang));
     }
 
     @RequirePermissions("inventory.view")

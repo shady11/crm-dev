@@ -1,7 +1,7 @@
 import {exportLabels} from "@/common/i18n/export-labels";
 import type {DocumentLanguage} from "@/modules/document-generation/document-language";
 import {ForbiddenException, Injectable} from "@nestjs/common";
-import * as XLSX from "xlsx";
+import {objectsToRows, writeXlsx} from "@/common/utils/spreadsheet.util";
 import {DealStatus, LeadStatus, PaymentMethod, PaymentScheduleStatus, Prisma, TaskStatus, UnitPriceRequestStatus, UnitStatus} from "@/generated/prisma/client";
 import {PrismaService} from "@/database/prisma.service";
 import {AuthUser} from "@/common/types/auth-user.type";
@@ -1185,37 +1185,33 @@ export class DashboardService {
     /**
      * Excel export of the funnel above — the second thing a pilot sponsor
      * asks for after "what's our conversion rate", right before "can I get
-     * this in Excel". Reuses the xlsx dependency already in this project
-     * (see units-import.service.ts) rather than adding a CSV library for
-     * the same job.
+     * this in Excel". Written with the shared spreadsheet helper
+     * (common/utils/spreadsheet.util.ts).
      */
     async exportFunnelXlsx(user: AuthUser, projectId?: string, branchId?: string, managerId?: string, language: DocumentLanguage = "en"): Promise<Buffer> {
         const funnel = await this.getFunnel(user, projectId, branchId, managerId);
         const labels = exportLabels(language);
         const L = labels.funnel;
 
-        const workbook = XLSX.utils.book_new();
-
-        const leadsSheet = XLSX.utils.json_to_sheet(
+        const leads = objectsToRows(
             funnel.leadsByStatus.map((row) => ({ [L.status]: labels.leadStatus[row.status] ?? row.status, [L.leads]: row.count })),
         );
-        XLSX.utils.book_append_sheet(workbook, leadsSheet, L.leadsSheet);
-
-        const dealsSheet = XLSX.utils.json_to_sheet(
+        const deals = objectsToRows(
             funnel.dealsByStatus.map((row) => ({ [L.status]: labels.dealStatus[row.status] ?? row.status, [L.deals]: row.count })),
         );
-        XLSX.utils.book_append_sheet(workbook, dealsSheet, L.dealsSheet);
-
-        const summarySheet = XLSX.utils.json_to_sheet([
+        const summary = objectsToRows([
             { [L.metric]: L.totalLeads, [L.value]: funnel.totalLeads },
             { [L.metric]: L.totalDeals, [L.value]: funnel.totalDeals },
             { [L.metric]: L.dealsWon, [L.value]: funnel.dealsWon },
             { [L.metric]: L.leadToDeal, [L.value]: funnel.leadToDealConversionRate },
             { [L.metric]: L.leadToWon, [L.value]: funnel.leadToWonConversionRate },
         ]);
-        XLSX.utils.book_append_sheet(workbook, summarySheet, L.summarySheet);
 
-        return XLSX.write(workbook, { type: "buffer", bookType: "xlsx" }) as Buffer;
+        return writeXlsx([
+            { name: L.leadsSheet, rows: leads },
+            { name: L.dealsSheet, rows: deals },
+            { name: L.summarySheet, rows: summary },
+        ]);
     }
 }
 

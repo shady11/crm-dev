@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import * as XLSX from 'xlsx';
+import { objectsToRows, writeXlsx } from '@/common/utils/spreadsheet.util';
 import {
   DealStatus,
   PaymentMethod,
@@ -120,7 +120,7 @@ export class PaymentRegisterService {
       take: EXPORT_ROW_LIMIT,
     });
 
-    const sheet = XLSX.utils.json_to_sheet(
+    const sheet = objectsToRows(
       rows.map((row) => ({
         [L.date]: dayOf(row.paidAt),
         [L.receipt]: row.receiptNumber ?? '',
@@ -144,7 +144,7 @@ export class PaymentRegisterService {
     const refunded = -rows
       .filter((r) => Number(r.amount) < 0)
       .reduce((sum, r) => sum + Number(r.amount), 0);
-    const summary = XLSX.utils.json_to_sheet([
+    const summary = objectsToRows([
       {
         [L.item]: L.period,
         [L.value]: L.periodRange(query.from ?? L.start, query.to ?? L.today),
@@ -161,10 +161,10 @@ export class PaymentRegisterService {
       })),
     ]);
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, L.sheet);
-    XLSX.utils.book_append_sheet(workbook, summary, L.summarySheet);
-    return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+    return writeXlsx([
+      { name: L.sheet, rows: sheet },
+      { name: L.summarySheet, rows: summary },
+    ]);
   }
 
   /**
@@ -214,7 +214,7 @@ export class PaymentRegisterService {
       },
     });
 
-    const sheet = XLSX.utils.json_to_sheet(
+    const sheet = objectsToRows(
       deals.map((deal) => {
         const salePrice = Number(deal.salePrice);
         const paid = deal.payments.reduce(
@@ -250,13 +250,7 @@ export class PaymentRegisterService {
       }),
     );
 
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(
-      workbook,
-      sheet,
-      L.sheet(dayOf(today)),
-    );
-    return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+    return writeXlsx([{ name: L.sheet(dayOf(today)), rows: sheet }]);
   }
 
   private buildWhere(

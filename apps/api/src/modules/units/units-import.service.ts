@@ -1,5 +1,5 @@
 import {BadRequestException, ForbiddenException, Injectable} from "@nestjs/common";
-import * as XLSX from "xlsx";
+import {Cell, isXlsx, parseCsv, readXlsxRows, UnreadableSpreadsheetError, writeXlsx} from "@/common/utils/spreadsheet.util";
 import {ActivityAction, ActivityType, UnitStatus, UnitType} from "@/generated/prisma/client";
 import {PrismaService} from "@/database/prisma.service";
 import {AuthUser} from "@/common/types/auth-user.type";
@@ -82,7 +82,7 @@ export class UnitsImportService {
 
         const project = await this.ensureProjectBelongsToCompany(projectId, user.companyId);
 
-        const rawRows = this.parseWorkbook(file.buffer);
+        const rawRows = await this.parseWorkbook(file.buffer);
         const cache = await this.seedHierarchyCache(projectId);
         const canEditPrice = hasPermission(user, "units.edit_price");
 
@@ -235,7 +235,7 @@ export class UnitsImportService {
      * CA-7: the sample file, with headers in the reader's language (any of
      * the three is accepted back) and a few example rows.
      */
-    buildSample(lang: string): Buffer {
+    buildSample(lang: string): Promise<Buffer> {
         const language = lang === "ru" || lang === "ky" ? lang : "en";
         const headers = SAMPLE_HEADERS[language];
         // Type names in the same language; parseRow() accepts them back.
@@ -248,11 +248,11 @@ export class UnitsImportService {
             ["A", "1", 2, "202", 68, 7400000, apartment, 2],
             ["A", "1", 1, "101", 120, 15000000, commercial, ""],
         ];
-        const sheet = XLSX.utils.aoa_to_sheet([fields.map((field) => headers[field]), ...rows]);
-        sheet["!cols"] = fields.map(() => ({wch: 14}));
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, sheet, "Units");
-        return XLSX.write(workbook, {type: "buffer", bookType: "xlsx"}) as Buffer;
+        return writeXlsx([{
+            name: "Units",
+            rows: [fields.map((field) => headers[field]), ...rows],
+            columnWidth: 14,
+        }]);
     }
 
     private findExisting(cache: HierarchyCache, row: ParsedUnitRow): ExistingUnit | undefined {
@@ -405,42 +405,43 @@ export class UnitsImportService {
         return cache;
     }
 
-    private parseWorkbook(buffer: Buffer): Record<string, unknown>[] {
-        const workbook = this.readWorkbook(buffer);
-        const sheetName = workbook.SheetNames[0];
+    private async parseWorkbook(buffer: Buffer): Promise<Record<string, unknown>[]> {
+        const [header, ...body] = await this.readRows(buffer);
 
-        if (!sheetName) {
+        if (!header) {
             return [];
         }
 
-        const sheet = workbook.Sheets[sheetName];
-        const headerRow = (XLSX.utils.sheet_to_json<unknown[]>(sheet, {header: 1, blankrows: false})[0] ?? [])
-            .map((cell) => normalizeHeader(typeof cell === "string" || typeof cell === "number" ? String(cell) : ""))
-            .filter(Boolean);
-        this.assertColumnsRecognised(headerRow);
+        const keys = header.map((cell) => normalizeHeader(typeof cell === "string" || typeof cell === "number" ? String(cell) : ""));
+        this.assertColumnsRecognised(keys.filter(Boolean));
 
-        const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {defval: ""});
-
-        return rows.map((row) => {
+        return body.map((cells) => {
             const normalized: Record<string, unknown> = {};
-            for (const [key, value] of Object.entries(row)) {
-                normalized[normalizeHeader(key)] = value;
-            }
+            keys.forEach((key, index) => {
+                if (key) normalized[key] = cells[index] ?? "";
+            });
             return normalized;
         });
     }
 
     /**
      * An .xlsx is a zip ("PK…") and carries its own encoding. Anything else
-     * is CSV text, decoded here rather than by the parser, which reads
-     * Cyrillic without a byte-order mark as Latin-1: UTF-8 when it is valid,
-     * otherwise Windows-1251, what Excel in Russian saves "CSV" as (CA-7).
-     * CSV cells stay text (raw), so "45,5" and "5 200 000" are read by
-     * asNumber() instead of the parser treating the comma as a separator.
+     * is CSV text, decoded here: UTF-8 when it is valid, otherwise
+     * Windows-1251, what Excel in Russian saves "CSV" as (CA-7). CSV cells
+     * stay text, so "45,5" and "5 200 000" are read by asNumber() instead of
+     * the parser treating the comma as a separator.
      */
-    private readWorkbook(buffer: Buffer): XLSX.WorkBook {
-        const isZip = buffer.length > 1 && buffer[0] === 0x50 && buffer[1] === 0x4b;
-        if (isZip) return XLSX.read(buffer, {type: "buffer"});
+    private async readRows(buffer: Buffer): Promise<Cell[][]> {
+        if (isXlsx(buffer)) {
+            try {
+                return await readXlsxRows(buffer);
+            } catch (error) {
+                if (error instanceof UnreadableSpreadsheetError) {
+                    throw new BadRequestException("The file is not a readable .xlsx or .csv spreadsheet");
+                }
+                throw error;
+            }
+        }
 
         let text: string;
         try {
@@ -448,7 +449,7 @@ export class UnitsImportService {
         } catch {
             text = new TextDecoder("windows-1251").decode(buffer);
         }
-        return XLSX.read(text.replace(/^\uFEFF/, ""), {type: "string", raw: true});
+        return parseCsv(text);
     }
 
     /**
