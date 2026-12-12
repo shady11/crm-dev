@@ -98,6 +98,11 @@ type DealPayment = {
     createdAt: string;
     /** R-YYYY-NNNN; null for a refund. */
     receiptNumber: string | null;
+    /** FX: what was handed over in another currency; null for a plain payment. */
+    receivedAmount?: number | null;
+    receivedCurrency?: string | null;
+    /** receivedCurrency units per one company-currency unit. */
+    exchangeRate?: number | null;
     /** Who recorded it; null for payments from before this was tracked. */
     user: { id: string; fullName: string } | null;
 };
@@ -207,6 +212,9 @@ export type CreatePaymentPayload = {
     paidAt: string;
     reference?: string;
     note?: string;
+    /** FX: both or neither; `amount` is then the credited figure. */
+    receivedCurrency?: string;
+    receivedAmount?: number;
 };
 
 

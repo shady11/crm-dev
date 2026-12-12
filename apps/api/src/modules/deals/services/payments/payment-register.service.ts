@@ -62,29 +62,37 @@ export class PaymentRegisterService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
-    const [rows, total, received, refunded, byMethod] = await Promise.all([
-      this.prisma.payment.findMany({
-        where,
-        include: PAYMENT_INCLUDE,
-        orderBy: [{ paidAt: 'desc' }, { createdAt: 'desc' }],
-        skip: (page - 1) * limit,
-        take: limit,
-      }),
-      this.prisma.payment.count({ where }),
-      this.prisma.payment.aggregate({
-        where: { AND: [where, { amount: { gt: 0 } }] },
-        _sum: { amount: true },
-      }),
-      this.prisma.payment.aggregate({
-        where: { AND: [where, { amount: { lt: 0 } }] },
-        _sum: { amount: true },
-      }),
-      this.prisma.payment.groupBy({
-        by: ['paymentMethod'],
-        where,
-        _sum: { amount: true },
-      }),
-    ]);
+    const [rows, total, received, refunded, byMethod, byCurrency] =
+      await Promise.all([
+        this.prisma.payment.findMany({
+          where,
+          include: PAYMENT_INCLUDE,
+          orderBy: [{ paidAt: 'desc' }, { createdAt: 'desc' }],
+          skip: (page - 1) * limit,
+          take: limit,
+        }),
+        this.prisma.payment.count({ where }),
+        this.prisma.payment.aggregate({
+          where: { AND: [where, { amount: { gt: 0 } }] },
+          _sum: { amount: true },
+        }),
+        this.prisma.payment.aggregate({
+          where: { AND: [where, { amount: { lt: 0 } }] },
+          _sum: { amount: true },
+        }),
+        this.prisma.payment.groupBy({
+          by: ['paymentMethod'],
+          where,
+          _sum: { amount: true },
+        }),
+        // Cash counted in other currencies, so the till can be reconciled
+        // against what is physically in it, not only the credited figure.
+        this.prisma.payment.groupBy({
+          by: ['receivedCurrency'],
+          where: { AND: [where, { receivedCurrency: { not: null } }] },
+          _sum: { receivedAmount: true, amount: true },
+        }),
+      ]);
 
     const receivedTotal = Number(received._sum.amount ?? 0);
     const refundedTotal = -Number(refunded._sum.amount ?? 0);
@@ -103,6 +111,13 @@ export class PaymentRegisterService {
             byMethod.find((m) => m.paymentMethod === method)?._sum.amount ?? 0,
           ),
         })),
+        byReceivedCurrency: byCurrency
+          .filter((c) => c.receivedCurrency)
+          .map((c) => ({
+            currency: c.receivedCurrency,
+            receivedAmount: Number(c._sum.receivedAmount ?? 0),
+            amount: Number(c._sum.amount ?? 0),
+          })),
       },
     };
   }
@@ -137,6 +152,11 @@ export class PaymentRegisterService {
         [L.note]: row.note ?? '',
         [L.recordedBy]: row.user?.fullName ?? '',
         [L.amount]: Number(row.amount),
+        [L.receivedAmount]:
+          row.receivedAmount == null ? '' : Number(row.receivedAmount),
+        [L.receivedCurrency]: row.receivedCurrency ?? '',
+        [L.exchangeRate]:
+          row.exchangeRate == null ? '' : Number(row.exchangeRate),
       })),
     );
 
@@ -300,6 +320,10 @@ export class PaymentRegisterService {
       id: row.id,
       paidAt: row.paidAt,
       amount: Number(row.amount),
+      receivedAmount:
+        row.receivedAmount == null ? null : Number(row.receivedAmount),
+      receivedCurrency: row.receivedCurrency,
+      exchangeRate: row.exchangeRate == null ? null : Number(row.exchangeRate),
       paymentMethod: row.paymentMethod,
       paymentType: row.paymentType,
       reference: row.reference,
@@ -316,6 +340,61 @@ export class PaymentRegisterService {
       blockName: row.deal.unit.block?.name ?? null,
       projectName: row.deal.project.name,
       branchName: row.deal.branch?.name ?? null,
+    };
+  }
+
+  /**
+   * FX: the currencies a payment can be taken in (the active currency
+   * options other than the company's own) with the rate last used for
+   * each, so the payment form can suggest it.
+   */
+  async exchangeRates(user: AuthUser) {
+    const companyId = this.companyIdOf(user);
+    const own = (user.company?.currency ?? 'KGS').toUpperCase();
+    const [options, latest] = await Promise.all([
+      this.prisma.settingOption.findMany({
+        where: { type: 'CURRENCY', isActive: true, code: { not: own } },
+        orderBy: { code: 'asc' },
+        select: { code: true, label: true },
+      }),
+      this.prisma.payment.findMany({
+        where: {
+          deal: { companyId },
+          deletedAt: null,
+          receivedCurrency: { not: null },
+        },
+        distinct: ['receivedCurrency'],
+        orderBy: [
+          { receivedCurrency: 'asc' },
+          { paidAt: 'desc' },
+          { createdAt: 'desc' },
+        ],
+        select: { receivedCurrency: true, exchangeRate: true, paidAt: true },
+      }),
+    ]);
+    const codes = new Set(options.map((o) => o.code));
+    // A currency used before but since retired from the options still
+    // shows, so its history keeps a label.
+    for (const row of latest) {
+      if (row.receivedCurrency && !codes.has(row.receivedCurrency)) {
+        options.push({
+          code: row.receivedCurrency,
+          label: row.receivedCurrency,
+        });
+      }
+    }
+    return {
+      companyCurrency: own,
+      currencies: options.map((o) => {
+        const last = latest.find((r) => r.receivedCurrency === o.code);
+        return {
+          code: o.code,
+          label: o.label,
+          lastRate:
+            last?.exchangeRate == null ? null : Number(last.exchangeRate),
+          lastRateAt: last?.paidAt ?? null,
+        };
+      }),
     };
   }
 

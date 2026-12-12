@@ -219,6 +219,10 @@ export interface ReceiptTemplateContext extends TemplateContext {
     reference: string;
     note: string;
     receivedBy: string;
+    /** FX: what was handed over in another currency, '' when none. */
+    received: string;
+    /** FX: the rate it was taken at, as "1 USD = 87.5 KGS"; '' when none. */
+    exchangeRate: string;
   };
   totals: {
     paidToDate: string;
@@ -261,6 +265,21 @@ export function buildReceiptContext(
       reference: payment.reference ?? '',
       note: payment.note ?? '',
       receivedBy: payment.user?.fullName ?? '',
+      received:
+        payment.receivedAmount != null && payment.receivedCurrency
+          ? f.money(
+              Math.abs(Number(payment.receivedAmount)),
+              payment.receivedCurrency,
+            )
+          : '',
+      exchangeRate:
+        payment.exchangeRate != null && payment.receivedCurrency
+          ? rateLabel(
+              Number(payment.exchangeRate),
+              currency ?? 'KGS',
+              payment.receivedCurrency,
+            )
+          : '',
     },
     totals: {
       paidToDate: f.money(paidToDate, currency),
@@ -270,4 +289,16 @@ export function buildReceiptContext(
       ),
     },
   };
+}
+
+/**
+ * A rate written the way a cashier says it: one unit of the stronger
+ * currency in the weaker one ("1 USD = 87.5 KGS"), whichever way round the
+ * payment went. `rate` is units of `received` per one unit of `own`.
+ */
+export function rateLabel(rate: number, own: string, received: string) {
+  const fmt = (n: number) => String(Number(n.toFixed(n >= 100 ? 2 : 4)));
+  return rate >= 1
+    ? `1 ${own} = ${fmt(rate)} ${received}`
+    : `1 ${received} = ${fmt(1 / rate)} ${own}`;
 }

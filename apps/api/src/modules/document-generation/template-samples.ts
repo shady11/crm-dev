@@ -114,6 +114,8 @@ export function sampleTemplateContext(
       reference: '',
       note: '',
       receivedBy: 'Nurgul Baktybekova',
+      received: f.money(437500, 'KGS'),
+      exchangeRate: '1 USD = 87.5 KGS',
     },
     totals: {
       paidToDate: money(5000),
