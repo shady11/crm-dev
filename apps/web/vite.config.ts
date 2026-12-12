@@ -13,8 +13,10 @@ import path from "path";
  * whose hot reload needs inline scripts.
  */
 function contentSecurityPolicy(apiUrl: string | undefined): Plugin {
-    const apiOrigin = apiUrl ? new URL(apiUrl).origin : "";
-    const socketOrigin = apiOrigin.replace(/^http/, "ws");
+    // A relative API URL ("/api", served through the production nginx proxy)
+    // is our own origin, which 'self' already covers, WebSocket included.
+    const apiOrigin = apiUrl && /^https?:\/\//.test(apiUrl) ? new URL(apiUrl).origin : "";
+    const socketOrigin = apiOrigin && apiOrigin.replace(/^http/, "ws");
     const policy = [
         "default-src 'self'",
         "script-src 'self'",
