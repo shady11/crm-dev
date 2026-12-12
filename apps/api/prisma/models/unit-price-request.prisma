@@ -28,6 +28,14 @@ model UnitPriceRequest {
   requestedById String
   requestedBy   User   @relation("UnitPriceRequestedBy", fields: [requestedById], references: [id])
 
+  // Why the price changed, e.g. "+5% after the 9th floor slab". Set by a
+  // bulk repricing; one-off edits leave it empty.
+  note String?
+
+  // Every change made by one bulk repricing shares an id, so the history
+  // and the approvals page can show them as one decision.
+  batchId String?
+
   decidedById     String?
   decidedBy       User?     @relation("UnitPriceDecidedBy", fields: [decidedById], references: [id])
   decidedAt       DateTime?
@@ -38,5 +46,6 @@ model UnitPriceRequest {
 
   @@index([companyId, status])
   @@index([unitId, status])
+  @@index([batchId])
   @@unique([unitId], map: "UnitPriceRequest_one_pending_per_unit", where: raw("(status = 'PENDING'::\"UnitPriceRequestStatus\")"))
 }

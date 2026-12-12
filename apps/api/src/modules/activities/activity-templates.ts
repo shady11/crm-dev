@@ -132,6 +132,8 @@ const ACTIVITY_TEMPLATES = {
     `Price change approved for unit "${p.unit}"`,
   unitPriceChangeRejected: (p: { unit: string }) =>
     `Price change rejected for unit "${p.unit}"`,
+  unitRepriced: (p: { unit: string }) =>
+    `Price of unit "${p.unit}" changed by a bulk repricing`,
 
   // Company: branches and users
   branchCreated: (p: { name: string }) => `Branch "${p.name}" created`,

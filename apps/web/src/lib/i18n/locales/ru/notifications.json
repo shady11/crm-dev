@@ -236,6 +236,22 @@
     "trialEnded": {
       "title": "Пробный период у {{companyName}} закончился",
       "message": "Режим просмотра с {{date}}, пока вы не назначите тариф"
+    },
+    "unitPricesRepriced": {
+      "title": "Переоценка: {{project}}",
+      "message": "Изменено: {{updated}}, переоценил(а) {{byName}}"
+    },
+    "unitPricesRepriceRequested": {
+      "title": "Переоценка {{project}} ждёт согласования",
+      "message": "{{requested}} новых цен, отправил(а) {{byName}}"
+    },
+    "unitPricesRepriceApproved": {
+      "title": "Переоценка {{project}} согласована",
+      "message": "{{count}} новых цен, согласовал(а) {{byName}}"
+    },
+    "unitPricesRepriceRejected": {
+      "title": "Переоценка {{project}} отклонена",
+      "message": "{{count}} цен отклонил(а) {{byName}}: {{reason}}"
     }
   }
 }

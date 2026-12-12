@@ -105,6 +105,12 @@ const MATRICES: {
       findPriceRequests: ['units.edit_price', 'units.approve_price'],
       approvePriceRequest: ['units.approve_price'],
       rejectPriceRequest: ['units.approve_price'],
+      // G10: bulk repricing follows the same rule as a single price edit;
+      // a whole repricing is decided by whoever decides single ones.
+      repriceUnits: ['units.edit_price'],
+      approvePriceBatch: ['units.approve_price'],
+      rejectPriceBatch: ['units.approve_price'],
+      priceHistory: ['inventory.view'],
     },
   },
 ];

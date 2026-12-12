@@ -236,6 +236,22 @@
     "trialEnded": {
       "title": "{{companyName}}'s trial has ended",
       "message": "Read-only since {{date}} until you assign a plan"
+    },
+    "unitPricesRepriced": {
+      "title": "{{project}} repriced",
+      "message": "{{updated}} changed by {{byName}}"
+    },
+    "unitPricesRepriceRequested": {
+      "title": "Repricing of {{project}} needs approval",
+      "message": "{{requested}} new prices sent by {{byName}}"
+    },
+    "unitPricesRepriceApproved": {
+      "title": "Repricing of {{project}} approved",
+      "message": "{{count}} new prices approved by {{byName}}"
+    },
+    "unitPricesRepriceRejected": {
+      "title": "Repricing of {{project}} rejected",
+      "message": "{{count}} prices rejected by {{byName}}: {{reason}}"
     }
   }
 }

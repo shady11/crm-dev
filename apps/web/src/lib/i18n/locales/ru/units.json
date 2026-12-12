@@ -341,6 +341,117 @@
     "emptyPendingTitle": "Ничего не ждёт",
     "emptyPendingDescription": "Нет изменений цен, ожидающих решения.",
     "emptyTitle": "Изменений цен нет",
-    "emptyDescription": "Здесь появятся изменения цен объектов."
+    "emptyDescription": "Здесь появятся изменения цен объектов.",
+    "note": "Причина: {{note}}",
+    "approveBatch": "Согласовать всю переоценку",
+    "rejectBatch": "Отклонить всю",
+    "batchApproved_one": "Согласовано {{count}} изменение",
+    "batchApproved_few": "Согласовано {{count}} изменения",
+    "batchApproved_many": "Согласовано {{count}} изменений",
+    "batchApproved_other": "Согласовано {{count}} изменения",
+    "rejectBatchDialogTitle": "Отклонить всю переоценку",
+    "rejectBatchDialogDescription": "Все ещё не решённые изменения этой переоценки будут отклонены, у объектов останутся текущие цены. Запросивший увидит вашу причину."
+  },
+  "reprice": {
+    "trigger": "Переоценка",
+    "title": "Массовая переоценка",
+    "description": "Меняет прайс сразу у многих объектов: например, +5% на этажи 10–16 блока А после очередного этапа стройки. Объекты в сделках сохраняют свою цену.",
+    "rule": {
+      "applied": "Новые цены применятся сразу.",
+      "needsApproval": "Новые цены уйдут на согласование одной переоценкой."
+    },
+    "whichUnits": "Какие объекты",
+    "blocks": "Блоки",
+    "types": "Тип",
+    "floorFrom": "Этаж с",
+    "floorTo": "Этаж по",
+    "rooms": "Комнат",
+    "roomsPlaceholder": "например, 1, 2",
+    "filtersHint": "Пустой фильтр означает «все». Меняются только свободные и снятые с продажи объекты.",
+    "howToChange": "Как изменить цену",
+    "mode": "Способ",
+    "modes": {
+      "PERCENT": "На процент",
+      "AMOUNT": "На сумму за объект",
+      "PER_SQM_DELTA": "На сумму за м²",
+      "PER_SQM_SET": "Новая цена за м²"
+    },
+    "modeHints": {
+      "PERCENT": "Отрицательное число снижает цену: −3 означает скидку 3%.",
+      "AMOUNT": "Добавляется к цене каждого объекта; отрицательное число вычитается.",
+      "PER_SQM_DELTA": "Умножается на площадь и добавляется к цене: +100 за м² для 60 м² — это +6 000.",
+      "PER_SQM_SET": "Цена = площадь × эта сумма."
+    },
+    "value": "Значение",
+    "valuePlaceholders": {
+      "PERCENT": "5",
+      "AMOUNT": "2000",
+      "PER_SQM_DELTA": "100",
+      "PER_SQM_SET": "1200"
+    },
+    "sqm": "м²",
+    "rounding": "Округление",
+    "roundingCents": "Без округления",
+    "roundingTo": "До {{step}}",
+    "note": "Причина",
+    "notePlaceholder": "например, завершён монолит 9 этажа",
+    "preview": "Показать новые цены",
+    "apply_one": "Применить к {{count}} объекту",
+    "apply_few": "Применить к {{count}} объектам",
+    "apply_many": "Применить к {{count}} объектам",
+    "apply_other": "Применить к {{count}} объектам",
+    "sendForApproval_one": "Отправить на согласование ({{count}})",
+    "sendForApproval_few": "Отправить на согласование ({{count}})",
+    "sendForApproval_many": "Отправить на согласование ({{count}})",
+    "sendForApproval_other": "Отправить на согласование ({{count}})",
+    "cancel": "Отмена",
+    "approvalHint": "Цены изменятся после согласования. Статус виден на странице",
+    "priceChangesLink": "«Изменения цен»",
+    "previewTitle": "Предпросмотр",
+    "noMatches": "Под фильтры не попал ни один объект.",
+    "summary": {
+      "toChange_one": "Изменится {{count}} объект",
+      "toChange_few": "Изменятся {{count}} объекта",
+      "toChange_many": "Изменятся {{count}} объектов",
+      "toChange_other": "Изменятся {{count}} объекта",
+      "unchanged_one": "{{count}} уже с этой ценой",
+      "unchanged_few": "{{count}} уже с этой ценой",
+      "unchanged_many": "{{count}} уже с этой ценой",
+      "unchanged_other": "{{count}} уже с этой ценой",
+      "skipped_one": "{{count}} пропущен",
+      "skipped_few": "{{count}} пропущено",
+      "skipped_many": "{{count}} пропущено",
+      "skipped_other": "{{count}} пропущено",
+      "total": "Сумма прайса: {{before}} → {{after}}"
+    },
+    "table": {
+      "unit": "Объект",
+      "floor": "Этаж",
+      "area": "Площадь",
+      "now": "Сейчас",
+      "new": "Новая"
+    },
+    "skip": {
+      "underDeal": "в сделке",
+      "invalidPrice": "цена ≤ 0",
+      "changed": "изменился"
+    },
+    "appliedTitle": "Цены обновлены",
+    "appliedDescription_one": "Новая цена у {{count}} объекта",
+    "appliedDescription_few": "Новая цена у {{count}} объектов",
+    "appliedDescription_many": "Новая цена у {{count}} объектов",
+    "appliedDescription_other": "Новая цена у {{count}} объектов",
+    "requestedTitle": "Отправлено на согласование",
+    "requestedDescription_one": "{{count}} изменение цены ждёт решения",
+    "requestedDescription_few": "{{count}} изменения цены ждут решения",
+    "requestedDescription_many": "{{count}} изменений цены ждут решения",
+    "requestedDescription_other": "{{count}} изменения цены ждут решения",
+    "errorTitle": "Не удалось переоценить"
+  },
+  "priceHistory": {
+    "title": "История цен",
+    "by": "{{name}}",
+    "byWithApprover": "{{name}}, согласовал(а) {{approver}}",
+    "bulk": "массовая переоценка"
   }
 }
