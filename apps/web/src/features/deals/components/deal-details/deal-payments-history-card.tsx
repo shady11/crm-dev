@@ -7,22 +7,7 @@ import {useTranslation} from "react-i18next";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {ReceiptButton} from "@/features/payments/components/receipt-button.tsx";
 import {formatDay} from "@/utils/date-formatter.ts";
-
-export const PAYMENT_TYPE_LABEL_KEYS: Record<string, string> = {
-    DEPOSIT: "payments:type.deposit",
-    INSTALLMENT: "payments:type.installment",
-    FINAL: "payments:type.final_payment",
-    REFUND: "payments:type.refund",
-};
-
-export const PAYMENT_METHOD_LABEL_KEYS: Record<string, string> = {
-    CASH: "payments:method.cash",
-    BANK_TRANSFER: "payments:method.bank_transfer",
-    MBANK: "payments:method.mbank",
-    OPTIMA: "payments:method.optima",
-    ELKART: "payments:method.elkart",
-    OTHER: "payments:method.other",
-};
+import {PAYMENT_METHOD_LABEL_KEYS, PAYMENT_TYPE_LABEL_KEYS} from "@/features/payments/utils/payment-labels.ts";
 
 interface DealPaymentsHistoryCardProps {
     payments: DealDetails["payments"];

@@ -61,6 +61,13 @@ jobs:
 
       - run: npm ci
 
+      # Errors fail the job; warnings stay visible in the log.
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
       # `vite build` runs `tsc -b` first, so this covers typechecking too.
       - name: Build
         run: npm run build
