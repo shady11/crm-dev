@@ -33,7 +33,7 @@ import {RbacModule} from "@/modules/rbac/rbac.module";
           secret,
           signOptions: {
             expiresIn: (configService.get<string>("JWT_EXPIRES_IN") ||
-                "7d") as StringValue,
+                "12h") as StringValue,
           },
         };
       },

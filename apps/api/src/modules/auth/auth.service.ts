@@ -143,7 +143,7 @@ export class AuthService {
             branchId: user.branchId,
         };
 
-        const accessToken = await this.jwtService.signAsync(payload);
+        const accessToken = await this.jwtService.signAsync({...payload, authTime: nowSeconds()});
 
         return {
             accessToken,
@@ -228,7 +228,39 @@ export class AuthService {
             branchId: record.branchId,
         };
 
-        return { accessToken: await this.jwtService.signAsync(payload) };
+        // A new password is a fresh sign-in.
+        return { accessToken: await this.jwtService.signAsync({...payload, authTime: nowSeconds()}) };
+    }
+
+    /**
+     * A new token for the current session, so an open CRM keeps working
+     * while the token itself stays short-lived. The sign-in time is carried
+     * over, so refreshing never extends the session past MAX_SESSION_DAYS
+     * (or a SUPER_ADMIN's shorter limit); revocation still applies, since
+     * the token being refreshed has just passed SessionValidationService.
+     * An impersonation is never refreshed: its own session decides when it
+     * ends.
+     */
+    async refreshToken(user: AuthUser): Promise<{ accessToken: string }> {
+        if (user.impersonation) {
+            throw new BadRequestException("An impersonation session cannot be refreshed");
+        }
+
+        const payload: Omit<AuthUser, "company" | "branch"> = {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            roleId: user.roleId,
+            roleName: user.roleName,
+            isSuperAdmin: user.isSuperAdmin,
+            isBranchScoped: user.isBranchScoped,
+            companyId: user.companyId,
+            branchId: user.branchId,
+        };
+
+        return {
+            accessToken: await this.jwtService.signAsync({...payload, authTime: user.authTime ?? nowSeconds()}),
+        };
     }
 
     /**
@@ -348,4 +380,8 @@ export class AuthService {
 
         return { success: true };
     }
+}
+
+function nowSeconds(): number {
+    return Math.floor(Date.now() / 1000);
 }

@@ -127,3 +127,72 @@ describe("AuthService.changeOwnPassword", () => {
         );
     });
 });
+
+describe("AuthService.refreshToken", () => {
+    const user: AuthUser = {
+        id: "user-1",
+        email: "manager@crm.dev",
+        name: "Aigul",
+        roleId: "role-sales-manager",
+        roleName: "Sales Manager",
+        isBranchScoped: true,
+        companyId: "company-1",
+        company: {id: "company-1", name: "Acme", currency: null, locale: null, timezone: null},
+        branchId: "branch-1",
+        branch: {id: "branch-1", name: "HQ", city: null},
+        permissions: ["deals.view"],
+        authTime: 1_700_000_000,
+    };
+
+    const build = () => {
+        const jwt = {signAsync: jest.fn().mockResolvedValue("refreshed.jwt")} as unknown as JwtService;
+        const service = new AuthService({} as UsersService, jwt, {} as PrismaService, new TotpService(), {} as AuditLogService);
+        return {service, jwt};
+    };
+
+    it("signs a new token that keeps the original sign-in time", async () => {
+        const {service, jwt} = build();
+
+        await expect(service.refreshToken(user)).resolves.toEqual({accessToken: "refreshed.jwt"});
+
+        expect(jwt.signAsync).toHaveBeenCalledWith({
+            id: "user-1",
+            email: "manager@crm.dev",
+            name: "Aigul",
+            roleId: "role-sales-manager",
+            roleName: "Sales Manager",
+            isSuperAdmin: undefined,
+            isBranchScoped: true,
+            companyId: "company-1",
+            branchId: "branch-1",
+            authTime: 1_700_000_000,
+        });
+    });
+
+    it("never signs request-only data such as permissions or company settings into the token", async () => {
+        const {service, jwt} = build();
+        await service.refreshToken(user);
+
+        const [signed] = (jwt.signAsync as jest.Mock).mock.calls[0] as [Record<string, unknown>];
+        expect(signed).not.toHaveProperty("permissions");
+        expect(signed).not.toHaveProperty("company");
+        expect(signed).not.toHaveProperty("branch");
+    });
+
+    it("refuses to refresh an impersonation", async () => {
+        const {service, jwt} = build();
+        const impersonating: AuthUser = {
+            ...user,
+            impersonation: {
+                sessionId: "s-1",
+                superAdminId: "sa-1",
+                superAdminEmail: "sa@crm.dev",
+                superAdminName: "SA",
+                expiresAt: new Date().toISOString(),
+            },
+        };
+
+        await expect(service.refreshToken(impersonating)).rejects.toThrow(BadRequestException);
+        expect(jwt.signAsync).not.toHaveBeenCalled();
+    });
+});

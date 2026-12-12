@@ -8,6 +8,13 @@ import {RbacService} from '@/modules/rbac/rbac.service';
 
 const DEFAULT_SUPER_ADMIN_SESSION_MAX_AGE_MINUTES = 60;
 
+/**
+ * How long a sign-in lasts in total, however often its token is refreshed
+ * (POST /auth/refresh). The token itself is short-lived (JWT_EXPIRES_IN,
+ * 12h by default); this is the ceiling on refreshing it.
+ */
+export const DEFAULT_MAX_SESSION_DAYS = 30;
+
 // The JWT itself never carries company settings (currency/locale/timezone) -
 // validate() below always re-queries them fresh, so a change to a company's
 // settings takes effect on the very next request instead of waiting for
@@ -24,6 +31,12 @@ export interface JwtPayload extends Omit<AuthUser, 'company' | 'branch' | 'imper
         sessionId: string;
         superAdminId: string;
     };
+    /**
+     * When the person actually signed in (seconds since epoch). Refreshing
+     * a token keeps it, so a refreshed token can't outlive the session it
+     * came from. Older tokens don't carry it; their iat stands in.
+     */
+    authTime?: number;
     iat: number;
     exp: number;
 }
@@ -107,8 +120,18 @@ export class SessionValidationService {
             throw new UnauthorizedException('Session has been revoked. Please log in again.');
         }
 
+        // Session age counts from the sign-in, not from the last refresh.
+        const authTime = payload.authTime ?? payload.iat;
+        const sessionAgeMs = Date.now() - authTime * 1000;
+        const maxSessionDays =
+            Number(this.configService.get<string>('MAX_SESSION_DAYS')) || DEFAULT_MAX_SESSION_DAYS;
+
+        if (sessionAgeMs > maxSessionDays * 24 * 60 * 60 * 1000) {
+            throw new UnauthorizedException('Session has expired. Please log in again.');
+        }
+
         // SUPER_ADMIN accounts are held to a shorter effective session lifetime
-        // than the standard 7-day JWT: compromise of one account compromises
+        // than everyone else: compromise of one account compromises
         // every tenant. Enforced here, on top of sessionsValidFrom, rather than
         // by forking JwtModule's expiresIn — no schema change, and it composes
         // with the revocation check above instead of replacing it.
@@ -118,7 +141,7 @@ export class SessionValidationService {
                 DEFAULT_SUPER_ADMIN_SESSION_MAX_AGE_MINUTES;
             const maxAgeMs = maxAgeMinutes * 60 * 1000;
 
-            if (Date.now() - tokenIssuedAtMs > maxAgeMs) {
+            if (sessionAgeMs > maxAgeMs) {
                 throw new UnauthorizedException('Session has expired. Please log in again.');
             }
         }
@@ -232,6 +255,7 @@ export class SessionValidationService {
                   }
                 : null,
             impersonation,
+            authTime,
         };
     }
 }

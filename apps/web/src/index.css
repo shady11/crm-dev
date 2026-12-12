@@ -1,4 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap');
+/* Onest is bundled with the app rather than fetched from Google Fonts: the
+   CRM runs on office networks without internet access, and the
+   Content-Security-Policy (vite.config.ts) only allows our own origin. */
+@import '@fontsource-variable/onest';
 
 /* The Kyrgyz som sign (⃀, U+20C0). Onest and most system fonts have no glyph
    for it, so these tiny fonts carry just that character, drawn from Onest's
@@ -44,7 +47,7 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Kerege Som', 'Onest', sans-serif;
+    --font-sans: 'Kerege Som', 'Onest Variable', 'Onest', sans-serif;
     --color-shell: var(--shell);
     --color-background: var(--background);
     --color-foreground: var(--foreground);

@@ -51,6 +51,14 @@ export class AuthController {
         return this.authService.disableTwoFactor(user, dto.password);
     }
 
+    // The web app calls this while it is open, before its token runs out.
+    @UseGuards(JwtAuthGuard)
+    @Post("refresh")
+    @HttpCode(HttpStatus.OK)
+    async refresh(@CurrentUser() user: AuthUser) {
+        return this.authService.refreshToken(user);
+    }
+
     @UseGuards(JwtAuthGuard)
     @Get("me")
     async me(@CurrentUser() user: AuthUser) {

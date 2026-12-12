@@ -93,6 +93,10 @@ export type AuthUser = {
     // session — set by SessionValidationService after checking the
     // ImpersonationSession row, never trusted from the JWT payload alone.
     impersonation?: AuthImpersonationSummary | null;
+    // When this session's sign-in happened (seconds since epoch), carried
+    // from the token so POST /auth/refresh can sign a new token without
+    // extending the session. Never signed into a token from this field.
+    authTime?: number;
     /** SA-6: must choose their own password before doing anything else. */
     mustChangePassword?: boolean;
 };

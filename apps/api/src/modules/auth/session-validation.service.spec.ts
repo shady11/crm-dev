@@ -192,9 +192,58 @@ describe('SessionValidationService.validate', () => {
     });
 
     it('never enforces the SUPER_ADMIN max-age check against a regular user', async () => {
-        const staleIat = Math.floor((Date.now() - 60 * 24 * 60 * 60 * 1000) / 1000);
+        const staleIat = Math.floor((Date.now() - 20 * 24 * 60 * 60 * 1000) / 1000);
         const {service} = build(baseUser({sessionsValidFrom: new Date(0)}));
         await expect(service.validate(basePayload({iat: staleIat}))).resolves.toBeDefined();
+    });
+
+    describe('session age across refreshes', () => {
+        const daysAgo = (days: number) => Math.floor((Date.now() - days * 24 * 60 * 60 * 1000) / 1000);
+        const now = () => Math.floor(Date.now() / 1000);
+
+        it('rejects a freshly refreshed token whose sign-in is past the 30-day limit', async () => {
+            const {service} = build(baseUser({sessionsValidFrom: new Date(0)}));
+            await expect(service.validate(basePayload({iat: now(), authTime: daysAgo(31)}))).rejects.toThrow(
+                UnauthorizedException,
+            );
+        });
+
+        it('accepts a refreshed token whose sign-in is within the limit, and passes the sign-in time on', async () => {
+            const authTime = daysAgo(29);
+            const {service} = build(baseUser({sessionsValidFrom: new Date(0)}));
+            await expect(service.validate(basePayload({iat: now(), authTime}))).resolves.toEqual(
+                expect.objectContaining({authTime}),
+            );
+        });
+
+        it('honours MAX_SESSION_DAYS', async () => {
+            const {service} = build(baseUser({sessionsValidFrom: new Date(0)}), null, {MAX_SESSION_DAYS: '1'});
+            await expect(service.validate(basePayload({iat: now(), authTime: daysAgo(2)}))).rejects.toThrow(
+                UnauthorizedException,
+            );
+        });
+
+        it('measures a token without authTime from its iat', async () => {
+            const {service} = build(baseUser({sessionsValidFrom: new Date(0)}));
+            await expect(service.validate(basePayload({iat: daysAgo(31)}))).rejects.toThrow(UnauthorizedException);
+        });
+
+        it('holds a SUPER_ADMIN to the sign-in time, so refreshing never extends their hour', async () => {
+            const {service} = build(superAdminUser({sessionsValidFrom: new Date(0)}));
+            await expect(
+                service.validate(
+                    basePayload({
+                        roleId: 'role-super-admin',
+                        roleName: 'Super Admin',
+                        isSuperAdmin: true,
+                        companyId: null,
+                        branchId: null,
+                        iat: now(),
+                        authTime: now() - 61 * 60,
+                    }),
+                ),
+            ).rejects.toThrow(UnauthorizedException);
+        });
     });
 
     describe('impersonation liveness', () => {
