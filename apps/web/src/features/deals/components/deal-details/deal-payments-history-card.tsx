@@ -8,6 +8,9 @@ import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters
 import {ReceiptButton} from "@/features/payments/components/receipt-button.tsx";
 import {formatDay} from "@/utils/date-formatter.ts";
 import {PAYMENT_METHOD_LABEL_KEYS, PAYMENT_TYPE_LABEL_KEYS} from "@/features/payments/utils/payment-labels.ts";
+import {rateLabel} from "@/features/payments/utils/fx.ts";
+import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
+import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 
 interface DealPaymentsHistoryCardProps {
     payments: DealDetails["payments"];
@@ -28,6 +31,8 @@ interface DealPaymentsHistoryCardProps {
 export function DealPaymentsHistoryCard({ payments, canRecordPayment, onRecordPayment, canRecordRefund, onRecordRefund, dealId, canIssueReceipts, canVoid, onVoid, voidedPayments = [] }: DealPaymentsHistoryCardProps) {
     const { t } = useTranslation(["payments", "deals"]);
     const { formatCurrency } = useCompanyFormatters();
+    const { user } = useAuth();
+    const ownCurrency = user?.company?.currency ?? "KGS";
     return (
         <Card className="border pt-0">
             <CardHeader className="flex items-center justify-between border-b py-4">
@@ -67,6 +72,12 @@ export function DealPaymentsHistoryCard({ payments, canRecordPayment, onRecordPa
                                 <div className="flex items-center gap-2">
                                     <div className="text-right">
                                         <p className="font-medium">{formatCurrency(p.amount)}</p>
+                                        {p.receivedCurrency && p.receivedAmount != null && (
+                                            <p className="text-xs text-muted-foreground">
+                                                {formatMoneyIn(Math.abs(p.receivedAmount), p.receivedCurrency)}
+                                                {p.exchangeRate ? ` · ${rateLabel(p.exchangeRate, ownCurrency, p.receivedCurrency)}` : ""}
+                                            </p>
+                                        )}
                                         <p className="text-xs text-muted-foreground">
                                             {formatDay(p.paidAt)}
                                         </p>

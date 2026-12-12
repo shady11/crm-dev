@@ -50,6 +50,12 @@ export class DealMapper {
         ...payment,
 
         amount: Number(payment.amount),
+        receivedAmount:
+          payment.receivedAmount == null
+            ? null
+            : Number(payment.receivedAmount),
+        exchangeRate:
+          payment.exchangeRate == null ? null : Number(payment.exchangeRate),
       })),
 
       paymentSchedules: deal.paymentSchedules.map((schedule) => ({

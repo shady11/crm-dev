@@ -6,7 +6,8 @@ import {
   PaymentType,
   Prisma,
 } from '@/generated/prisma/client';
-import { PaymentService } from './payment.service';
+import { foreignCurrency, PaymentService } from './payment.service';
+import { BadRequestException } from '@nestjs/common';
 import { DealDomainService } from '../deal-domain.service';
 import {
   DealNotFoundException,
@@ -552,6 +553,65 @@ describe('PaymentService.create', () => {
 
     expect(prisma.deal.findFirst).toHaveBeenCalledWith({
       where: { id: 'deal-1', companyId: 'company-1', branchId: 'branch-9' },
+    });
+  });
+
+  describe('in another currency (FX)', () => {
+    const usdUser = { ...user, company: { currency: 'USD' } };
+
+    it('credits the company-currency amount and keeps what was handed over', async () => {
+      const { service, prisma, activityService } = build({ totalPaid: 0 });
+      await service.create(
+        usdUser,
+        'deal-1',
+        paymentDto({ receivedCurrency: 'KGS', receivedAmount: 17500 }),
+      );
+      const data = prisma.payment.create.mock.calls[0][0].data;
+      expect(Number(data.amount)).toBe(200);
+      expect(data.receivedCurrency).toBe('KGS');
+      expect(Number(data.receivedAmount)).toBe(17500);
+      expect(Number(data.exchangeRate)).toBe(87.5);
+      expect(
+        activityService.paymentReceived.mock.calls[0][0].metadata,
+      ).toMatchObject({ receivedCurrency: 'KGS', receivedAmount: 17500 });
+    });
+
+    it('signs the received amount of a refund like the amount', async () => {
+      const { service, prisma } = build({ totalPaid: 500 });
+      await service.create(
+        usdUser,
+        'deal-1',
+        paymentDto({
+          paymentType: PaymentType.REFUND,
+          receivedCurrency: 'KGS',
+          receivedAmount: 17600,
+        }),
+      );
+      const data = prisma.payment.create.mock.calls[0][0].data;
+      expect(Number(data.amount)).toBe(-200);
+      expect(Number(data.receivedAmount)).toBe(-17600);
+      expect(Number(data.exchangeRate)).toBe(88);
+    });
+
+    it('leaves a plain payment without FX fields', async () => {
+      const { service, prisma } = build({ totalPaid: 0 });
+      await service.create(usdUser, 'deal-1', paymentDto());
+      const data = prisma.payment.create.mock.calls[0][0].data;
+      expect(data.receivedCurrency).toBeUndefined();
+      expect(data.exchangeRate).toBeUndefined();
+    });
+
+    it('rejects half an FX pair, the company currency and unknown codes', () => {
+      expect(() => foreignCurrency({ receivedCurrency: 'KGS' }, 'USD')).toThrow(
+        BadRequestException,
+      );
+      expect(() =>
+        foreignCurrency({ receivedCurrency: 'USD', receivedAmount: 1 }, 'usd'),
+      ).toThrow(/company currency/);
+      expect(() =>
+        foreignCurrency({ receivedCurrency: 'XYZ1', receivedAmount: 1 }, 'USD'),
+      ).toThrow(/Unknown currency/);
+      expect(foreignCurrency({}, 'USD')).toBeNull();
     });
   });
 });

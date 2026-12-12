@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {useQuery} from "@tanstack/react-query";
 import {createListCollection, parseDate} from "@ark-ui/react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button";
@@ -18,6 +19,9 @@ import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {companyToday} from "@/lib/company-day.ts";
 import {formatDate} from "@/utils/date-formatter.ts";
 import {DealDatePicker} from "./deal-date-picker.tsx";
+import {getExchangeRates} from "@/features/payments/api/payments.api.ts";
+import {rateQuote} from "@/features/payments/utils/fx.ts";
+import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
 
 interface GenerateScheduleDialogProps {
     open: boolean;
@@ -147,6 +151,13 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
     const { formatCurrency } = useCompanyFormatters();
     const { user } = useAuth();
     const { nextInstallment } = money;
+    const rates = useQuery({ queryKey: ["payment-exchange-rates"], queryFn: getExchangeRates, enabled: form.open, staleTime: 60_000 });
+    const own = rates.data?.companyCurrency ?? user?.company?.currency ?? "KGS";
+    const foreign = rates.data?.currencies ?? [];
+    const quote = form.currency ? rateQuote(own, form.currency) : null;
+    const currencyCollection = createListCollection({
+        items: [{ label: own, value: "" }, ...foreign.map((c) => ({ label: c.code, value: c.code }))],
+    });
 
     const methodCollection = createListCollection({
         items: Object.entries(PAYMENT_METHOD_LABEL_KEYS).map(([value, key]) => ({ label: t(key), value })),
@@ -162,15 +173,66 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
             <DialogContent size="sm">
                 <DialogHeader title={t(form.type === "REFUND" ? "detailsPage.refundDialogTitle" : "detailsPage.paymentDialogTitle")}/>
                 <DialogBody className="flex flex-col gap-3">
+                    {foreign.length > 0 && (
+                        <Field>
+                            <FieldLabel>{t("detailsPage.fx.currency")}</FieldLabel>
+                            <Select
+                                collection={currencyCollection}
+                                value={[form.currency]}
+                                onValueChange={({ value }) => {
+                                    const code = value[0] ?? "";
+                                    form.setCurrency(code, own, foreign.find((c) => c.code === code)?.lastRate ?? null);
+                                }}
+                            >
+                                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                                <SelectContent>
+                                    {currencyCollection.items.map((item) => (
+                                        <SelectItem key={item.value || "own"} item={item}>{item.label}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </Field>
+                    )}
+                    {quote && (
+                        <div className="grid grid-cols-2 gap-3">
+                            <Field>
+                                <FieldLabel>{t("detailsPage.fx.received", { currency: form.currency })}</FieldLabel>
+                                <NumberInput
+                                    value={String(form.received)}
+                                    min={0}
+                                    onValueChange={({ valueAsNumber }) => form.setReceived(Number.isNaN(valueAsNumber) ? 0 : valueAsNumber, own)}
+                                >
+                                    <NumberInputGroup><NumberInputInput /></NumberInputGroup>
+                                </NumberInput>
+                            </Field>
+                            <Field>
+                                <FieldLabel>{t("detailsPage.fx.rate", { base: quote.base, quote: quote.quote })}</FieldLabel>
+                                <NumberInput
+                                    value={String(form.rate)}
+                                    min={0}
+                                    formatOptions={{ maximumFractionDigits: 6 }}
+                                    onValueChange={({ valueAsNumber }) => form.setRate(Number.isNaN(valueAsNumber) ? 0 : valueAsNumber, own)}
+                                >
+                                    <NumberInputGroup><NumberInputInput /></NumberInputGroup>
+                                </NumberInput>
+                            </Field>
+                        </div>
+                    )}
                     <Field>
-                        <FieldLabel>{t("detailsPage.amount")}</FieldLabel>
-                        <NumberInput
-                            value={String(form.amount)}
-                            min={0}
-                            onValueChange={({ valueAsNumber }) => form.setAmount(Number.isNaN(valueAsNumber) ? 0 : valueAsNumber)}
-                        >
-                            <NumberInputGroup><NumberInputInput /></NumberInputGroup>
-                        </NumberInput>
+                        <FieldLabel>{t(quote ? "detailsPage.fx.credited" : "detailsPage.amount", { currency: own })}</FieldLabel>
+                        {quote ? (
+                            <p className="rounded-md border bg-muted/40 px-3 py-2 text-sm font-medium tabular-nums">
+                                {formatMoneyIn(form.amount, own)}
+                            </p>
+                        ) : (
+                            <NumberInput
+                                value={String(form.amount)}
+                                min={0}
+                                onValueChange={({ valueAsNumber }) => form.setAmount(Number.isNaN(valueAsNumber) ? 0 : valueAsNumber)}
+                            >
+                                <NumberInputGroup><NumberInputInput /></NumberInputGroup>
+                            </NumberInput>
+                        )}
                         <FieldDescription>
                             {form.type === "REFUND"
                                 ? t("detailsPage.amountHintRefund", { paid: formatCurrency(money.totalPaid) })
@@ -240,7 +302,7 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
                 <DialogFooter>
                     <Button variant="secondary" onClick={() => form.setOpen(false)}>{t("detailsPage.back")}</Button>
                     <Button
-                        disabled={!form.amount || !form.method || !form.type || !form.paidAt || recordPayment.isPending}
+                        disabled={!form.amount || (quote !== null && (!form.received || !form.rate)) || !form.method || !form.type || !form.paidAt || recordPayment.isPending}
                         isLoading={recordPayment.isPending}
                         onClick={() =>
                             recordPayment.mutate(
@@ -251,6 +313,7 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
                                     paidAt: new Date(form.paidAt[0].toString()).toISOString(),
                                     reference: form.reference || undefined,
                                     note: form.note.trim() || undefined,
+                                    ...(quote && { receivedCurrency: form.currency, receivedAmount: form.received }),
                                 },
                                 { onSuccess: form.reset },
                             )

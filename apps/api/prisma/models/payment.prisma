@@ -32,6 +32,15 @@ model Payment {
 
   amount Decimal @db.Decimal(14, 2)
 
+  // FX: money taken in another currency (e.g. KGS on a USD price list).
+  // `amount` stays in the company currency and is what every balance sums;
+  // these record what was actually handed over and the rate it was taken
+  // at (receivedAmount / |amount|, units of receivedCurrency per one unit of
+  // the company currency). All three are null for a same-currency payment.
+  receivedAmount   Decimal? @db.Decimal(16, 2)
+  receivedCurrency String?
+  exchangeRate     Decimal? @db.Decimal(18, 8)
+
   paymentMethod PaymentMethod
   paymentType   PaymentType
 

@@ -191,7 +191,13 @@
     "askToExtendHint": "All extensions are used. Your Sales Head can extend it past the limit.",
     "extendingPastLimit": "All {{max}} extensions are used, so this goes past the limit. The new date can still be at most {{maxDays}} days from today.",
     "extendReason": "Reason",
-    "extendReasonPlaceholder": "e.g. mortgage approval due Friday"
+    "extendReasonPlaceholder": "e.g. mortgage approval due Friday",
+    "fx": {
+      "currency": "Paid in",
+      "received": "Received, {{currency}}",
+      "rate": "Rate: 1 {{base}} = ? {{quote}}",
+      "credited": "Credited, {{currency}}"
+    }
   },
   "toasts": {
     "unitReserved": "Unit reserved",
