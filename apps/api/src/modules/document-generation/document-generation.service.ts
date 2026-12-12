@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import * as Handlebars from 'handlebars';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
 
 import { PrismaService } from '@/database/prisma.service';
 import { DocumentOwnerType, DocumentType } from '@/generated/prisma/client';
@@ -16,7 +16,7 @@ import {
   buildReceiptContext,
   buildTemplateContext,
 } from './template-context.builder';
-import { renderHtmlToPdf } from './pdf-renderer';
+import { closePdfBrowser, renderHtmlToPdf } from './pdf-renderer';
 import {
   TemplateRenderFailedException,
   UnsupportedDocumentTypeException,
@@ -37,12 +37,17 @@ interface GenerateForDealParams {
 }
 
 @Injectable()
-export class DocumentGenerationService {
+export class DocumentGenerationService implements OnApplicationShutdown {
   constructor(
     private readonly prisma: PrismaService,
     @Inject(FILE_STORAGE_PROVIDER)
     private readonly storage: FileStorageProvider,
   ) {}
+
+  /** Stops the shared PDF browser with the application. */
+  onApplicationShutdown(): Promise<void> {
+    return closePdfBrowser();
+  }
 
   /**
    * Renders a document for a deal and persists it as an ordinary Document
