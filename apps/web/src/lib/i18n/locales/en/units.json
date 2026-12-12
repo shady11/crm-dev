@@ -341,6 +341,117 @@
     "emptyPendingTitle": "Nothing waiting",
     "emptyPendingDescription": "No price changes are waiting for a decision.",
     "emptyTitle": "No price changes",
-    "emptyDescription": "Changes to unit prices will appear here."
+    "emptyDescription": "Changes to unit prices will appear here.",
+    "note": "Reason: {{note}}",
+    "approveBatch": "Approve whole repricing",
+    "rejectBatch": "Reject all",
+    "batchApproved_one": "{{count}} change approved",
+    "batchApproved_few": "{{count}} changes approved",
+    "batchApproved_many": "{{count}} changes approved",
+    "batchApproved_other": "{{count}} changes approved",
+    "rejectBatchDialogTitle": "Reject the whole repricing",
+    "rejectBatchDialogDescription": "Every change from this repricing still waiting is rejected and the units keep their prices. The requester sees your reason."
+  },
+  "reprice": {
+    "trigger": "Reprice",
+    "title": "Bulk repricing",
+    "description": "Changes the list price of many units at once, e.g. +5% on floors 10–16 of block A after a construction milestone. Units under a deal keep their price.",
+    "rule": {
+      "applied": "New prices apply right away.",
+      "needsApproval": "New prices go for approval as one repricing."
+    },
+    "whichUnits": "Which units",
+    "blocks": "Blocks",
+    "types": "Type",
+    "floorFrom": "From floor",
+    "floorTo": "To floor",
+    "rooms": "Rooms",
+    "roomsPlaceholder": "e.g. 1, 2",
+    "filtersHint": "An empty filter means all. Only available and off-sale units change.",
+    "howToChange": "How to change the price",
+    "mode": "Method",
+    "modes": {
+      "PERCENT": "By percent",
+      "AMOUNT": "By amount per unit",
+      "PER_SQM_DELTA": "By amount per m²",
+      "PER_SQM_SET": "New price per m²"
+    },
+    "modeHints": {
+      "PERCENT": "A negative number lowers the price: −3 is a 3% cut.",
+      "AMOUNT": "Added to each unit's price; a negative number is subtracted.",
+      "PER_SQM_DELTA": "Multiplied by the area and added: +100 per m² on 60 m² is +6,000.",
+      "PER_SQM_SET": "Price = area × this amount."
+    },
+    "value": "Value",
+    "valuePlaceholders": {
+      "PERCENT": "5",
+      "AMOUNT": "2000",
+      "PER_SQM_DELTA": "100",
+      "PER_SQM_SET": "1200"
+    },
+    "sqm": "m²",
+    "rounding": "Rounding",
+    "roundingCents": "No rounding",
+    "roundingTo": "To {{step}}",
+    "note": "Reason",
+    "notePlaceholder": "e.g. 9th floor slab finished",
+    "preview": "Show new prices",
+    "apply_one": "Apply to {{count}} unit",
+    "apply_few": "Apply to {{count}} units",
+    "apply_many": "Apply to {{count}} units",
+    "apply_other": "Apply to {{count}} units",
+    "sendForApproval_one": "Send for approval ({{count}})",
+    "sendForApproval_few": "Send for approval ({{count}})",
+    "sendForApproval_many": "Send for approval ({{count}})",
+    "sendForApproval_other": "Send for approval ({{count}})",
+    "cancel": "Cancel",
+    "approvalHint": "Prices change once approved. Track them on",
+    "priceChangesLink": "Price changes",
+    "previewTitle": "Preview",
+    "noMatches": "No units match these filters.",
+    "summary": {
+      "toChange_one": "{{count}} unit will change",
+      "toChange_few": "{{count}} units will change",
+      "toChange_many": "{{count}} units will change",
+      "toChange_other": "{{count}} units will change",
+      "unchanged_one": "{{count}} already at this price",
+      "unchanged_few": "{{count}} already at this price",
+      "unchanged_many": "{{count}} already at this price",
+      "unchanged_other": "{{count}} already at this price",
+      "skipped_one": "{{count}} skipped",
+      "skipped_few": "{{count}} skipped",
+      "skipped_many": "{{count}} skipped",
+      "skipped_other": "{{count}} skipped",
+      "total": "List total: {{before}} → {{after}}"
+    },
+    "table": {
+      "unit": "Unit",
+      "floor": "Floor",
+      "area": "Area",
+      "now": "Now",
+      "new": "New"
+    },
+    "skip": {
+      "underDeal": "in a deal",
+      "invalidPrice": "price ≤ 0",
+      "changed": "changed"
+    },
+    "appliedTitle": "Prices updated",
+    "appliedDescription_one": "{{count}} unit has a new price",
+    "appliedDescription_few": "{{count}} units have a new price",
+    "appliedDescription_many": "{{count}} units have a new price",
+    "appliedDescription_other": "{{count}} units have a new price",
+    "requestedTitle": "Sent for approval",
+    "requestedDescription_one": "{{count}} price change awaits a decision",
+    "requestedDescription_few": "{{count}} price changes await a decision",
+    "requestedDescription_many": "{{count}} price changes await a decision",
+    "requestedDescription_other": "{{count}} price changes await a decision",
+    "errorTitle": "Couldn't reprice"
+  },
+  "priceHistory": {
+    "title": "Price history",
+    "by": "{{name}}",
+    "byWithApprover": "{{name}}, approved by {{approver}}",
+    "bulk": "bulk repricing"
   }
 }

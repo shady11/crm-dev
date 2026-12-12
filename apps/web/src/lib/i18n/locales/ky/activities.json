@@ -148,7 +148,8 @@
     "documentTemplateReset": "«{{name}}» документ шаблону стандарттуу шаблон менен алмаштырылды",
     "discountApprovedPartially": "Арзандатуу макулдашылды: {{requested}}% ордуна {{percent}}%",
     "discountChanged": "Арзандатуу өзгөртүлдү: {{percent}}%",
-    "discountRemoved": "Арзандатуу алынды"
+    "discountRemoved": "Арзандатуу алынды",
+    "unitRepriced": "«{{unit}}» объектинин баасы массалык кайра баалоо менен өзгөртүлдү"
   },
   "actor": {
     "impersonated": "{{admin}} (платформанын колдоосу) {{user}} атынан",

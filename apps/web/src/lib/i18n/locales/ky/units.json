@@ -341,6 +341,117 @@
     "emptyPendingTitle": "Эч нерсе күтпөйт",
     "emptyPendingDescription": "Чечим күткөн баа өзгөрүүлөрү жок.",
     "emptyTitle": "Баа өзгөрүүлөрү жок",
-    "emptyDescription": "Объекттердин баасынын өзгөрүүлөрү ушул жерде көрүнөт."
+    "emptyDescription": "Объекттердин баасынын өзгөрүүлөрү ушул жерде көрүнөт.",
+    "note": "Себеби: {{note}}",
+    "approveBatch": "Бүт кайра баалоону макулдашуу",
+    "rejectBatch": "Баарын четке кагуу",
+    "batchApproved_one": "{{count}} өзгөрүү макулдашылды",
+    "batchApproved_few": "{{count}} өзгөрүү макулдашылды",
+    "batchApproved_many": "{{count}} өзгөрүү макулдашылды",
+    "batchApproved_other": "{{count}} өзгөрүү макулдашылды",
+    "rejectBatchDialogTitle": "Бүт кайра баалоону четке кагуу",
+    "rejectBatchDialogDescription": "Бул кайра баалоонун чечиле элек бардык өзгөрүүлөрү четке кагылат, объекттер азыркы баасында калат. Сураган киши себебиңизди көрөт."
+  },
+  "reprice": {
+    "trigger": "Кайра баалоо",
+    "title": "Массалык кайра баалоо",
+    "description": "Көп объекттин баасын бир убакта өзгөртөт: мисалы, курулуштун кезектеги этабынан кийин А блогунун 10–16 кабаттарына +5%. Келишимдеги объекттер өз баасын сактайт.",
+    "rule": {
+      "applied": "Жаңы баалар дароо колдонулат.",
+      "needsApproval": "Жаңы баалар бир кайра баалоо катары макулдашууга жөнөтүлөт."
+    },
+    "whichUnits": "Кайсы объекттер",
+    "blocks": "Блоктор",
+    "types": "Түрү",
+    "floorFrom": "Кабаттан",
+    "floorTo": "Кабатка чейин",
+    "rooms": "Бөлмөлөр",
+    "roomsPlaceholder": "мисалы, 1, 2",
+    "filtersHint": "Бош чыпка «баары» дегенди билдирет. Бош жана сатуудан алынган объекттер гана өзгөрөт.",
+    "howToChange": "Бааны кантип өзгөртүү",
+    "mode": "Ыкма",
+    "modes": {
+      "PERCENT": "Пайыз менен",
+      "AMOUNT": "Объектке сумма менен",
+      "PER_SQM_DELTA": "м² үчүн сумма менен",
+      "PER_SQM_SET": "м² үчүн жаңы баа"
+    },
+    "modeHints": {
+      "PERCENT": "Терс сан бааны төмөндөтөт: −3 — 3% арзандатуу.",
+      "AMOUNT": "Ар бир объекттин баасына кошулат; терс сан кемитилет.",
+      "PER_SQM_DELTA": "Аянтка көбөйтүлүп, баага кошулат: 60 м² үчүн м²ге +100 — бул +6 000.",
+      "PER_SQM_SET": "Баа = аянт × ушул сумма."
+    },
+    "value": "Мааниси",
+    "valuePlaceholders": {
+      "PERCENT": "5",
+      "AMOUNT": "2000",
+      "PER_SQM_DELTA": "100",
+      "PER_SQM_SET": "1200"
+    },
+    "sqm": "м²",
+    "rounding": "Тегеректөө",
+    "roundingCents": "Тегеректөөсүз",
+    "roundingTo": "{{step}} чейин",
+    "note": "Себеби",
+    "notePlaceholder": "мисалы, 9-кабаттын монолити бүттү",
+    "preview": "Жаңы бааларды көрсөтүү",
+    "apply_one": "{{count}} объектке колдонуу",
+    "apply_few": "{{count}} объектке колдонуу",
+    "apply_many": "{{count}} объектке колдонуу",
+    "apply_other": "{{count}} объектке колдонуу",
+    "sendForApproval_one": "Макулдашууга жөнөтүү ({{count}})",
+    "sendForApproval_few": "Макулдашууга жөнөтүү ({{count}})",
+    "sendForApproval_many": "Макулдашууга жөнөтүү ({{count}})",
+    "sendForApproval_other": "Макулдашууга жөнөтүү ({{count}})",
+    "cancel": "Жокко чыгаруу",
+    "approvalHint": "Баалар макулдашылгандан кийин өзгөрөт. Абалын бул баракта көрүңүз:",
+    "priceChangesLink": "«Баа өзгөрүүлөрү»",
+    "previewTitle": "Алдын ала көрүү",
+    "noMatches": "Чыпкаларга бир да объект туура келген жок.",
+    "summary": {
+      "toChange_one": "{{count}} объект өзгөрөт",
+      "toChange_few": "{{count}} объект өзгөрөт",
+      "toChange_many": "{{count}} объект өзгөрөт",
+      "toChange_other": "{{count}} объект өзгөрөт",
+      "unchanged_one": "{{count}} объекттин баасы ушундай эле",
+      "unchanged_few": "{{count}} объекттин баасы ушундай эле",
+      "unchanged_many": "{{count}} объекттин баасы ушундай эле",
+      "unchanged_other": "{{count}} объекттин баасы ушундай эле",
+      "skipped_one": "{{count}} өткөрүлүп жиберилди",
+      "skipped_few": "{{count}} өткөрүлүп жиберилди",
+      "skipped_many": "{{count}} өткөрүлүп жиберилди",
+      "skipped_other": "{{count}} өткөрүлүп жиберилди",
+      "total": "Прайстын суммасы: {{before}} → {{after}}"
+    },
+    "table": {
+      "unit": "Объект",
+      "floor": "Кабат",
+      "area": "Аянт",
+      "now": "Азыр",
+      "new": "Жаңы"
+    },
+    "skip": {
+      "underDeal": "келишимде",
+      "invalidPrice": "баа ≤ 0",
+      "changed": "өзгөрдү"
+    },
+    "appliedTitle": "Баалар жаңыланды",
+    "appliedDescription_one": "{{count}} объекттин баасы жаңы",
+    "appliedDescription_few": "{{count}} объекттин баасы жаңы",
+    "appliedDescription_many": "{{count}} объекттин баасы жаңы",
+    "appliedDescription_other": "{{count}} объекттин баасы жаңы",
+    "requestedTitle": "Макулдашууга жөнөтүлдү",
+    "requestedDescription_one": "{{count}} баа өзгөрүүсү чечимди күтүүдө",
+    "requestedDescription_few": "{{count}} баа өзгөрүүсү чечимди күтүүдө",
+    "requestedDescription_many": "{{count}} баа өзгөрүүсү чечимди күтүүдө",
+    "requestedDescription_other": "{{count}} баа өзгөрүүсү чечимди күтүүдө",
+    "errorTitle": "Кайра баалоо мүмкүн болгон жок"
+  },
+  "priceHistory": {
+    "title": "Баалардын тарыхы",
+    "by": "{{name}}",
+    "byWithApprover": "{{name}}, макулдашкан: {{approver}}",
+    "bulk": "массалык кайра баалоо"
   }
 }

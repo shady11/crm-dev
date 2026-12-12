@@ -236,6 +236,38 @@ export type NotificationTemplate =
         byName: string;
       };
     }
+  // G10: a bulk repricing's price changes, one notice per repricing.
+  | {
+      templateKey: 'unitPricesRepriced';
+      params: {
+        project: string;
+        updated: number;
+        requested: number;
+        byName: string;
+      };
+    }
+  | {
+      templateKey: 'unitPricesRepriceRequested';
+      params: {
+        project: string;
+        updated: number;
+        requested: number;
+        byName: string;
+      };
+    }
+  | {
+      templateKey: 'unitPricesRepriceApproved';
+      params: { project: string; count: number; byName: string };
+    }
+  | {
+      templateKey: 'unitPricesRepriceRejected';
+      params: {
+        project: string;
+        count: number;
+        byName: string;
+        reason: string;
+      };
+    }
   // SH-5: bulk moves and a manager's handover, one notification each.
   | {
       templateKey: 'leadsReassigned';

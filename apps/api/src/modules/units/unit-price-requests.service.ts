@@ -210,6 +210,88 @@ export class UnitPriceRequestsService {
     });
   }
 
+  /**
+   * G10: one notice to approvers for a bulk repricing, like an import's.
+   */
+  async notifyRepricedPrices(
+    user: AuthUser,
+    summary: {
+      projectId: string;
+      project: string;
+      updated: number;
+      requested: number;
+    },
+  ) {
+    if (summary.updated + summary.requested === 0) return;
+    const params = {
+      project: summary.project,
+      updated: summary.updated,
+      requested: summary.requested,
+      byName: user.name,
+    };
+    await this.notifyApprovers(user, {
+      exclude: user.id,
+      ...(summary.requested > 0
+        ? {
+            type: NotificationType.UNIT_PRICE_CHANGE_REQUESTED,
+            title: `${user.name} repriced ${summary.project}: ${summary.requested} need approval`,
+            templateKey: 'unitPricesRepriceRequested' as const,
+          }
+        : {
+            type: NotificationType.UNIT_PRICE_CHANGED,
+            title: `${user.name} repriced ${summary.project}: ${summary.updated} changed`,
+            templateKey: 'unitPricesRepriced' as const,
+          }),
+      // Any unit entity opens the Price changes page.
+      entityType: NotificationEntityType.UNIT,
+      entityId: summary.projectId,
+      params,
+    });
+  }
+
+  /**
+   * G10: a unit's list prices over time, newest first: every change that
+   * took effect, with who made or approved it and why. The price on any
+   * date is the newest change on or before it (before the first change,
+   * that change's starting price).
+   */
+  async historyForUnit(user: AuthUser, unitId: string) {
+    const companyId = this.companyOf(user);
+    const unit = await this.prisma.unit.findFirst({
+      where: { id: unitId, project: { companyId } },
+      select: { id: true },
+    });
+    if (!unit) throw new NotFoundException('Unit not found');
+
+    const changes = await this.prisma.unitPriceRequest.findMany({
+      where: { unitId, companyId, status: UnitPriceRequestStatus.APPROVED },
+      select: {
+        id: true,
+        currentPrice: true,
+        requestedPrice: true,
+        note: true,
+        batchId: true,
+        createdAt: true,
+        decidedAt: true,
+        requestedBy: { select: { id: true, fullName: true } },
+        decidedBy: { select: { id: true, fullName: true } },
+      },
+      orderBy: [{ decidedAt: 'desc' }, { createdAt: 'desc' }],
+      take: 200,
+    });
+
+    return changes.map((change) => ({
+      id: change.id,
+      fromPrice: Number(change.currentPrice),
+      toPrice: Number(change.requestedPrice),
+      effectiveAt: change.decidedAt ?? change.createdAt,
+      note: change.note,
+      batchId: change.batchId,
+      requestedBy: change.requestedBy,
+      decidedBy: change.decidedBy,
+    }));
+  }
+
   async findAll(user: AuthUser, query: QueryUnitPriceRequestsDto) {
     const companyId = this.companyOf(user);
     const page = query.page ?? 1;
@@ -353,6 +435,148 @@ export class UnitPriceRequestsService {
         include: REQUEST_INCLUDE,
       }),
     );
+  }
+
+  /**
+   * G10: decides every change still pending from one bulk repricing at
+   * once, so a 200-unit repricing isn't 200 clicks. Changes already decided
+   * or replaced since are left as they are.
+   */
+  async decideBatch(
+    user: AuthUser,
+    batchId: string,
+    outcome: 'approved' | 'rejected',
+    reason?: string,
+  ) {
+    const companyId = this.companyOf(user);
+    const trimmed = reason?.trim();
+    if (outcome === 'rejected' && !trimmed) {
+      throw new BadRequestException('A reason is required to reject.');
+    }
+
+    const pending = await this.prisma.unitPriceRequest.findMany({
+      where: { companyId, batchId, status: UnitPriceRequestStatus.PENDING },
+      select: {
+        id: true,
+        unitId: true,
+        requestedById: true,
+        requestedPrice: true,
+        unit: {
+          select: {
+            number: true,
+            price: true,
+            project: { select: { name: true } },
+          },
+        },
+      },
+    });
+    if (pending.length === 0) {
+      throw new NotFoundException('No pending price changes in this batch');
+    }
+
+    const decided: typeof pending = [];
+    await this.prisma.$transaction(
+      async (db) => {
+        for (const request of pending) {
+          const claimed = await db.unitPriceRequest.updateMany({
+            where: { id: request.id, status: UnitPriceRequestStatus.PENDING },
+            data: {
+              status:
+                outcome === 'approved'
+                  ? UnitPriceRequestStatus.APPROVED
+                  : UnitPriceRequestStatus.REJECTED,
+              decidedById: user.id,
+              decidedAt: new Date(),
+              ...(outcome === 'rejected' ? { rejectionReason: trimmed } : {}),
+            },
+          });
+          if (claimed.count === 0) continue;
+          if (outcome === 'approved') {
+            await db.unit.update({
+              where: { id: request.unitId },
+              data: { price: request.requestedPrice },
+            });
+          }
+          decided.push(request);
+        }
+        if (decided.length === 0) return;
+        await db.activity.createMany({
+          data: decided.map((request) => ({
+            companyId,
+            userId: user.id,
+            unitId: request.unitId,
+            action: ActivityAction.UPDATED_UNIT,
+            type: ActivityType.UNIT_UPDATED,
+            ...activityText(
+              outcome === 'approved'
+                ? 'unitPriceChangeApproved'
+                : 'unitPriceChangeRejected',
+              { unit: request.unit.number },
+            ),
+            metadata: {
+              priceRequestId: request.id,
+              batchId,
+              requestedById: request.requestedById,
+              ...(outcome === 'approved'
+                ? {
+                    price: {
+                      from: Number(request.unit.price),
+                      to: Number(request.requestedPrice),
+                    },
+                  }
+                : { reason: trimmed }),
+            },
+          })),
+        });
+      },
+      { timeout: 120_000 },
+    );
+
+    // One notice to whoever asked, per person, instead of one per unit.
+    const project = pending[0].unit.project.name;
+    const byRequester = new Map<string, number>();
+    for (const request of decided) {
+      byRequester.set(
+        request.requestedById,
+        (byRequester.get(request.requestedById) ?? 0) + 1,
+      );
+    }
+    for (const [requestedById, count] of byRequester) {
+      if (requestedById === user.id) continue;
+      try {
+        await this.notifications.create({
+          companyId,
+          userId: requestedById,
+          type: NotificationType.UNIT_PRICE_CHANGE_DECIDED,
+          entityType: NotificationEntityType.UNIT,
+          entityId: batchId,
+          ...(outcome === 'approved'
+            ? {
+                title: `${user.name} approved ${count} new prices for ${project}`,
+                templateKey: 'unitPricesRepriceApproved' as const,
+                params: { project, count, byName: user.name },
+              }
+            : {
+                title: `${user.name} rejected ${count} new prices for ${project}`,
+                message: trimmed,
+                templateKey: 'unitPricesRepriceRejected' as const,
+                params: {
+                  project,
+                  count,
+                  byName: user.name,
+                  reason: trimmed ?? '',
+                },
+              }),
+        });
+      } catch (error) {
+        this.logger.error(
+          `Failed to notify about repricing batch ${batchId}`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      }
+    }
+
+    return { batchId, outcome, decided: decided.length };
   }
 
   // ------------------------------------------------------------------

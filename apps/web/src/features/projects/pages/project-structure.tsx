@@ -12,6 +12,7 @@ import {BlockItem} from "@/features/blocks/components/block-item.tsx";
 import {BlockForm} from "@/features/blocks/components/block-form.tsx";
 import {getProjectTree} from "@/features/projects/api/projects.api.ts";
 import {ImportUnitsButton} from "@/features/units/components/import-units-button.tsx";
+import {RepriceUnitsButton} from "@/features/units/components/reprice-units-button.tsx";
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 import {toast} from "@/components/ui/toast";
 import {useTranslation} from "react-i18next";
@@ -104,6 +105,7 @@ export function ProjectStructure() {
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <RepriceUnitsButton projectId={projectId!} blocks={tree.blocks} />
                     <ImportUnitsButton projectId={projectId!} />
                     {canCreateBlock && (
                         <Button onClick={() => setOpen(true)}>

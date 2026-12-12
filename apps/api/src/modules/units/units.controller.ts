@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -32,6 +33,8 @@ import { unitsImportMulterOptions } from '@/modules/units/units-import.constants
 import { UnitPriceRequestsService } from './unit-price-requests.service';
 import { QueryUnitPriceRequestsDto } from './dto/query-unit-price-requests.dto';
 import { RejectUnitPriceRequestDto } from './dto/reject-unit-price-request.dto';
+import { UnitsRepricingService } from './units-repricing.service';
+import { RepriceUnitsDto } from './dto/reprice-units.dto';
 
 @UseGuards(JwtAuthGuard, CompanyGuard, PermissionsGuard)
 @Controller()
@@ -40,6 +43,7 @@ export class UnitsController {
     private readonly unitsService: UnitsService,
     private readonly unitsImportService: UnitsImportService,
     private readonly priceRequests: UnitPriceRequestsService,
+    private readonly repricing: UnitsRepricingService,
   ) {}
 
   @RequirePermissions('inventory.view')
@@ -67,6 +71,32 @@ export class UnitsController {
     @Query() query: QueryUnitPriceRequestsDto,
   ) {
     return this.priceRequests.findAll(user, query);
+  }
+
+  // G10: every pending change from one bulk repricing at once. Declared
+  // before the :id routes so "batches" isn't taken for an id.
+  @RequirePermissions('units.approve_price')
+  @Post('unit-price-requests/batches/:batchId/approve')
+  approvePriceBatch(
+    @CurrentUser() user: AuthUser,
+    @Param('batchId', ParseUUIDPipe) batchId: string,
+  ) {
+    return this.priceRequests.decideBatch(user, batchId, 'approved');
+  }
+
+  @RequirePermissions('units.approve_price')
+  @Post('unit-price-requests/batches/:batchId/reject')
+  rejectPriceBatch(
+    @CurrentUser() user: AuthUser,
+    @Param('batchId', ParseUUIDPipe) batchId: string,
+    @Body() dto: RejectUnitPriceRequestDto,
+  ) {
+    return this.priceRequests.decideBatch(
+      user,
+      batchId,
+      'rejected',
+      dto.reason,
+    );
   }
 
   @RequirePermissions('units.approve_price')
@@ -99,6 +129,13 @@ export class UnitsController {
       'Content-Disposition': 'attachment; filename="units-import-sample.xlsx"',
     });
     return new StreamableFile(await this.unitsImportService.buildSample(lang));
+  }
+
+  // G10: the unit's list prices over time.
+  @RequirePermissions('inventory.view')
+  @Get('units/:id/price-history')
+  priceHistory(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.priceRequests.historyForUnit(user, id);
   }
 
   @RequirePermissions('inventory.view')
@@ -169,6 +206,19 @@ export class UnitsController {
       file,
       preview === 'true',
     );
+  }
+
+  // G10: bulk repricing. ?preview=true works out the new prices and saves
+  // nothing; without it they apply, or wait for approval (SH-2).
+  @RequirePermissions('units.edit_price')
+  @Post('projects/:projectId/units/reprice')
+  repriceUnits(
+    @CurrentUser() user: AuthUser,
+    @Param('projectId') projectId: string,
+    @Body() dto: RepriceUnitsDto,
+    @Query('preview') preview?: string,
+  ) {
+    return this.repricing.reprice(user, projectId, dto, preview === 'true');
   }
 
   @RequirePermissions('inventory.manage')

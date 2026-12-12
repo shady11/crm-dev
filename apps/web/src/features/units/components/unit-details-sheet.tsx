@@ -21,6 +21,7 @@ import {Link} from "react-router-dom";
 import {TagIcon} from "lucide-react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
+import {UnitPriceHistory} from "@/features/units/components/unit-price-history.tsx";
 
 interface UnitDetailsSheetProps {
     unit: Unit | null;
@@ -136,6 +137,8 @@ export function UnitDetailsSheet({
                                 </div>
                             )}
                         </section>
+
+                        <UnitPriceHistory unitId={unit.id} />
                     </div>
                     {unit.status === "AVAILABLE" && canBook && bookingClosedReason && (
                         <p className="pb-4 text-sm text-muted-foreground">{bookingClosedReason}</p>

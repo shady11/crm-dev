@@ -148,7 +148,8 @@
     "documentTemplateReset": "Document template \"{{name}}\" replaced by the built-in default",
     "discountApprovedPartially": "Discount approved at {{percent}}% instead of {{requested}}%",
     "discountChanged": "Discount set to {{percent}}%",
-    "discountRemoved": "Discount removed"
+    "discountRemoved": "Discount removed",
+    "unitRepriced": "Price of unit \"{{unit}}\" changed by a bulk repricing"
   },
   "actor": {
     "impersonated": "{{admin}} (platform support) as {{user}}",

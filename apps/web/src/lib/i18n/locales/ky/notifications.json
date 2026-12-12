@@ -236,6 +236,22 @@
     "trialEnded": {
       "title": "{{companyName}} компаниясынын сыноо мөөнөтү бүттү",
       "message": "{{date}} тартып тариф дайындалганга чейин көрүү режиминде"
+    },
+    "unitPricesRepriced": {
+      "title": "{{project}} кайра бааланды",
+      "message": "Өзгөргөнү: {{updated}}, кайра баалаган: {{byName}}"
+    },
+    "unitPricesRepriceRequested": {
+      "title": "{{project}} кайра баалоосу макулдашууну күтүүдө",
+      "message": "{{requested}} жаңы баа, жөнөткөн: {{byName}}"
+    },
+    "unitPricesRepriceApproved": {
+      "title": "{{project}} кайра баалоосу макулдашылды",
+      "message": "{{count}} жаңы баа, макулдашкан: {{byName}}"
+    },
+    "unitPricesRepriceRejected": {
+      "title": "{{project}} кайра баалоосу четке кагылды",
+      "message": "{{count}} бааны четке каккан: {{byName}}: {{reason}}"
     }
   }
 }

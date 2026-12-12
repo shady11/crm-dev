@@ -17,9 +17,11 @@ import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {
+    approveUnitPriceBatch,
     approveUnitPriceRequest,
     getUnitPriceRequests,
     priceChangePercent,
+    rejectUnitPriceBatch,
     rejectUnitPriceRequest,
     type UnitPriceRequest,
 } from "@/features/units/api/unit-price-requests.api.ts";
@@ -43,6 +45,8 @@ export function PriceChangesPage() {
     const [limit, setLimit] = useState(20);
     const [rejecting, setRejecting] = useState<UnitPriceRequest | null>(null);
     const [reason, setReason] = useState("");
+    // G10: rejecting every pending change from the request's bulk repricing.
+    const [rejectWholeBatch, setRejectWholeBatch] = useState(false);
 
     const requests = useQuery({
         queryKey: ["unit-price-requests", {view, page, limit}],
@@ -72,15 +76,31 @@ export function PriceChangesPage() {
         onError: onDecisionError,
     });
     const reject = useMutation({
-        mutationFn: ({id, reason}: {id: string; reason: string}) => rejectUnitPriceRequest(id, reason),
+        mutationFn: async ({request, reason, batch}: {request: UnitPriceRequest; reason: string; batch: boolean}) => {
+            if (batch && request.batchId) await rejectUnitPriceBatch(request.batchId, reason);
+            else await rejectUnitPriceRequest(request.id, reason);
+        },
         onSuccess: async () => {
             await refresh();
-            setRejecting(null);
-            setReason("");
+            closeReject();
             toast.success({title: t("priceChanges.rejected")});
         },
         onError: onDecisionError,
     });
+    const approveBatch = useMutation({
+        mutationFn: (batchId: string) => approveUnitPriceBatch(batchId),
+        onSuccess: async ({decided}) => {
+            await refresh();
+            toast.success({title: t("priceChanges.batchApproved", {count: decided})});
+        },
+        onError: onDecisionError,
+    });
+    const closeReject = () => {
+        setRejecting(null);
+        setReason("");
+        setRejectWholeBatch(false);
+    };
+    const busy = approve.isPending || reject.isPending || approveBatch.isPending;
 
     const items = requests.data?.items ?? [];
 
@@ -117,18 +137,41 @@ export function PriceChangesPage() {
     );
 
     const actions = (r: UnitPriceRequest) => canApprove && r.status === "PENDING" ? (
-        <div className="flex justify-end gap-2">
-            <Button size="sm" variant="secondary" disabled={approve.isPending || reject.isPending} onClick={() => setRejecting(r)}>
-                {t("priceChanges.reject")}
-            </Button>
-            <Button
-                size="sm"
-                disabled={approve.isPending || reject.isPending}
-                isLoading={approve.isPending && approve.variables === r.id}
-                onClick={() => approve.mutate(r.id)}
-            >
-                {t("priceChanges.approve")}
-            </Button>
+        <div className="flex flex-col items-end gap-1.5">
+            <div className="flex justify-end gap-2">
+                <Button size="sm" variant="secondary" disabled={busy} onClick={() => setRejecting(r)}>
+                    {t("priceChanges.reject")}
+                </Button>
+                <Button
+                    size="sm"
+                    disabled={busy}
+                    isLoading={approve.isPending && approve.variables === r.id}
+                    onClick={() => approve.mutate(r.id)}
+                >
+                    {t("priceChanges.approve")}
+                </Button>
+            </div>
+            {r.batchId ? (
+                // G10: a bulk repricing is decided as a whole.
+                <div className="flex justify-end gap-3 text-xs">
+                    <button
+                        type="button"
+                        className="text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-50"
+                        disabled={busy}
+                        onClick={() => { setRejectWholeBatch(true); setRejecting(r); }}
+                    >
+                        {t("priceChanges.rejectBatch")}
+                    </button>
+                    <button
+                        type="button"
+                        className="font-medium underline underline-offset-2 disabled:opacity-50"
+                        disabled={busy}
+                        onClick={() => approveBatch.mutate(r.batchId!)}
+                    >
+                        {t("priceChanges.approveBatch")}
+                    </button>
+                </div>
+            ) : null}
         </div>
     ) : null;
 
@@ -136,6 +179,7 @@ export function PriceChangesPage() {
         <>
             <p className="font-medium">№{r.unit.number}</p>
             <p className="text-xs text-muted-foreground">{r.unit.project.name} · {r.unit.block.name}</p>
+            {r.note ? <p className="text-xs text-muted-foreground italic">{t("priceChanges.note", {note: r.note})}</p> : null}
         </>
     );
 
@@ -205,11 +249,15 @@ export function PriceChangesPage() {
                 onLimitChange={(value) => { setLimit(value); setPage(1); }}
             />
 
-            <Dialog open={!!rejecting} onOpenChange={({open}) => { if (!open) { setRejecting(null); setReason(""); } }}>
+            <Dialog open={!!rejecting} onOpenChange={({open}) => { if (!open) closeReject(); }}>
                 <DialogContent size="sm">
                     <DialogHeader
-                        title={t("priceChanges.rejectDialogTitle", {unit: rejecting?.unit.number ?? ""})}
-                        description={t("priceChanges.rejectDialogDescription")}
+                        title={rejectWholeBatch
+                            ? t("priceChanges.rejectBatchDialogTitle")
+                            : t("priceChanges.rejectDialogTitle", {unit: rejecting?.unit.number ?? ""})}
+                        description={rejectWholeBatch
+                            ? t("priceChanges.rejectBatchDialogDescription")
+                            : t("priceChanges.rejectDialogDescription")}
                     />
                     <DialogBody>
                         <FieldSet className="pt-4">
@@ -222,14 +270,14 @@ export function PriceChangesPage() {
                         </FieldSet>
                     </DialogBody>
                     <DialogFooter>
-                        <Button variant="secondary" onClick={() => { setRejecting(null); setReason(""); }}>
+                        <Button variant="secondary" onClick={closeReject}>
                             {t("priceChanges.back")}
                         </Button>
                         <Button
                             variant="destructive"
                             disabled={reason.trim().length < 2 || reject.isPending}
                             isLoading={reject.isPending}
-                            onClick={() => rejecting && reject.mutate({id: rejecting.id, reason: reason.trim()})}
+                            onClick={() => rejecting && reject.mutate({request: rejecting, reason: reason.trim(), batch: rejectWholeBatch})}
                         >
                             {t("priceChanges.reject")}
                         </Button>

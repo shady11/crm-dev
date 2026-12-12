@@ -28,6 +28,8 @@ export const ALPHA = {
     finance: { id: id(1103), email: 'finance@alpha.test' },
     // Only the auth spec signs in as this one: it changes the password.
     rotating: { id: id(1104), email: 'rotating@alpha.test' },
+    // Changes list prices, but each change waits for approval.
+    head: { id: id(1105), email: 'head@alpha.test' },
   },
   clients: {
     // passport + PIN filled in: a contract can be signed for them.
@@ -46,6 +48,7 @@ export const UNITS = {
   payments: [5, 6],
   exports: [7],
   isolation: [8],
+  repricing: [9, 10],
 } as const;
 
 export const BETA = {

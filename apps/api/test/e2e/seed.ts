@@ -64,6 +64,7 @@ async function seedRoles() {
     admin: await byName('Company Admin'),
     manager: await byName('Sales Manager'),
     finance: await byName('Finance'),
+    head: await byName('Sales Head'),
   };
 }
 
@@ -153,6 +154,7 @@ async function main() {
     { ...ALPHA.users.manager, roleId: roles.manager, branchId: ALPHA.branchId },
     { ...ALPHA.users.finance, roleId: roles.finance, branchId: null },
     { ...ALPHA.users.rotating, roleId: roles.admin, branchId: null },
+    { ...ALPHA.users.head, roleId: roles.head, branchId: ALPHA.branchId },
   ];
   for (const u of alphaUsers) {
     await prisma.user.create({
