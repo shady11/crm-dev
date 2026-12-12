@@ -42,6 +42,12 @@ const UNIT_HOLDING_DEAL_STATUSES: DealStatus[] = [
   DealStatus.COMPLETED,
 ];
 
+const UNIT_LAYOUT_SELECT = {
+  id: true,
+  name: true,
+  imagePath: true,
+} satisfies Prisma.UnitLayoutSelect;
+
 const UNIT_LOCATION_INCLUDE = {
   project: { select: { id: true, name: true } },
   block: { select: { id: true, name: true } },
@@ -377,6 +383,7 @@ export class UnitsService {
             number: true,
           },
         },
+        layout: { select: UNIT_LAYOUT_SELECT },
         deals: {
           orderBy: {
             createdAt: 'desc',
@@ -426,7 +433,15 @@ export class UnitsService {
       unit.id,
     );
 
-    return { ...unit, pendingPriceRequest };
+    const { layout, ...rest } = unit;
+    return {
+      ...rest,
+      // The image is served by GET layouts/:id/image; its storage key stays here.
+      layout: layout
+        ? { id: layout.id, name: layout.name, hasImage: !!layout.imagePath }
+        : null,
+      pendingPriceRequest,
+    };
   }
 
   async create(user: AuthUser, floorId: string, dto: CreateUnitDto) {
@@ -453,6 +468,7 @@ export class UnitsService {
         rooms: dto.rooms,
         area: dto.area,
         price: dto.price,
+        ...(await this.detailsData(dto, floor.projectId)),
         projectId: floor.projectId,
         blockId: floor.blockId,
         entranceId: floor.entranceId,
@@ -593,21 +609,32 @@ export class UnitsService {
     const priceToWrite =
       priceChanged && !priceRequestId ? dto.price : undefined;
 
+    const decimalOrNull = (v: unknown) => (v == null ? null : Number(v));
     const changes = diffChangedFields({ ...dto, price: priceToWrite }, unit, [
       'number',
       'type',
       'rooms',
       { field: 'area', normalize: (v) => Number(v) },
       { field: 'price', normalize: (v) => Number(v) },
+      'finishing',
+      {
+        field: 'views',
+        normalize: (v) => [...((v as string[]) ?? [])].sort().join(','),
+      },
+      { field: 'ceilingHeight', normalize: decimalOrNull },
+      { field: 'balconyArea', normalize: decimalOrNull },
+      'cadastralNumber',
+      'layoutId',
     ]);
 
-    const data: Prisma.UnitUpdateManyMutationInput = {
+    const data: Prisma.UnitUncheckedUpdateManyInput = {
       number: dto.number,
       type: dto.type,
       status: statusChanged ? dto.status : undefined,
       rooms: dto.rooms,
       area: dto.area,
       price: priceToWrite,
+      ...(await this.detailsData(dto, unit.projectId)),
     };
 
     if (statusChanged) {
@@ -688,6 +715,13 @@ export class UnitsService {
         rooms: unit.rooms,
         area: unit.area,
         price: unit.price,
+        // Same layout and details: duplicating is how a stack of identical
+        // units is filled in.
+        finishing: unit.finishing,
+        views: unit.views,
+        ceilingHeight: unit.ceilingHeight,
+        balconyArea: unit.balconyArea,
+        layoutId: unit.layoutId,
         projectId: unit.projectId,
         blockId: unit.blockId,
         entranceId: unit.entranceId,
@@ -839,7 +873,7 @@ export class UnitsService {
    */
   private async applyStatusChangeIfUnchanged(
     unit: { id: string; number: string; status: UnitStatus },
-    data: Prisma.UnitUpdateManyMutationInput,
+    data: Prisma.UnitUncheckedUpdateManyInput,
   ) {
     const { count } = await this.prisma.unit.updateMany({
       where: { id: unit.id, status: unit.status },
@@ -851,6 +885,47 @@ export class UnitsService {
         `Unit "${unit.number}" status changed while you were editing it; reload and try again`,
       );
     }
+  }
+
+  /**
+   * The unit card's details as they go into a create or update: only what
+   * the DTO carries, blank text as null, and a layout only from the unit's
+   * own project.
+   */
+  private async detailsData(
+    dto: Pick<
+      CreateUnitDto,
+      | 'finishing'
+      | 'views'
+      | 'ceilingHeight'
+      | 'balconyArea'
+      | 'cadastralNumber'
+      | 'layoutId'
+    >,
+    projectId: string,
+  ) {
+    if (dto.layoutId) {
+      const layout = await this.prisma.unitLayout.findFirst({
+        where: { id: dto.layoutId, projectId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!layout) {
+        throw new BadRequestException(
+          "The layout doesn't belong to this unit's project.",
+        );
+      }
+    }
+    return {
+      finishing: dto.finishing,
+      views: dto.views,
+      ceilingHeight: dto.ceilingHeight,
+      balconyArea: dto.balconyArea,
+      cadastralNumber:
+        dto.cadastralNumber === undefined
+          ? undefined
+          : dto.cadastralNumber?.trim() || null,
+      layoutId: dto.layoutId,
+    };
   }
 
   private async ensureFloorBelongsToCompany(

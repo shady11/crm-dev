@@ -4,7 +4,7 @@ import {useQuery} from "@tanstack/react-query";
 import {getProjectChessboard} from "@/features/projects/api/projects.api";
 import {DoorOpen, Loader2Icon, XIcon} from "lucide-react";
 import {Button} from "@/components/ui/button.tsx";
-import {type Unit, type UnitStatus, type UnitType} from "@/features/units/types/unit.types";
+import {type Unit, type UnitFinishing, type UnitStatus, type UnitType, type UnitView} from "@/features/units/types/unit.types";
 import type {Block} from "@/features/blocks/types/block.types";
 import type {Entrance} from "@/features/entrances/types/entrance.types";
 import {Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
@@ -24,6 +24,8 @@ import {ReservingForBanner} from "@/features/deals/components/reserving-for-bann
 interface Filters {
     status: UnitStatus | "all";
     type: UnitType | "all";
+    finishing: UnitFinishing | "all";
+    view: UnitView | "all";
     rooms: string;
     areaMin: string;
     areaMax: string;
@@ -34,6 +36,8 @@ interface Filters {
 const DEFAULT_FILTERS: Filters = {
     status: "all",
     type: "all",
+    finishing: "all",
+    view: "all",
     rooms: "",
     areaMin: "",
     areaMax: "",
@@ -102,6 +106,8 @@ export function ChessboardMatrix() {
     const hasActiveFilters =
         filters.status !== "all" ||
         filters.type !== "all" ||
+        filters.finishing !== "all" ||
+        filters.view !== "all" ||
         !!filters.rooms ||
         !!filters.areaMin ||
         !!filters.areaMax ||
@@ -114,6 +120,14 @@ export function ChessboardMatrix() {
         }
 
         if (filters.type !== "all" && unit.type !== filters.type) {
+            return false;
+        }
+
+        if (filters.finishing !== "all" && unit.finishing !== filters.finishing) {
+            return false;
+        }
+
+        if (filters.view !== "all" && !(unit.views ?? []).includes(filters.view)) {
             return false;
         }
 

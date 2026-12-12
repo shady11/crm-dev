@@ -20,6 +20,10 @@ export type ImportRowErrorCode =
   | 'priceInvalid'
   | 'typeInvalid'
   | 'roomsInvalid'
+  | 'finishingInvalid'
+  | 'viewInvalid'
+  | 'ceilingHeightInvalid'
+  | 'balconyAreaInvalid'
   | 'priceNotAllowed'
   | 'duplicateInFile'
   | 'rowFailed';
@@ -58,6 +62,10 @@ export type ImportUnitsResult = {
   pricesUpdated: number;
   /** Existing units whose new price now waits for an approver. */
   pricesRequested: number;
+  /** Existing units whose card details (layout, finishing, view…) the file changed. */
+  detailsUpdated: number;
+  /** In a preview: layouts the file names that the project doesn't have yet. */
+  newLayouts?: string[];
   /** Existing units the file left as they were. */
   unchanged: number;
   /** Reserved, sold or withdrawn units: their price stays. */

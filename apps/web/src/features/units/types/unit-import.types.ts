@@ -7,6 +7,10 @@ export type ImportRowErrorCode =
     | "priceInvalid"
     | "typeInvalid"
     | "roomsInvalid"
+    | "finishingInvalid"
+    | "viewInvalid"
+    | "ceilingHeightInvalid"
+    | "balconyAreaInvalid"
     | "priceNotAllowed"
     | "duplicateInFile"
     | "rowFailed";
@@ -42,10 +46,14 @@ export type ImportUnitsResult = {
     /** E2E-23: a preview, nothing saved. */
     preview?: boolean;
     newBlocks?: string[];
+    /** Layouts the file names that the project doesn't have yet. */
+    newLayouts?: string[];
     priceChanges?: ImportPriceChange[];
     created: number;
     pricesUpdated: number;
     pricesRequested: number;
+    /** Existing units whose card details (layout, finishing, view…) changed. */
+    detailsUpdated: number;
     unchanged: number;
     keptPrices: ImportKeptPrice[];
     failed: number;
@@ -53,9 +61,14 @@ export type ImportUnitsResult = {
 };
 
 /** The columns an import file has, in the order the sample uses. */
-export const IMPORT_FIELDS = ["block", "entrance", "floor", "number", "area", "price", "type", "rooms"] as const;
+export const IMPORT_FIELDS = [
+    "block", "entrance", "floor", "number", "area", "price", "type", "rooms",
+    "layout", "finishing", "views", "ceilingHeight", "balconyArea", "cadastralNumber",
+] as const;
 export type ImportField = (typeof IMPORT_FIELDS)[number];
-export const OPTIONAL_IMPORT_FIELDS: ImportField[] = ["type", "rooms"];
+export const OPTIONAL_IMPORT_FIELDS: ImportField[] = [
+    "type", "rooms", "layout", "finishing", "views", "ceilingHeight", "balconyArea", "cadastralNumber",
+];
 
 /** A 400 for the file as a whole (columns not recognised or missing). */
 export type ImportFileError = {

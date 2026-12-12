@@ -31,6 +31,7 @@ model Project {
   units      Unit[]
   entrances  Entrance[]
   floors     Floor[]
+  layouts    UnitLayout[]
   deals      Deal[]
   interestedLeads Lead[] @relation("LeadPreferredProject")
   activities Activity[]

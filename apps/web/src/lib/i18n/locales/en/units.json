@@ -66,6 +66,30 @@
       "rooms": {
         "label": "Rooms",
         "hint": "Whole number"
+      },
+      "layout": {
+        "label": "Layout",
+        "hint": "A name, e.g. 2B; a new one is created"
+      },
+      "finishing": {
+        "label": "Finishing",
+        "hint": "Rough, white box, finished or turnkey"
+      },
+      "views": {
+        "label": "View",
+        "hint": "Comma-separated: mountains, city, park, courtyard, street, water"
+      },
+      "ceilingHeight": {
+        "label": "Ceiling height",
+        "hint": "In metres, e.g. 2.8"
+      },
+      "balconyArea": {
+        "label": "Balcony area",
+        "hint": "m², e.g. 4.5"
+      },
+      "cadastralNumber": {
+        "label": "Cadastral number",
+        "hint": "As in the documents"
       }
     },
     "reimport": {
@@ -93,7 +117,8 @@
       "kept": "Prices kept, unit not on sale: {{count}}",
       "failed": "Rows with problems: {{count}}",
       "requestedHint": "The new prices apply once someone who approves prices accepts them.",
-      "reviewPriceChanges": "Open Price changes"
+      "reviewPriceChanges": "Open Price changes",
+      "detailsUpdated": "Details updated: {{count}}"
     },
     "kept": {
       "title": "Prices kept",
@@ -116,7 +141,11 @@
       "roomsInvalid": "Rooms must be a whole number",
       "priceNotAllowed": "Unit {{number}} exists and its price differs, but you can't change prices",
       "duplicateInFile": "Unit {{number}} in block {{block}} is already on row {{row}}",
-      "rowFailed": "This row couldn't be saved; check it and try again"
+      "rowFailed": "This row couldn't be saved; check it and try again",
+      "finishingInvalid": "Unknown finishing \"{{value}}\": rough, white box, finished or turnkey",
+      "viewInvalid": "Unknown view \"{{value}}\": mountains, city, park, courtyard, street or water",
+      "ceilingHeightInvalid": "Ceiling height is in metres, e.g. 2.8",
+      "balconyAreaInvalid": "Balcony area must be a number above zero"
     },
     "preview": {
       "title": "Check before importing",
@@ -133,7 +162,9 @@
       "errorsTitle": "These rows won’t be imported",
       "otherFile": "Choose another file",
       "confirm": "Import",
-      "checking": "Checking the file…"
+      "checking": "Checking the file…",
+      "newLayouts": "New layouts: {{layouts}}",
+      "willUpdateDetails": "Units whose details change: {{count}}"
     }
   },
   "sheets": {
@@ -213,7 +244,24 @@
     "blockNotOnSaleCompletion": " (completion {{quarter}})",
     "pendingPriceTitle": "New price waiting for approval: {{price}}",
     "pendingPriceDescription": "Requested by {{name}}. The unit stays at {{price}} until it is approved.",
-    "reviewPriceChange": "Review"
+    "reviewPriceChange": "Review",
+    "cardTitle": "Details",
+    "layout": "Layout",
+    "noLayout": "No layout",
+    "noLayoutsYet": "Add the project's layouts in the builder, with the Layouts button.",
+    "finishing": "Finishing",
+    "notSet": "Not set",
+    "views": "View",
+    "ceilingHeight": "Ceiling height, m",
+    "ceilingHeightInvalid": "In metres, e.g. 2.8",
+    "balconyArea": "Balcony, m²",
+    "balconyAreaInvalid": "A number, e.g. 4.5",
+    "cadastralNumber": "Cadastral number",
+    "metres": "{{value}} m",
+    "layoutNoImage": "Layout {{name}}: no image uploaded yet",
+    "openPlan": "Open full size",
+    "layoutAlt": "Layout {{name}}",
+    "planHeading": "Layout {{name}}"
   },
   "infoSheet": {
     "title": "Unit №{{number}}",
@@ -453,5 +501,37 @@
     "by": "{{name}}",
     "byWithApprover": "{{name}}, approved by {{approver}}",
     "bulk": "bulk repricing"
+  },
+  "finishing": {
+    "ROUGH": "Rough (shell)",
+    "WHITE_BOX": "White box",
+    "FINISHED": "Finished",
+    "FURNISHED": "Turnkey, furnished"
+  },
+  "view": {
+    "MOUNTAINS": "Mountains",
+    "CITY": "City",
+    "PARK": "Park",
+    "COURTYARD": "Courtyard",
+    "STREET": "Street",
+    "WATER": "Water"
+  },
+  "layouts": {
+    "trigger": "Layouts",
+    "title": "Project layouts",
+    "description": "Upload a plan once and pick it on every unit built to it, on the unit or with a Layout column in the import file.",
+    "name": "Name",
+    "namePlaceholder": "e.g. 2B",
+    "chooseImage": "Image",
+    "add": "Add",
+    "empty": "No layouts yet.",
+    "unitsCount": "Units: {{count}}",
+    "replaceImage": "Replace image",
+    "addImage": "Upload image",
+    "delete": "Delete",
+    "confirmDelete": "Delete layout",
+    "keep": "Keep",
+    "close": "Close",
+    "error": "Couldn't save the layout"
   }
 }

@@ -14,15 +14,20 @@ import {
 import {
   ActivityAction,
   ActivityType,
+  UnitFinishing,
   UnitStatus,
   UnitType,
+  UnitView,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';
 import { AuthUser } from '@/common/types/auth-user.type';
 import { hasPermission } from '@/common/utils/permissions.util';
 import {
   normalizeHeader,
+  OPTIONAL_IMPORT_FIELDS,
   REQUIRED_IMPORT_FIELDS,
+  UNIT_FINISHING_ALIASES,
+  UNIT_VIEW_ALIASES,
   SAMPLE_HEADERS,
   UNIT_IMPORT_COLUMN_ALIASES,
   UNIT_TYPE_ALIASES,
@@ -45,6 +50,29 @@ type ParsedUnitRow = {
   price: number;
   type?: UnitType;
   rooms?: number;
+  details: RowDetails;
+};
+
+/**
+ * The unit card's details a row fills in. A key is present only when its
+ * cell had a value: an empty cell leaves the unit's value as it is.
+ */
+type RowDetails = {
+  finishing?: UnitFinishing;
+  views?: UnitView[];
+  ceilingHeight?: number;
+  balconyArea?: number;
+  cadastralNumber?: string;
+  layout?: string;
+};
+
+type UnitDetails = {
+  finishing: UnitFinishing | null;
+  views: UnitView[];
+  ceilingHeight: number | null;
+  balconyArea: number | null;
+  cadastralNumber: string | null;
+  layoutId: string | null;
 };
 
 type RowProblem = {
@@ -66,6 +94,7 @@ type ExistingUnit = {
   number: string;
   price: number;
   status: UnitStatus;
+  details: UnitDetails;
   createdAtRow?: number;
 };
 
@@ -128,11 +157,14 @@ export class UnitsImportService {
       created: 0,
       pricesUpdated: 0,
       pricesRequested: 0,
+      detailsUpdated: 0,
       unchanged: 0,
       keptPrices: [],
       failed: 0,
       errors: [],
-      ...(preview ? { preview: true, newBlocks: [], priceChanges: [] } : {}),
+      ...(preview
+        ? { preview: true, newBlocks: [], newLayouts: [], priceChanges: [] }
+        : {}),
     };
     const canApprovePrice = hasPermission(user, 'units.approve_price');
     // A preview creates nothing, so units new in this file are tracked
@@ -176,6 +208,7 @@ export class UnitsImportService {
           continue;
         }
         previewSeen.set(key, rowNumber);
+        await this.layoutIdFor(row, projectId, user.companyId, cache, result);
         if (
           !cache.blocks.has(row.block.toLowerCase()) &&
           !result.newBlocks.some(
@@ -205,8 +238,29 @@ export class UnitsImportService {
       }
 
       if (existing) {
+        // Descriptive details apply whatever the unit's status: they don't
+        // change what anyone pays.
+        const detailsChange = await this.detailsChange(
+          row,
+          existing,
+          projectId,
+          user.companyId,
+          cache,
+          result,
+        );
+        if (detailsChange) {
+          if (!preview) {
+            await this.prisma.unit.update({
+              where: { id: existing.id },
+              data: detailsChange,
+            });
+            existing.details = { ...existing.details, ...detailsChange };
+          }
+          result.detailsUpdated++;
+        }
+
         if (existing.price === row.price) {
-          result.unchanged++;
+          if (!detailsChange) result.unchanged++;
         } else if (existing.status !== UnitStatus.AVAILABLE) {
           result.keptPrices.push({
             row: rowNumber,
@@ -276,7 +330,14 @@ export class UnitsImportService {
       }
 
       try {
-        await this.createRow(projectId, row, cache, rowNumber);
+        const layoutId = await this.layoutIdFor(
+          row,
+          projectId,
+          user.companyId,
+          cache,
+          result,
+        );
+        await this.createRow(projectId, row, cache, rowNumber, layoutId);
         result.created++;
       } catch (error) {
         result.errors.push(
@@ -358,11 +419,67 @@ export class UnitsImportService {
       'price',
       'type',
       'rooms',
+      'layout',
+      'finishing',
+      'views',
+      'ceilingHeight',
+      'balconyArea',
+      'cadastralNumber',
     ];
+    const [whiteBox, finished, mountains, courtyard] = {
+      en: ['White box', 'Finished', 'Mountains', 'Courtyard'],
+      ru: ['Предчистовая', 'Чистовая', 'Горы', 'Двор'],
+      ky: ['Предчистовая', 'Чистовая', 'Тоолор', 'Короо'],
+    }[language];
     const rows = [
-      ['A', '1', 2, '201', 45.5, 5200000, apartment, 1],
-      ['A', '1', 2, '202', 68, 7400000, apartment, 2],
-      ['A', '1', 1, '101', 120, 15000000, commercial, ''],
+      [
+        'A',
+        '1',
+        2,
+        '201',
+        45.5,
+        5200000,
+        apartment,
+        1,
+        '1A',
+        whiteBox,
+        mountains,
+        2.8,
+        4.2,
+        '',
+      ],
+      [
+        'A',
+        '1',
+        2,
+        '202',
+        68,
+        7400000,
+        apartment,
+        2,
+        '2B',
+        finished,
+        `${mountains}, ${courtyard}`,
+        2.8,
+        5,
+        '',
+      ],
+      [
+        'A',
+        '1',
+        1,
+        '101',
+        120,
+        15000000,
+        commercial,
+        '',
+        '',
+        '',
+        '',
+        3.5,
+        '',
+        '',
+      ],
     ];
     return writeXlsx([
       {
@@ -396,6 +513,7 @@ export class UnitsImportService {
     row: ParsedUnitRow,
     cache: HierarchyCache,
     rowNumber: number,
+    layoutId: string | undefined,
   ) {
     await this.prisma.$transaction(async (tx) => {
       const blockKey = row.block.toLowerCase();
@@ -459,6 +577,12 @@ export class UnitsImportService {
           rooms: row.rooms,
           area: row.area,
           price: row.price,
+          finishing: row.details.finishing,
+          views: row.details.views,
+          ceilingHeight: row.details.ceilingHeight,
+          balconyArea: row.details.balconyArea,
+          cadastralNumber: row.details.cadastralNumber,
+          layoutId,
           projectId,
           blockId: block.id,
           entranceId: entrance.id,
@@ -474,6 +598,14 @@ export class UnitsImportService {
         number: row.number,
         price: row.price,
         status: UnitStatus.AVAILABLE,
+        details: {
+          finishing: row.details.finishing ?? null,
+          views: row.details.views ?? [],
+          ceilingHeight: row.details.ceilingHeight ?? null,
+          balconyArea: row.details.balconyArea ?? null,
+          cadastralNumber: row.details.cadastralNumber ?? null,
+          layoutId: layoutId ?? null,
+        },
         createdAtRow: rowNumber,
       });
     });
@@ -488,7 +620,7 @@ export class UnitsImportService {
    * EntrancesService/FloorsService each use in their own create().
    */
   private async seedHierarchyCache(projectId: string): Promise<HierarchyCache> {
-    const [blocks, entrances, floors, units] = await Promise.all([
+    const [blocks, entrances, floors, units, layouts] = await Promise.all([
       this.prisma.block.findMany({
         where: { projectId },
         select: { id: true, name: true, order: true },
@@ -509,7 +641,17 @@ export class UnitsImportService {
           blockId: true,
           price: true,
           status: true,
+          finishing: true,
+          views: true,
+          ceilingHeight: true,
+          balconyArea: true,
+          cadastralNumber: true,
+          layoutId: true,
         },
+      }),
+      this.prisma.unitLayout.findMany({
+        where: { projectId, deletedAt: null },
+        select: { id: true, name: true },
       }),
     ]);
 
@@ -534,6 +676,9 @@ export class UnitsImportService {
       ),
       unitNumbersByBlock: new Map(),
       existingUnits: new Map(),
+      layouts: new Map(
+        layouts.map((layout) => [layout.name.trim().toLowerCase(), layout.id]),
+      ),
       nextBlockOrder:
         (blocks.reduce((max, block) => Math.max(max, block.order), 0) ?? 0) + 1,
       nextEntranceOrder: new Map(),
@@ -566,6 +711,16 @@ export class UnitsImportService {
         number: unit.number,
         price: Number(unit.price),
         status: unit.status,
+        details: {
+          finishing: unit.finishing,
+          views: unit.views,
+          ceilingHeight:
+            unit.ceilingHeight == null ? null : Number(unit.ceilingHeight),
+          balconyArea:
+            unit.balconyArea == null ? null : Number(unit.balconyArea),
+          cadastralNumber: unit.cadastralNumber,
+          layoutId: unit.layoutId,
+        },
       });
     }
 
@@ -644,7 +799,7 @@ export class UnitsImportService {
 
     const recognised =
       REQUIRED_IMPORT_FIELDS.length - missing.length > 0 ||
-      (['type', 'rooms'] as UnitImportField[]).some((field) =>
+      OPTIONAL_IMPORT_FIELDS.some((field) =>
         UNIT_IMPORT_COLUMN_ALIASES[field].some((alias) => present.has(alias)),
       );
     throw new BadRequestException({
@@ -750,6 +905,8 @@ export class UnitsImportService {
       }
     }
 
+    const details = this.parseDetails(raw, problems);
+
     if (
       problems.length > 0 ||
       !block ||
@@ -763,9 +920,190 @@ export class UnitsImportService {
     }
 
     return {
-      row: { block, entrance, floor, number, area, price, type, rooms },
+      row: {
+        block,
+        entrance,
+        floor,
+        number,
+        area,
+        price,
+        type,
+        rooms,
+        details,
+      },
       problems: [],
     };
+  }
+
+  /** The optional card details of a row; bad values become row problems. */
+  private parseDetails(
+    raw: Record<string, unknown>,
+    problems: RowProblem[],
+  ): RowDetails {
+    const details: RowDetails = {};
+    const key = (text: string) => text.toLowerCase().replace(/ё/g, 'е').trim();
+
+    const finishingRaw = this.asString(this.extractField(raw, 'finishing'));
+    if (finishingRaw) {
+      const code =
+        UNIT_FINISHING_ALIASES[key(finishingRaw)] ?? finishingRaw.toUpperCase();
+      if ((Object.values(UnitFinishing) as string[]).includes(code)) {
+        details.finishing = code as UnitFinishing;
+      } else {
+        problems.push({
+          code: 'finishingInvalid',
+          message: `Finishing must be one of ${Object.values(UnitFinishing).join(', ')}`,
+          params: { value: finishingRaw },
+        });
+      }
+    }
+
+    const viewsRaw = this.asString(this.extractField(raw, 'views'));
+    if (viewsRaw) {
+      const views: UnitView[] = [];
+      for (const part of viewsRaw
+        .split(/[,;/]+/)
+        .map(key)
+        .filter(Boolean)) {
+        const code = UNIT_VIEW_ALIASES[part] ?? part.toUpperCase();
+        if ((Object.values(UnitView) as string[]).includes(code)) {
+          if (!views.includes(code as UnitView)) views.push(code as UnitView);
+        } else {
+          problems.push({
+            code: 'viewInvalid',
+            message: `View must be one of ${Object.values(UnitView).join(', ')}`,
+            params: { value: part },
+          });
+        }
+      }
+      details.views = views;
+    }
+
+    const ceilingRaw = this.extractField(raw, 'ceilingHeight');
+    if (ceilingRaw !== undefined) {
+      const height = this.asPositiveNumber(ceilingRaw);
+      if (height === null || height < 1 || height > 20) {
+        problems.push({
+          code: 'ceilingHeightInvalid',
+          message: 'Ceiling height must be in metres, e.g. 2.8',
+        });
+      } else {
+        details.ceilingHeight = Math.round(height * 100) / 100;
+      }
+    }
+
+    const balconyRaw = this.extractField(raw, 'balconyArea');
+    if (balconyRaw !== undefined) {
+      const balcony = this.asPositiveNumber(balconyRaw);
+      if (balcony === null) {
+        problems.push({
+          code: 'balconyAreaInvalid',
+          message: 'Balcony area must be a positive number',
+        });
+      } else {
+        details.balconyArea = Math.round(balcony * 100) / 100;
+      }
+    }
+
+    const cadastral = this.asString(this.extractField(raw, 'cadastralNumber'));
+    if (cadastral) details.cadastralNumber = cadastral.slice(0, 64);
+
+    const layout = this.asString(this.extractField(raw, 'layout'));
+    if (layout) details.layout = layout.slice(0, 60);
+
+    return details;
+  }
+
+  /**
+   * The layout a row names, by name in any case. One the project doesn't
+   * have yet is created (its image is added afterwards); a preview only
+   * lists it.
+   */
+  private async layoutIdFor(
+    row: ParsedUnitRow,
+    projectId: string,
+    companyId: string,
+    cache: HierarchyCache,
+    result: ImportUnitsResult,
+  ): Promise<string | undefined> {
+    const name = row.details.layout;
+    if (!name) return undefined;
+    const known = cache.layouts.get(name.toLowerCase());
+    if (known) return known;
+    if (result.preview) {
+      if (
+        !result.newLayouts.some((n) => n.toLowerCase() === name.toLowerCase())
+      ) {
+        result.newLayouts.push(name);
+      }
+      return undefined;
+    }
+    const created = await this.prisma.unitLayout.create({
+      data: { name, projectId, companyId },
+      select: { id: true },
+    });
+    cache.layouts.set(name.toLowerCase(), created.id);
+    return created.id;
+  }
+
+  /**
+   * What a row changes in an existing unit's details, or null when it
+   * changes nothing.
+   */
+  private async detailsChange(
+    row: ParsedUnitRow,
+    existing: ExistingUnit,
+    projectId: string,
+    companyId: string,
+    cache: HierarchyCache,
+    result: ImportUnitsResult,
+  ): Promise<Partial<UnitDetails> | null> {
+    const { details } = row;
+    const current = existing.details;
+    const change: Partial<UnitDetails> = {};
+
+    if (details.finishing && details.finishing !== current.finishing) {
+      change.finishing = details.finishing;
+    }
+    if (
+      details.views &&
+      [...details.views].sort().join() !== [...current.views].sort().join()
+    ) {
+      change.views = details.views;
+    }
+    if (
+      details.ceilingHeight !== undefined &&
+      details.ceilingHeight !== current.ceilingHeight
+    ) {
+      change.ceilingHeight = details.ceilingHeight;
+    }
+    if (
+      details.balconyArea !== undefined &&
+      details.balconyArea !== current.balconyArea
+    ) {
+      change.balconyArea = details.balconyArea;
+    }
+    if (
+      details.cadastralNumber &&
+      details.cadastralNumber !== current.cadastralNumber
+    ) {
+      change.cadastralNumber = details.cadastralNumber;
+    }
+    let newLayoutInPreview = false;
+    if (details.layout) {
+      const layoutId = await this.layoutIdFor(
+        row,
+        projectId,
+        companyId,
+        cache,
+        result,
+      );
+      // In a preview a layout new to the project has no id yet.
+      if (layoutId === undefined) newLayoutInPreview = true;
+      else if (layoutId !== current.layoutId) change.layoutId = layoutId;
+    }
+
+    return Object.keys(change).length > 0 || newLayoutInPreview ? change : null;
   }
 
   private asString(value: unknown): string | undefined {
@@ -835,6 +1173,8 @@ type HierarchyCache = {
   floors: Map<string, { id: string }>;
   unitNumbersByBlock: Map<string, Set<string>>;
   existingUnits: Map<string, ExistingUnit>;
+  // Layout ids by lower-cased name.
+  layouts: Map<string, string>;
   nextBlockOrder: number;
   nextEntranceOrder: Map<string, number>;
   nextFloorOrder: Map<string, number>;

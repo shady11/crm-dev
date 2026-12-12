@@ -121,7 +121,7 @@ export function UnitDetailsSheet({
                     ) : null}
                     {/* Details, then the unit's deals underneath. */}
                     <div className="space-y-6 py-4">
-                        <UnitOverview unit={unit} floor={floor} />
+                        <UnitOverview unit={fullUnit ?? unit} floor={floor} />
 
                         <section className="space-y-3">
                             <h3 className="text-sm font-semibold">

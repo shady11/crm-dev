@@ -173,6 +173,7 @@ describe('UnitsService', () => {
       const { service } = build({ unit: { id: 'unit-1' } });
       await expect(service.findOne(adminUser, 'unit-1')).resolves.toEqual({
         id: 'unit-1',
+        layout: null,
         pendingPriceRequest: null,
       });
     });

@@ -22,6 +22,8 @@ const LABELS: Record<
     dealStatus: Record<string, string>;
     paymentMethod: Record<string, string>;
     paymentType: Record<string, string>;
+    finishing: Record<string, string>;
+    view: Record<string, string>;
   }
 > = {
   en: {
@@ -58,6 +60,20 @@ const LABELS: Record<
       FINAL: 'Final payment',
       REFUND: 'Refund',
     },
+    finishing: {
+      ROUGH: 'Rough (shell)',
+      WHITE_BOX: 'White box',
+      FINISHED: 'Finished',
+      FURNISHED: 'Turnkey, furnished',
+    },
+    view: {
+      MOUNTAINS: 'mountains',
+      CITY: 'city',
+      PARK: 'park',
+      COURTYARD: 'courtyard',
+      STREET: 'street',
+      WATER: 'water',
+    },
   },
   ru: {
     dealStatus: {
@@ -93,6 +109,20 @@ const LABELS: Record<
       FINAL: 'Финальный платёж',
       REFUND: 'Возврат',
     },
+    finishing: {
+      ROUGH: 'Черновая',
+      WHITE_BOX: 'Предчистовая (ПСО)',
+      FINISHED: 'Чистовая',
+      FURNISHED: 'Под ключ, с мебелью',
+    },
+    view: {
+      MOUNTAINS: 'горы',
+      CITY: 'город',
+      PARK: 'парк',
+      COURTYARD: 'двор',
+      STREET: 'улица',
+      WATER: 'вода',
+    },
   },
   ky: {
     dealStatus: {
@@ -127,6 +157,20 @@ const LABELS: Record<
       INSTALLMENT: 'Бөлүп төлөө',
       FINAL: 'Акыркы төлөм',
       REFUND: 'Кайтарым',
+    },
+    finishing: {
+      ROUGH: 'Кара курулуш',
+      WHITE_BOX: 'Алдын ала жасалга (ПСО)',
+      FINISHED: 'Таза жасалга',
+      FURNISHED: 'Ачкыч менен, эмеректери бар',
+    },
+    view: {
+      MOUNTAINS: 'тоолор',
+      CITY: 'шаар',
+      PARK: 'сейил бак',
+      COURTYARD: 'короо',
+      STREET: 'көчө',
+      WATER: 'суу',
     },
   },
 };
@@ -177,6 +221,9 @@ export function documentFormatter(language: DocumentLanguage) {
     dealStatus: (code?: string | null) => label(labels.dealStatus, code),
     paymentMethod: (code?: string | null) => label(labels.paymentMethod, code),
     paymentType: (code?: string | null) => label(labels.paymentType, code),
+    finishing: (code?: string | null) => label(labels.finishing, code),
+    views: (codes?: string[] | null) =>
+      (codes ?? []).map((code) => label(labels.view, code)).join(', '),
   };
 }
 

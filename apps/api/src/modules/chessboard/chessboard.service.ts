@@ -7,8 +7,10 @@ import {
 import {
   BlockSalesStatus,
   Prisma,
+  UnitFinishing,
   UnitStatus,
   UnitType,
+  UnitView,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';
 import { AuthUser } from '@/common/types/auth-user.type';
@@ -22,6 +24,9 @@ type ChessboardUnit = {
   rooms: number | null;
   area: Prisma.Decimal;
   price: Prisma.Decimal;
+  finishing: UnitFinishing | null;
+  views: UnitView[];
+  layout: { id: string; name: string } | null;
   block: { id: string; name: string };
   entrance: { id: string; name: string };
   floor: { id: string; number: number };
@@ -126,6 +131,14 @@ export class ChessboardService {
       unitsWhere.rooms = query.rooms;
     }
 
+    if (query.finishing) {
+      unitsWhere.finishing = query.finishing;
+    }
+
+    if (query.view) {
+      unitsWhere.views = { has: query.view };
+    }
+
     if (query.areaMin !== undefined || query.areaMax !== undefined) {
       unitsWhere.area = {
         ...(query.areaMin !== undefined && { gte: query.areaMin }),
@@ -170,6 +183,9 @@ export class ChessboardService {
         rooms: true,
         area: true,
         price: true,
+        finishing: true,
+        views: true,
+        layout: { select: { id: true, name: true } },
         block: {
           select: {
             id: true,
@@ -250,6 +266,9 @@ export class ChessboardService {
         rooms: unit.rooms,
         area: unit.area,
         price: unit.price,
+        finishing: unit.finishing,
+        views: unit.views,
+        layout: unit.layout,
         block: { id: unit.block.id, name: unit.block.name },
         entrance: { id: unit.entrance.id, name: unit.entrance.name },
         floor: { id: unit.floor.id, number: unit.floor.number },
@@ -291,6 +310,8 @@ export class ChessboardService {
         type: query.type ?? null,
         status: query.status ?? null,
         rooms: query.rooms ?? null,
+        finishing: query.finishing ?? null,
+        view: query.view ?? null,
         areaMin: query.areaMin ?? null,
         areaMax: query.areaMax ?? null,
         priceMin: query.priceMin ?? null,

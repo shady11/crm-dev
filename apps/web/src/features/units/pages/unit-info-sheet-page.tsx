@@ -24,6 +24,7 @@ import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters
 import {KeregeLogo} from "@/components/shared/kerege-logo.tsx";
 import {formatDay} from "@/utils/date-formatter.ts";
 import {namedLabel} from "@/lib/i18n/named-label.ts";
+import {UnitLayoutImage} from "@/features/units/components/unit-layout-image.tsx";
 
 const INTERVALS = [1, 3, 6] as const;
 
@@ -49,7 +50,7 @@ const isDay = (value: string | null): value is string => !!value && /^\d{4}-\d{2
 export function UnitInfoSheetPage() {
     const {unitId} = useParams<{unitId: string}>();
     const {t} = useTranslation(["units", "common"]);
-    const {formatCurrency, formatPricePerSqm, formatArea} = useCompanyFormatters();
+    const {formatCurrency, formatPricePerSqm, formatArea, formatNumber} = useCompanyFormatters();
     const {user} = useAuth();
     const unitQuery = useUnit(unitId);
     const unit = unitQuery.data;
@@ -146,6 +147,14 @@ export function UnitInfoSheetPage() {
         {label: t("infoSheet.rooms"), value: unit.rooms != null ? String(unit.rooms) : "—"},
         {label: t("infoSheet.area"), value: formatArea(unit.area)},
         {label: t("infoSheet.pricePerSqm"), value: formatPricePerSqm(pricePerSqm)},
+        // The card's details, where filled in.
+        ...(unit.layout ? [{label: t("details.layout"), value: unit.layout.name}] : []),
+        ...(unit.finishing ? [{label: t("details.finishing"), value: t(`finishing.${unit.finishing}`)}] : []),
+        ...(unit.views?.length ? [{label: t("details.views"), value: unit.views.map((view) => t(`view.${view}`)).join(", ")}] : []),
+        ...(unit.ceilingHeight != null
+            ? [{label: t("details.ceilingHeight"), value: t("details.metres", {value: formatNumber(Number(unit.ceilingHeight))})}]
+            : []),
+        ...(unit.balconyArea != null ? [{label: t("details.balconyArea"), value: formatArea(unit.balconyArea)}] : []),
     ];
 
     return (
@@ -265,6 +274,13 @@ export function UnitInfoSheetPage() {
                             ))}
                         </DataList>
                     </div>
+
+                    {unit.layout?.hasImage && (
+                        <section className="flex flex-col gap-2 break-inside-avoid">
+                            <h2 className="font-semibold">{t("details.planHeading", {name: unit.layout.name})}</h2>
+                            <UnitLayoutImage layout={unit.layout} />
+                        </section>
+                    )}
 
                     {hasPlan && (
                         <section className="flex flex-col gap-4 break-inside-avoid">

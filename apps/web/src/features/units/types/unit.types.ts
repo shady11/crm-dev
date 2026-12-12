@@ -87,6 +87,12 @@ export function normalizeUnitStatus(status?: string | null): UnitStatus {
         : UnitStatus.AVAILABLE;
 }
 
+export const UNIT_FINISHING_VALUES = ["ROUGH", "WHITE_BOX", "FINISHED", "FURNISHED"] as const;
+export type UnitFinishing = (typeof UNIT_FINISHING_VALUES)[number];
+
+export const UNIT_VIEW_VALUES = ["MOUNTAINS", "CITY", "PARK", "COURTYARD", "STREET", "WATER"] as const;
+export type UnitView = (typeof UNIT_VIEW_VALUES)[number];
+
 export type Unit = {
     id: string;
     number: string;
@@ -98,6 +104,16 @@ export type Unit = {
 
     area: string;
     price: string;
+
+    // The unit card's details (decimals arrive as strings).
+    finishing?: UnitFinishing | null;
+    views?: UnitView[];
+    ceilingHeight?: string | null;
+    balconyArea?: string | null;
+    cadastralNumber?: string | null;
+    layoutId?: string | null;
+    /** On the full unit (GET /units/:id) and the chessboard. */
+    layout?: { id: string; name: string; hasImage?: boolean } | null;
 
     floorId: string;
 
