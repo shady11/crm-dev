@@ -9,10 +9,14 @@ export function getNotificationsSocket(): Socket | null {
 
     if (socket?.connected) return socket;
 
-    const apiOrigin = new URL(import.meta.env.VITE_API_URL).origin;
+    // VITE_API_URL may be relative ("/api", behind the production nginx
+    // proxy) or a full URL on another origin.
+    const apiOrigin = new URL(import.meta.env.VITE_API_URL, window.location.origin).origin;
 
     socket = io(`${apiOrigin}/notifications`, {
-        auth: { token },
+        // Read on every (re)connect, so a reconnect after the token was
+        // refreshed doesn't present the old, expired one.
+        auth: (cb) => cb({ token: authStorage.getToken() }),
         transports: ["websocket"],
     });
 

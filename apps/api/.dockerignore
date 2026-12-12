@@ -6,3 +6,5 @@ src/generated
 .env
 .env.*
 !.env.example
+Dockerfile*
+test

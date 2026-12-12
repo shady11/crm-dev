@@ -1,4 +1,10 @@
-import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import * as Handlebars from 'handlebars';
 
 import { PrismaService } from '@/database/prisma.service';
@@ -62,14 +68,29 @@ export const REMINDER_SELECT = {
   sentAt: true,
   taskId: true,
   sentBy: { select: { id: true, fullName: true } },
-  recipientClient: { select: { id: true, fullName: true, phone: true, whatsapp: true, email: true } },
+  recipientClient: {
+    select: {
+      id: true,
+      fullName: true,
+      phone: true,
+      whatsapp: true,
+      email: true,
+    },
+  },
   paymentSchedule: {
     select: {
       id: true,
       amount: true,
       dueDate: true,
       status: true,
-      deal: { select: { id: true, dealNumber: true, managerId: true, manager: { select: { id: true, fullName: true } } } },
+      deal: {
+        select: {
+          id: true,
+          dealNumber: true,
+          managerId: true,
+          manager: { select: { id: true, fullName: true } },
+        },
+      },
     },
   },
 } satisfies Prisma.OutboundMessageSelect;
@@ -90,7 +111,9 @@ export class OutboundMessageService {
    * launch — and the reminder waits for the manager. SMS is never picked:
    * no gateway has been chosen for it.
    */
-  private automaticChannel(client: ReminderClient): { channel: OutboundChannel; to: string } | null {
+  private automaticChannel(
+    client: ReminderClient,
+  ): { channel: OutboundChannel; to: string } | null {
     if (client.whatsapp && this.provider.supports(OutboundChannel.WHATSAPP)) {
       return { channel: OutboundChannel.WHATSAPP, to: client.whatsapp };
     }
@@ -107,10 +130,13 @@ export class OutboundMessageService {
    * reached the client until they mark it sent.
    */
   async sendReminder(params: SendReminderParams) {
-    const templates = REMINDER_TEMPLATES[reminderLanguage(params.companyLocale)];
+    const templates =
+      REMINDER_TEMPLATES[reminderLanguage(params.companyLocale)];
     const template = templates[params.templateKey];
     if (!template) {
-      throw new Error(`No reminder template registered for key "${params.templateKey}"`);
+      throw new Error(
+        `No reminder template registered for key "${params.templateKey}"`,
+      );
     }
 
     const context = buildReminderContext({
@@ -178,7 +204,10 @@ export class OutboundMessageService {
    * schedule today? Mirrors NotificationsCronService.notifyOnce's
    * lookback-query convention rather than a separate flag column.
    */
-  async alreadySentToday(scheduleId: string, templateKey: string): Promise<boolean> {
+  async alreadySentToday(
+    scheduleId: string,
+    templateKey: string,
+  ): Promise<boolean> {
     const startOfToday = new Date();
     startOfToday.setHours(0, 0, 0, 0);
 
@@ -214,11 +243,14 @@ export class OutboundMessageService {
 
   /** The reminders the caller may see: their company's, and their branch's if branch-scoped. */
   private scope(user: AuthUser): Prisma.OutboundMessageWhereInput {
-    if (!user.companyId) throw new ForbiddenException('User does not belong to a company');
+    if (!user.companyId)
+      throw new ForbiddenException('User does not belong to a company');
     return {
       companyId: user.companyId,
       paymentScheduleId: { not: null },
-      ...(user.isBranchScoped ? { paymentSchedule: { deal: { branchId: user.branchId } } } : {}),
+      ...(user.isBranchScoped
+        ? { paymentSchedule: { deal: { branchId: user.branchId } } }
+        : {}),
     };
   }
 
@@ -239,7 +271,8 @@ export class OutboundMessageService {
       });
     }
 
-    const ownOnly = user.isBranchScoped && !user.permissions?.includes('deals.reassign');
+    const ownOnly =
+      user.isBranchScoped && !user.permissions?.includes('deals.reassign');
     return this.prisma.outboundMessage.findMany({
       where: {
         AND: [
@@ -249,7 +282,10 @@ export class OutboundMessageService {
             paymentSchedule: {
               status: { in: UNPAID },
               deletedAt: null,
-              deal: { deletedAt: null, ...(ownOnly ? { managerId: user.id } : {}) },
+              deal: {
+                deletedAt: null,
+                ...(ownOnly ? { managerId: user.id } : {}),
+              },
             },
           },
         ],
@@ -293,7 +329,11 @@ export class OutboundMessageService {
       reminder.status === OutboundMessageStatus.AWAITING_MANAGER ||
       reminder.status === OutboundMessageStatus.SKIPPED ||
       reminder.status === OutboundMessageStatus.FAILED
-        ? await this.prisma.outboundMessage.update({ where: { id }, data: sent, select: REMINDER_SELECT })
+        ? await this.prisma.outboundMessage.update({
+            where: { id },
+            data: sent,
+            select: REMINDER_SELECT,
+          })
         : await this.prisma.outboundMessage.create({
             data: {
               companyId: reminder.companyId,

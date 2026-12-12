@@ -1,7 +1,7 @@
-import { IsEnum } from "class-validator";
-import { UnitStatus } from "@/generated/prisma/enums";
+import { IsEnum } from 'class-validator';
+import { UnitStatus } from '@/generated/prisma/enums';
 
 export class UpdateUnitStatusDto {
-    @IsEnum(UnitStatus)
-    status!: UnitStatus;
+  @IsEnum(UnitStatus)
+  status!: UnitStatus;
 }

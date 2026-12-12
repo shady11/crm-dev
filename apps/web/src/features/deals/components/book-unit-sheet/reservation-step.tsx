@@ -19,7 +19,7 @@ import {TriangleAlertIcon} from "lucide-react";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {getDiscountApprovers} from "@/features/deals/api/deals.api.ts";
 import {FINANCING_TYPE_LABEL_KEYS} from "@/features/deals/types/deal.types.ts";
-import {PAYMENT_METHOD_LABEL_KEYS} from "@/features/deals/components/deal-details/deal-payments-history-card.tsx";
+import {PAYMENT_METHOD_LABEL_KEYS} from "@/features/payments/utils/payment-labels.ts";
 
 const FINANCING_TYPES = ["CASH", "INSTALLMENT", "MORTGAGE"] as const;
 const PAYMENT_METHODS = ["CASH", "BANK_TRANSFER", "MBANK", "OPTIMA", "ELKART", "OTHER"] as const;

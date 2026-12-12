@@ -4,6 +4,6 @@ import { EntrancesController } from './entrances.controller';
 
 @Module({
   providers: [EntrancesService],
-  controllers: [EntrancesController]
+  controllers: [EntrancesController],
 })
 export class EntrancesModule {}

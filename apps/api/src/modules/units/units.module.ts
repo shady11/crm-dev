@@ -9,6 +9,6 @@ import { RbacModule } from '@/modules/rbac/rbac.module';
 @Module({
   imports: [NotificationsModule, RbacModule],
   providers: [UnitsService, UnitsImportService, UnitPriceRequestsService],
-  controllers: [UnitsController]
+  controllers: [UnitsController],
 })
 export class UnitsModule {}

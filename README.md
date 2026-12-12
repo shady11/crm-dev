@@ -42,3 +42,22 @@ Dependencies are installed inside the containers (named volumes), and are
 reinstalled automatically when a `package-lock.json` changes. Host ports can be
 changed with `DB_PORT`, `API_PORT` and `WEB_PORT` (e.g. in a root `.env` file);
 if you change `API_PORT` or `WEB_PORT`, also set `VITE_API_URL` / `FRONTEND_URL` to match.
+
+## Production with Docker
+
+`docker-compose.prod.yml` builds production images (`apps/api/Dockerfile`,
+`apps/web/Dockerfile`) and runs PostgreSQL, the API and the web app. Only the
+web container is published: nginx serves the built app and proxies `/api` and
+the notifications WebSocket to the API, so the browser sees a single origin and
+the same image works under any domain or office IP.
+
+```bash
+cp .env.prod.example .env.prod      # fill in passwords, JWT_SECRET, FRONTEND_URL
+docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
+docker compose -f docker-compose.prod.yml --env-file .env.prod exec api npm run provision:super-admin
+```
+
+Migrations run on every API start. Uploaded documents live in the `uploads`
+volume, the database in `db-data`. For HTTPS, put a TLS-terminating proxy in
+front of the web container and list the HTTPS address in `FRONTEND_URL`.
+

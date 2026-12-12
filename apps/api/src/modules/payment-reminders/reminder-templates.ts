@@ -11,7 +11,10 @@
  */
 export type ReminderLanguage = 'ru' | 'ky' | 'en';
 
-export const REMINDER_TEMPLATES: Record<ReminderLanguage, Record<string, string>> = {
+export const REMINDER_TEMPLATES: Record<
+  ReminderLanguage,
+  Record<string, string>
+> = {
   ru: {
     payment_due_soon:
       'Здравствуйте, {{client.fullName}}! Напоминаем: {{schedule.dueDateText}} наступает срок оплаты {{schedule.amountText}} по договору {{deal.dealNumber}}. — {{company.name}}',
@@ -51,7 +54,9 @@ export const REMINDER_TEMPLATES: Record<ReminderLanguage, Record<string, string>
 };
 
 /** "ru-RU" → "ru"; anything unknown → Russian, the pilot market's language. */
-export function reminderLanguage(locale: string | null | undefined): ReminderLanguage {
+export function reminderLanguage(
+  locale: string | null | undefined,
+): ReminderLanguage {
   const language = (locale ?? '').slice(0, 2).toLowerCase();
   return language === 'ky' || language === 'en' ? language : 'ru';
 }

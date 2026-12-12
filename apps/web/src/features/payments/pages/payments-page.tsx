@@ -19,7 +19,7 @@ import {DateField} from "@/components/shared/date-field.tsx";
 import {BranchFilterSelect} from "@/features/branches/components/branch-filter-select";
 import {useProjectsFilter} from "@/features/projects/hooks/use-projects-filter.ts";
 import {DealsPagination} from "@/features/deals/components/deals-pagination.tsx";
-import {PAYMENT_METHOD_LABEL_KEYS, PAYMENT_TYPE_LABEL_KEYS} from "@/features/deals/components/deal-details/deal-payments-history-card.tsx";
+import {PAYMENT_METHOD_LABEL_KEYS, PAYMENT_TYPE_LABEL_KEYS} from "@/features/payments/utils/payment-labels.ts";
 import type {PaymentMethod, PaymentType} from "@/features/deals/api/deals.api";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {useDebouncedValue} from "@/hooks/use-debounced-value.ts";

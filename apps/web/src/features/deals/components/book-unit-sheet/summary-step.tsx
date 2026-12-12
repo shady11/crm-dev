@@ -9,7 +9,7 @@ import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters
 import {useTranslation} from "react-i18next";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {FINANCING_TYPE_LABEL_KEYS} from "@/features/deals/types/deal.types.ts";
-import {PAYMENT_METHOD_LABEL_KEYS} from "@/features/deals/components/deal-details/deal-payments-history-card.tsx";
+import {PAYMENT_METHOD_LABEL_KEYS} from "@/features/payments/utils/payment-labels.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
 
 interface SummaryStepProps {

@@ -38,6 +38,10 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      # Errors fail the job (formatting included); warnings stay visible.
+      - name: Lint
+        run: npm run lint:check
+
       - name: Test
         run: npm test
 
@@ -60,6 +64,13 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
 
       - run: npm ci
+
+      # Errors fail the job; warnings stay visible in the log.
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
 
       # `vite build` runs `tsc -b` first, so this covers typechecking too.
       - name: Build

@@ -1,7 +1,7 @@
-import {ConflictException} from '@nestjs/common';
+import { ConflictException } from '@nestjs/common';
 
 export class PaymentScheduleAlreadyGeneratedException extends ConflictException {
-    constructor() {
-        super('Payment schedule has already been generated.');
-    }
+  constructor() {
+    super('Payment schedule has already been generated.');
+  }
 }

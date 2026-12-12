@@ -47,3 +47,8 @@ export async function changeOwnPassword(payload: ChangeOwnPasswordPayload) {
     const response = await api.patch<{accessToken: string}>("/auth/me/password", payload);
     return response.data;
 }
+// Swaps the current token for a fresh one in the same session.
+export async function refreshToken() {
+    const response = await api.post<{accessToken: string}>("/auth/refresh");
+    return response.data;
+}

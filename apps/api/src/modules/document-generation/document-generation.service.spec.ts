@@ -1,7 +1,14 @@
 import { DocumentGenerationService } from './document-generation.service';
-import { DocumentOwnerType, DocumentType, Prisma } from '@/generated/prisma/client';
+import {
+  DocumentOwnerType,
+  DocumentType,
+  Prisma,
+} from '@/generated/prisma/client';
 import { buildReceiptContext } from './template-context.builder';
-import { TemplateRenderFailedException, UnsupportedDocumentTypeException } from './exceptions';
+import {
+  TemplateRenderFailedException,
+  UnsupportedDocumentTypeException,
+} from './exceptions';
 import { renderHtmlToPdf } from './pdf-renderer';
 
 jest.mock('./pdf-renderer', () => ({
@@ -226,7 +233,9 @@ describe('DocumentGenerationService', () => {
       expect.any(Buffer),
     );
     expect(prisma.document.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ path: 'company-1/generated.pdf' }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({ path: 'company-1/generated.pdf' }),
+      }),
     );
   });
 
@@ -241,7 +250,11 @@ describe('DocumentGenerationService', () => {
     });
 
     expect(prisma.document.create).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ originalName: 'reservation-2026-0001.pdf' }) }),
+      expect.objectContaining({
+        data: expect.objectContaining({
+          originalName: 'reservation-2026-0001.pdf',
+        }),
+      }),
     );
   });
 
@@ -282,50 +295,150 @@ describe('DocumentGenerationService', () => {
 });
 
 describe('buildReceiptContext', () => {
-    const day = (d: string) => new Date(`${d}T00:00:00.000Z`);
-    const pay = (id: string, amount: number, paidAt: string, created = '2026-01-01T10:00:00.000Z') =>
-        ({id, amount: new Prisma.Decimal(amount), paidAt: day(paidAt), createdAt: new Date(created)});
+  const day = (d: string) => new Date(`${d}T00:00:00.000Z`);
+  const pay = (
+    id: string,
+    amount: number,
+    paidAt: string,
+    created = '2026-01-01T10:00:00.000Z',
+  ) => ({
+    id,
+    amount: new Prisma.Decimal(amount),
+    paidAt: day(paidAt),
+    createdAt: new Date(created),
+  });
 
-    const deal = {
-        dealNumber: 'D-2026-0001', status: 'ACTIVE', financingType: null, listPrice: new Prisma.Decimal(10000),
-        salePrice: new Prisma.Decimal(10000), discountAmount: null, discountPercent: null, deposit: null,
-        reservedAt: null, reservationExpiresAt: null, contractNumber: 'CN-1', contractDate: day('2026-01-01'), note: null,
-        client: {fullName: 'Aibek Asanov', phone: '+996555000000', email: null, passport: 'AN1', pin: '2', address: null},
-        unit: {number: '101', type: 'APARTMENT', rooms: 2, area: new Prisma.Decimal(50), block: {name: 'A'}, entrance: {name: '1'}, floor: {number: 1}},
-        project: {name: 'Orion'}, manager: null, paymentSchedules: [],
-        payments: [pay('p1', 3000, '2026-01-05'), pay('p2', 2000, '2026-02-05'), pay('p3', 1000, '2026-03-05')],
+  const deal = {
+    dealNumber: 'D-2026-0001',
+    status: 'ACTIVE',
+    financingType: null,
+    listPrice: new Prisma.Decimal(10000),
+    salePrice: new Prisma.Decimal(10000),
+    discountAmount: null,
+    discountPercent: null,
+    deposit: null,
+    reservedAt: null,
+    reservationExpiresAt: null,
+    contractNumber: 'CN-1',
+    contractDate: day('2026-01-01'),
+    note: null,
+    client: {
+      fullName: 'Aibek Asanov',
+      phone: '+996555000000',
+      email: null,
+      passport: 'AN1',
+      pin: '2',
+      address: null,
+    },
+    unit: {
+      number: '101',
+      type: 'APARTMENT',
+      rooms: 2,
+      area: new Prisma.Decimal(50),
+      block: { name: 'A' },
+      entrance: { name: '1' },
+      floor: { number: 1 },
+    },
+    project: { name: 'Orion' },
+    manager: null,
+    paymentSchedules: [],
+    payments: [
+      pay('p1', 3000, '2026-01-05'),
+      pay('p2', 2000, '2026-02-05'),
+      pay('p3', 1000, '2026-03-05'),
+    ],
+  };
+  const company = {
+    name: 'Kerege',
+    legalName: 'Kerege LLC',
+    address: null,
+    phone: null,
+    taxId: null,
+    signatoryName: null,
+    signatoryTitle: null,
+    currency: 'KGS',
+  };
+
+  it('prints the payment and the balance as it stood that day', () => {
+    const payment = {
+      ...pay('p2', 2000, '2026-02-05'),
+      receiptNumber: 'R-2026-0002',
+      paymentMethod: 'BANK_TRANSFER',
+      paymentType: 'INSTALLMENT',
+      reference: 'TX-9',
+      note: null,
+      user: { fullName: 'Nurgul Baktybekova' },
     };
-    const company = {name: 'Kerege', legalName: 'Kerege LLC', address: null, phone: null, taxId: null, signatoryName: null, signatoryTitle: null, currency: 'KGS'};
 
-    it('prints the payment and the balance as it stood that day', () => {
-        const payment = {...pay('p2', 2000, '2026-02-05'), receiptNumber: 'R-2026-0002', paymentMethod: 'BANK_TRANSFER', paymentType: 'INSTALLMENT', reference: 'TX-9', note: null, user: {fullName: 'Nurgul Baktybekova'}};
+    const context = buildReceiptContext(
+      deal as any,
+      company as any,
+      payment as any,
+    );
 
-        const context = buildReceiptContext(deal as any, company as any, payment as any);
+    expect(context.payment).toEqual(
+      expect.objectContaining({
+        receiptNumber: 'R-2026-0002',
+        date: '2026-02-05',
+        amount: '2,000.00 KGS',
+        method: 'Bank transfer',
+        type: 'Installment',
+        reference: 'TX-9',
+        receivedBy: 'Nurgul Baktybekova',
+      }),
+    );
+    expect(context.totals).toEqual({
+      paidToDate: '5,000.00 KGS',
+      remaining: '5,000.00 KGS',
+    });
+    expect(context.deal.contractNumber).toBe('CN-1');
+  });
 
-        expect(context.payment).toEqual(expect.objectContaining({
-            receiptNumber: 'R-2026-0002', date: '2026-02-05', amount: '2,000.00 KGS',
-            method: 'Bank transfer', type: 'Installment', reference: 'TX-9', receivedBy: 'Nurgul Baktybekova',
-        }));
-        expect(context.totals).toEqual({paidToDate: '5,000.00 KGS', remaining: '5,000.00 KGS'});
-        expect(context.deal.contractNumber).toBe('CN-1');
+  it('E2E-2: counts a deposit taken earlier the same day, stamped with its time of day', () => {
+    // The deposit was stored at 07:23 (time of reservation); the form's
+    // payments later that day are stored at midnight.
+    const deposit = {
+      id: 'd',
+      amount: new Prisma.Decimal(3000),
+      paidAt: new Date('2026-10-21T07:23:15.787Z'),
+      createdAt: new Date('2026-10-21T07:23:15.791Z'),
+    };
+    const first = {
+      ...pay('p1', 2000, '2026-10-21', '2026-10-21T07:32:47.551Z'),
+    };
+    const last = {
+      ...pay('p2', 5000, '2026-10-21', '2026-10-21T07:40:00.000Z'),
+    };
+    const sameDay = { ...deal, payments: [deposit, first, last] };
+    const asReceipt = (p: object, n: string) => ({
+      ...p,
+      receiptNumber: n,
+      paymentMethod: 'CASH',
+      paymentType: 'INSTALLMENT',
+      reference: null,
+      note: null,
+      user: null,
     });
 
-    it('E2E-2: counts a deposit taken earlier the same day, stamped with its time of day', () => {
-        // The deposit was stored at 07:23 (time of reservation); the form's
-        // payments later that day are stored at midnight.
-        const deposit = {id: 'd', amount: new Prisma.Decimal(3000), paidAt: new Date('2026-10-21T07:23:15.787Z'), createdAt: new Date('2026-10-21T07:23:15.791Z')};
-        const first = {...pay('p1', 2000, '2026-10-21', '2026-10-21T07:32:47.551Z')};
-        const last = {...pay('p2', 5000, '2026-10-21', '2026-10-21T07:40:00.000Z')};
-        const sameDay = {...deal, payments: [deposit, first, last]};
-        const asReceipt = (p: object, n: string) => ({...p, receiptNumber: n, paymentMethod: 'CASH', paymentType: 'INSTALLMENT', reference: null, note: null, user: null});
-
-        expect(buildReceiptContext(sameDay as any, company as any, asReceipt(first, 'R-2') as any).totals).toEqual({
-            paidToDate: '5,000.00 KGS',
-            remaining: '5,000.00 KGS',
-        });
-        expect(buildReceiptContext(sameDay as any, company as any, asReceipt(last, 'R-3') as any).totals).toEqual({
-            paidToDate: '10,000.00 KGS',
-            remaining: '0.00 KGS',
-        });
+    expect(
+      buildReceiptContext(
+        sameDay as any,
+        company as any,
+        asReceipt(first, 'R-2') as any,
+      ).totals,
+    ).toEqual({
+      paidToDate: '5,000.00 KGS',
+      remaining: '5,000.00 KGS',
     });
+    expect(
+      buildReceiptContext(
+        sameDay as any,
+        company as any,
+        asReceipt(last, 'R-3') as any,
+      ).totals,
+    ).toEqual({
+      paidToDate: '10,000.00 KGS',
+      remaining: '0.00 KGS',
+    });
+  });
 });

@@ -1,8 +1,11 @@
-import {Prisma} from "@/generated/prisma/client";
+import { Prisma } from '@/generated/prisma/client';
 
 type FieldSpec<T> =
-    | keyof T
-    | { field: keyof T; normalize: (value: unknown) => Prisma.InputJsonValue | null };
+  | keyof T
+  | {
+      field: keyof T;
+      normalize: (value: unknown) => Prisma.InputJsonValue | null;
+    };
 
 const identity = (value: unknown) => value as Prisma.InputJsonValue | null;
 
@@ -21,29 +24,43 @@ const identity = (value: unknown) => value as Prisma.InputJsonValue | null;
  * result directly as `if (changes) { ...log... }`.
  */
 export function diffChangedFields<T extends Record<string, unknown>>(
-    dto: Partial<Record<keyof T, unknown>>,
-    existing: T,
-    fields: FieldSpec<T>[],
-): Record<string, { from: Prisma.InputJsonValue | null; to: Prisma.InputJsonValue | null }> | undefined {
-    const changes: Record<string, { from: Prisma.InputJsonValue | null; to: Prisma.InputJsonValue | null }> = {};
+  dto: Partial<Record<keyof T, unknown>>,
+  existing: T,
+  fields: FieldSpec<T>[],
+):
+  | Record<
+      string,
+      { from: Prisma.InputJsonValue | null; to: Prisma.InputJsonValue | null }
+    >
+  | undefined {
+  const changes: Record<
+    string,
+    { from: Prisma.InputJsonValue | null; to: Prisma.InputJsonValue | null }
+  > = {};
 
-    for (const spec of fields) {
-        const isSpec = typeof spec === "object" && spec !== null;
-        const field = isSpec ? (spec as { field: keyof T }).field : (spec as keyof T);
-        const normalize = isSpec
-            ? (spec as { normalize: (value: unknown) => Prisma.InputJsonValue | null }).normalize
-            : identity;
+  for (const spec of fields) {
+    const isSpec = typeof spec === 'object' && spec !== null;
+    const field = isSpec
+      ? (spec as { field: keyof T }).field
+      : (spec as keyof T);
+    const normalize = isSpec
+      ? (
+          spec as {
+            normalize: (value: unknown) => Prisma.InputJsonValue | null;
+          }
+        ).normalize
+      : identity;
 
-        const rawNext = dto[field];
-        if (rawNext === undefined) continue;
+    const rawNext = dto[field];
+    if (rawNext === undefined) continue;
 
-        const next = normalize(rawNext);
-        const prev = normalize(existing[field]);
+    const next = normalize(rawNext);
+    const prev = normalize(existing[field]);
 
-        if (next !== prev) {
-            changes[field as string] = { from: prev, to: next };
-        }
+    if (next !== prev) {
+      changes[field as string] = { from: prev, to: next };
     }
+  }
 
-    return Object.keys(changes).length > 0 ? changes : undefined;
+  return Object.keys(changes).length > 0 ? changes : undefined;
 }

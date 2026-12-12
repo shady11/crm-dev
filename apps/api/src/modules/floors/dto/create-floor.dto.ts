@@ -1,16 +1,12 @@
-import {
-    IsInt,
-    IsOptional,
-    Min,
-} from "class-validator";
+import { IsInt, IsOptional, Min } from 'class-validator';
 
 export class CreateFloorDto {
-    @IsInt()
-    @Min(-10)
-    number!: number;
+  @IsInt()
+  @Min(-10)
+  number!: number;
 
-    @IsOptional()
-    @IsInt()
-    @Min(0)
-    order?: number;
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  order?: number;
 }

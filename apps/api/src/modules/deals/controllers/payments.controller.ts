@@ -21,7 +21,7 @@ import {
   PaymentRegisterQueryDto,
   ReceivablesQueryDto,
 } from '../dto/payments/payment-register-query.dto';
-import {RequireFeature} from '@/modules/plans/plan-feature.guard';
+import { RequireFeature } from '@/modules/plans/plan-feature.guard';
 
 const XLSX_CONTENT_TYPE =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -50,7 +50,11 @@ export class PaymentsController {
     @Res({ passthrough: true }) res: Response,
     @Headers('accept-language') acceptLanguage?: string,
   ) {
-    const buffer = await this.register.exportXlsx(user, query, exportLanguage(acceptLanguage, user.company?.locale));
+    const buffer = await this.register.exportXlsx(
+      user,
+      query,
+      exportLanguage(acceptLanguage, user.company?.locale),
+    );
     const period =
       [query.from, query.to].filter(Boolean).join('_') ||
       new Date().toISOString().slice(0, 10);
@@ -69,7 +73,11 @@ export class PaymentsController {
     @Res({ passthrough: true }) res: Response,
     @Headers('accept-language') acceptLanguage?: string,
   ) {
-    const buffer = await this.register.exportReceivablesXlsx(user, query, exportLanguage(acceptLanguage, user.company?.locale));
+    const buffer = await this.register.exportReceivablesXlsx(
+      user,
+      query,
+      exportLanguage(acceptLanguage, user.company?.locale),
+    );
     res.set({
       'Content-Type': XLSX_CONTENT_TYPE,
       'Content-Disposition': `attachment; filename="receivables-${new Date().toISOString().slice(0, 10)}.xlsx"`,
