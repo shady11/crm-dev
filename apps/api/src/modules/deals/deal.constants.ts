@@ -120,7 +120,12 @@ export const DEAL_DETAILS_INCLUDE = {
   project: true,
 
   unit: {
-    include: { block: true, entrance: true, floor: true },
+    include: {
+      block: true,
+      entrance: true,
+      floor: true,
+      layout: { select: { name: true } },
+    },
   },
 
   payments: {

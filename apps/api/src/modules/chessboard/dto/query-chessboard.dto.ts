@@ -7,7 +7,12 @@ import {
   Min,
 } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { UnitStatus, UnitType } from '@/generated/prisma/enums';
+import {
+  UnitFinishing,
+  UnitStatus,
+  UnitType,
+  UnitView,
+} from '@/generated/prisma/enums';
 
 export class QueryChessboardDto {
   @IsOptional()
@@ -31,6 +36,14 @@ export class QueryChessboardDto {
   @IsInt()
   @Min(0)
   rooms?: number;
+
+  @IsOptional()
+  @IsEnum(UnitFinishing)
+  finishing?: UnitFinishing;
+
+  @IsOptional()
+  @IsEnum(UnitView)
+  view?: UnitView;
 
   @IsOptional()
   @Transform(({ value }) => Number(value))

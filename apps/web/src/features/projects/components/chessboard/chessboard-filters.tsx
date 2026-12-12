@@ -10,8 +10,12 @@ import {
     UNIT_STATUS_VALUES,
     UNIT_TYPE_LABEL_KEYS,
     UNIT_TYPE_VALUES,
+    UNIT_FINISHING_VALUES,
+    UNIT_VIEW_VALUES,
+    type UnitFinishing,
     type UnitStatus,
     type UnitType,
+    type UnitView,
 } from "@/features/units/types/unit.types";
 import {Status} from "@/components/ui/status.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
@@ -22,6 +26,8 @@ import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters
 export interface Filters {
     status: UnitStatus | "all";
     type: UnitType | "all";
+    finishing: UnitFinishing | "all";
+    view: UnitView | "all";
     rooms: string;
     areaMin: string;
     areaMax: string;
@@ -94,6 +100,14 @@ export function ChessboardFilters({
         ],
     });
 
+    const finishingCollection = createListCollection({
+        items: UNIT_FINISHING_VALUES.map((finishing) => ({label: t(`finishing.${finishing}`), value: finishing})),
+    });
+
+    const viewCollection = createListCollection({
+        items: UNIT_VIEW_VALUES.map((view) => ({label: t(`view.${view}`), value: view})),
+    });
+
     const statusCollection = createListCollection({
         items: [
             ...UNIT_STATUS_VALUES.map((status) => ({
@@ -108,7 +122,7 @@ export function ChessboardFilters({
         // sit in the header row above, with the block and entrance.
         <div>
             <FieldGroup>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-7">
                     {/* Status Select */}
                     <Field>
                         <Select
@@ -159,6 +173,45 @@ export function ChessboardFilters({
                                     <SelectItem key={type.value} item={type}>
                                         {type.label}
                                     </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </Field>
+
+                    {/* Finishing and view: what buyers ask about first. */}
+                    <Field>
+                        <Select
+                            collection={finishingCollection}
+                            value={[filters.finishing]}
+                            onValueChange={(details) =>
+                                onFiltersChange({...filters, finishing: (details.value[0] ?? "all") as UnitFinishing | "all"})
+                            }
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder={t("details.finishing")} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {finishingCollection.items.map((item) => (
+                                    <SelectItem key={item.value} item={item}>{item.label}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </Field>
+
+                    <Field>
+                        <Select
+                            collection={viewCollection}
+                            value={[filters.view]}
+                            onValueChange={(details) =>
+                                onFiltersChange({...filters, view: (details.value[0] ?? "all") as UnitView | "all"})
+                            }
+                        >
+                            <SelectTrigger className="w-full">
+                                <SelectValue placeholder={t("details.views")} />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {viewCollection.items.map((item) => (
+                                    <SelectItem key={item.value} item={item}>{item.label}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>

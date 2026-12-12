@@ -1,0 +1,27 @@
+// A floor plan shared by the units built to it ("2A", "3-room corner"). A
+// project usually has a few dozen layouts for hundreds of units, so the
+// image is uploaded once and units point at it.
+model UnitLayout {
+  id String @id @default(uuid())
+
+  name String
+
+  // The plan image in file storage (key from FileStorageProvider.save).
+  imagePath     String?
+  imageMimeType String?
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  units Unit[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([projectId])
+  @@index([companyId])
+}

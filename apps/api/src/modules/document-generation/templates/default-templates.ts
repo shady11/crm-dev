@@ -59,6 +59,8 @@ type Words = {
   type: string;
   rooms: string;
   area: string;
+  finishing: string;
+  cadastralNumber: string;
   listPrice: string;
   discount: string;
   salePrice: string;
@@ -154,6 +156,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
     type: 'Type',
     rooms: 'Rooms',
     area: 'Area',
+    finishing: 'Finishing',
+    cadastralNumber: 'Cadastral number',
     listPrice: 'List price',
     discount: 'Discount',
     salePrice: 'Sale price',
@@ -259,6 +263,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
     type: 'Тип',
     rooms: 'Комнат',
     area: 'Площадь',
+    finishing: 'Отделка',
+    cadastralNumber: 'Кадастровый номер',
     listPrice: 'Цена по прайсу',
     discount: 'Скидка',
     salePrice: 'Цена продажи',
@@ -365,6 +371,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
     type: 'Түрү',
     rooms: 'Бөлмөлөр',
     area: 'Аянты',
+    finishing: 'Жасалгалоо',
+    cadastralNumber: 'Кадастрдык номер',
     listPrice: 'Прайс боюнча баасы',
     discount: 'Арзандатуу',
     salePrice: 'Сатуу баасы',
@@ -565,6 +573,8 @@ function contractTemplate(w: Words): string {
       <td>{{unit.area}} ${w.sqm}</td>
     </tr>
   </table>
+  {{#if unit.finishing}}<p class="clause">${w.finishing}: {{unit.finishing}}</p>{{/if}}
+  {{#if unit.cadastralNumber}}<p class="clause">${w.cadastralNumber}: {{unit.cadastralNumber}}</p>{{/if}}
 
   <h2>2. ${c.priceAndPayment}</h2>
   <div class="totals">

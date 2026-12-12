@@ -49,6 +49,8 @@ export const UNITS = {
   exports: [7],
   isolation: [8],
   repricing: [9, 10],
+  // Only its card details change, which nothing else here reads.
+  card: [10],
 } as const;
 
 export const BETA = {

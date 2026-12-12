@@ -273,6 +273,8 @@ describe('ChessboardService.getProjectChessboard', () => {
       type: UnitType.APARTMENT,
       status: UnitStatus.AVAILABLE,
       rooms: null,
+      finishing: null,
+      view: null,
       areaMin: null,
       areaMax: null,
       priceMin: null,

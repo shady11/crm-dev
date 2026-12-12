@@ -49,6 +49,12 @@ const COLUMN_NAMES: Record<(typeof IMPORT_FIELDS)[number], string[]> = {
     price: ["Price", "Цена", "Баа"],
     type: ["Type", "Тип", "Түрү"],
     rooms: ["Rooms", "Комнаты", "Бөлмөлөр"],
+    layout: ["Layout", "Планировка", "Пландоо"],
+    finishing: ["Finishing", "Отделка", "Жасалгалоо"],
+    views: ["View", "Вид", "Көрүнүш"],
+    ceilingHeight: ["Ceiling height", "Высота потолков", "Шыптын бийиктиги"],
+    balconyArea: ["Balcony area", "Площадь балкона", "Балкондун аянты"],
+    cadastralNumber: ["Cadastral number", "Кадастровый номер", "Кадастрдык номер"],
 };
 
 function fileErrorOf(error: unknown): ImportFileError | null {
@@ -188,6 +194,11 @@ export function ImportUnitsButton({projectId}: Props) {
                                         label={t("import.preview.newBlocks", {blocks: (preview.newBlocks ?? []).join(", ")})}
                                         hidden={!preview.newBlocks?.length}
                                     />
+                                    <SummaryItem
+                                        label={t("import.preview.newLayouts", {layouts: (preview.newLayouts ?? []).join(", ")})}
+                                        hidden={!preview.newLayouts?.length}
+                                    />
+                                    <SummaryItem label={t("import.preview.willUpdateDetails", {count: preview.detailsUpdated})} hidden={!preview.detailsUpdated} />
                                     <SummaryItem label={t("import.preview.willUpdatePrices", {count: preview.pricesUpdated})} hidden={!preview.pricesUpdated} tone="warning" />
                                     <SummaryItem label={t("import.preview.willRequestPrices", {count: preview.pricesRequested})} hidden={!preview.pricesRequested} tone="warning" />
                                     <SummaryItem label={t("import.result.unchanged", {count: preview.unchanged})} hidden={!preview.unchanged} />
@@ -262,7 +273,7 @@ export function ImportUnitsButton({projectId}: Props) {
                                 </Button>
                                 <Button
                                     onClick={confirmImport}
-                                    disabled={importMutation.isPending || preview.created + (preview.priceChanges?.length ?? 0) === 0}
+                                    disabled={importMutation.isPending || preview.created + (preview.priceChanges?.length ?? 0) + preview.detailsUpdated === 0}
                                     isLoading={importMutation.isPending}
                                 >
                                     {t("import.preview.confirm")}
@@ -277,6 +288,7 @@ export function ImportUnitsButton({projectId}: Props) {
                             <DialogBody className="space-y-4">
                                 <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
                                     <SummaryItem label={t("import.result.created", {count: result.created})} />
+                                    <SummaryItem label={t("import.result.detailsUpdated", {count: result.detailsUpdated})} hidden={!result.detailsUpdated} />
                                     <SummaryItem label={t("import.result.pricesUpdated", {count: result.pricesUpdated})} hidden={!result.pricesUpdated} />
                                     <SummaryItem label={t("import.result.pricesRequested", {count: result.pricesRequested})} hidden={!result.pricesRequested} />
                                     <SummaryItem label={t("import.result.unchanged", {count: result.unchanged})} hidden={!result.unchanged} />

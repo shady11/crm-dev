@@ -68,6 +68,12 @@ export interface TemplateContext {
     blockName: string;
     entranceName: string;
     floorNumber: string;
+    layout: string;
+    finishing: string;
+    views: string;
+    ceilingHeight: string;
+    balconyArea: string;
+    cadastralNumber: string;
   };
   manager: {
     fullName: string;
@@ -153,6 +159,12 @@ export function buildTemplateContext(
       blockName: deal.unit.block.name,
       entranceName: deal.unit.entrance.name,
       floorNumber: String(deal.unit.floor.number),
+      layout: deal.unit.layout?.name ?? '',
+      finishing: f.finishing(deal.unit.finishing),
+      views: f.views(deal.unit.views),
+      ceilingHeight: f.number(deal.unit.ceilingHeight),
+      balconyArea: f.number(deal.unit.balconyArea),
+      cadastralNumber: deal.unit.cadastralNumber ?? '',
     },
     manager: {
       fullName: deal.manager?.fullName ?? '',

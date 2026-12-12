@@ -3,6 +3,7 @@ import {
     type Unit,
     UNIT_TYPE_LABEL_KEYS
 } from "@/features/units/types/unit.types.ts";
+import {UnitLayoutImage} from "@/features/units/components/unit-layout-image.tsx";
 import type {Floor} from "@/features/floors/types/floor.types.ts";
 import {useTranslation} from "react-i18next";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
@@ -18,7 +19,8 @@ export const UnitOverview = ({
                                  floor,
                              }: UnitOverviewProps) => {
     const { t } = useTranslation("units");
-    const { formatPricePerSqm, formatArea } = useCompanyFormatters();
+    const { formatPricePerSqm, formatArea, formatNumber } = useCompanyFormatters();
+    const views = (unit.views ?? []).map((view) => t(`view.${view}`)).join(", ");
 
     const pricePerSqM =
         parseFloat(unit.area) > 0
@@ -26,6 +28,8 @@ export const UnitOverview = ({
             : 0;
 
     return (
+        <div className="space-y-4">
+        {unit.layout && <UnitLayoutImage layout={unit.layout} />}
         <div className="border border-secondary rounded-lg px-4 py-2">
             <DataList className="divide-y">
                 <DataListItem>
@@ -52,7 +56,45 @@ export const UnitOverview = ({
                     <DataListItemLabel>{t("overview.pricePerSqmLabel")}</DataListItemLabel>
                     <DataListItemValue>{formatPricePerSqm(pricePerSqM)}</DataListItemValue>
                 </DataListItem>
+                {/* The card's details, where filled in. */}
+                {unit.layout && (
+                    <DataListItem>
+                        <DataListItemLabel>{t("details.layout")}</DataListItemLabel>
+                        <DataListItemValue>{unit.layout.name}</DataListItemValue>
+                    </DataListItem>
+                )}
+                {unit.finishing && (
+                    <DataListItem>
+                        <DataListItemLabel>{t("details.finishing")}</DataListItemLabel>
+                        <DataListItemValue>{t(`finishing.${unit.finishing}`)}</DataListItemValue>
+                    </DataListItem>
+                )}
+                {views && (
+                    <DataListItem>
+                        <DataListItemLabel>{t("details.views")}</DataListItemLabel>
+                        <DataListItemValue>{views}</DataListItemValue>
+                    </DataListItem>
+                )}
+                {unit.ceilingHeight != null && (
+                    <DataListItem>
+                        <DataListItemLabel>{t("details.ceilingHeight")}</DataListItemLabel>
+                        <DataListItemValue>{t("details.metres", {value: formatNumber(Number(unit.ceilingHeight))})}</DataListItemValue>
+                    </DataListItem>
+                )}
+                {unit.balconyArea != null && (
+                    <DataListItem>
+                        <DataListItemLabel>{t("details.balconyArea")}</DataListItemLabel>
+                        <DataListItemValue>{formatArea(unit.balconyArea)}</DataListItemValue>
+                    </DataListItem>
+                )}
+                {unit.cadastralNumber && (
+                    <DataListItem>
+                        <DataListItemLabel>{t("details.cadastralNumber")}</DataListItemLabel>
+                        <DataListItemValue>{unit.cadastralNumber}</DataListItemValue>
+                    </DataListItem>
+                )}
             </DataList>
+        </div>
         </div>
     );
 }

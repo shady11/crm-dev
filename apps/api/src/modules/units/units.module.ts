@@ -6,15 +6,19 @@ import { UnitPriceRequestsService } from './unit-price-requests.service';
 import { UnitsRepricingService } from './units-repricing.service';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { RbacModule } from '@/modules/rbac/rbac.module';
+import { FileStorageModule } from '@/modules/documents/storage/file-storage.module';
+import { UnitLayoutsService } from './layouts/unit-layouts.service';
+import { UnitLayoutsController } from './layouts/unit-layouts.controller';
 
 @Module({
-  imports: [NotificationsModule, RbacModule],
+  imports: [NotificationsModule, RbacModule, FileStorageModule],
   providers: [
     UnitsService,
     UnitsImportService,
     UnitPriceRequestsService,
     UnitsRepricingService,
+    UnitLayoutsService,
   ],
-  controllers: [UnitsController],
+  controllers: [UnitsController, UnitLayoutsController],
 })
 export class UnitsModule {}

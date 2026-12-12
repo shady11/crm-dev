@@ -84,6 +84,12 @@ export function sampleTemplateContext(
       blockName: 'A',
       entranceName: '1',
       floorNumber: '5',
+      layout: '2B',
+      finishing: f.finishing('WHITE_BOX'),
+      views: f.views(['MOUNTAINS', 'COURTYARD']),
+      ceilingHeight: f.number(2.8),
+      balconyArea: f.number(4.5),
+      cadastralNumber: '1-02-03-0004-0105',
     },
     manager: {
       fullName: 'Aidana Rysbekov',

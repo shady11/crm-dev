@@ -29,6 +29,7 @@ const actor = {
 /** The fields a successful import returns besides `created`. */
 const clean = {
   pricesUpdated: 0,
+  detailsUpdated: 0,
   pricesRequested: 0,
   unchanged: 0,
   keptPrices: [],
@@ -51,6 +52,8 @@ type SeedUnit = {
   blockId: string;
   price?: number;
   status?: string;
+  finishing?: string | null;
+  layoutId?: string | null;
 };
 
 function build(
@@ -59,6 +62,7 @@ function build(
     entrances?: SeedRow[];
     floors?: SeedRow[];
     units?: SeedUnit[];
+    layouts?: { id: string; name: string }[];
   } = {},
 ) {
   let idCounter = 0;
@@ -110,10 +114,19 @@ function build(
           id: u.id ?? `unit-${i}`,
           price: 50000,
           status: 'AVAILABLE',
+          views: [],
           ...u,
         })),
       ),
       update: jest.fn().mockResolvedValue({}),
+    },
+    unitLayout: {
+      findMany: jest.fn().mockResolvedValue(seed.layouts ?? []),
+      create: jest
+        .fn()
+        .mockImplementation(({ data }) =>
+          Promise.resolve({ id: `layout-${data.name}`, ...data }),
+        ),
     },
     $transaction: jest
       .fn()
@@ -855,5 +868,135 @@ describe('UnitsImportService (CA-C1)', () => {
     });
 
     void seededProject;
+  });
+
+  describe('unit card details', () => {
+    const header = [
+      'block',
+      'entrance',
+      'floor',
+      'number',
+      'area',
+      'price',
+      'планировка',
+      'отделка',
+      'вид',
+      'высота потолков',
+      'площадь балкона',
+      'кадастровый номер',
+    ];
+
+    it('fills a new unit in, creating a layout the project lacks', async () => {
+      const { service, tx, prisma } = build({
+        layouts: [{ id: 'layout-1a', name: '1A' }],
+      });
+      const file = csvFile([
+        header,
+        [
+          'A',
+          '1',
+          '5',
+          '501',
+          '45',
+          '50000',
+          '2b',
+          'ПСО',
+          'Горы; двор',
+          '2.8',
+          '4',
+          '1-02-03',
+        ],
+        ['A', '1', '5', '502', '45', '50000', '1a', '', '', '', '', ''],
+      ]);
+
+      const result = await service.importFromFile(actor, 'project-1', file);
+
+      expect(result).toEqual({ created: 2, ...clean });
+      expect(prisma.unitLayout.create).toHaveBeenCalledTimes(1);
+      expect(tx.unit.create).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          data: expect.objectContaining({
+            finishing: 'WHITE_BOX',
+            views: ['MOUNTAINS', 'COURTYARD'],
+            ceilingHeight: 2.8,
+            balconyArea: 4,
+            cadastralNumber: '1-02-03',
+            layoutId: 'layout-2b',
+          }),
+        }),
+      );
+      // An existing layout is found whatever the case.
+      expect(tx.unit.create).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          data: expect.objectContaining({ layoutId: 'layout-1a' }),
+        }),
+      );
+    });
+
+    it("updates an existing unit's details without touching its price", async () => {
+      const { service, prisma, priceRequests } = build({
+        units: [
+          {
+            id: 'u1',
+            number: '501',
+            blockId: 'b1',
+            status: 'SOLD',
+            finishing: 'ROUGH',
+          },
+        ],
+      });
+      prisma.block.findMany.mockResolvedValue([
+        { id: 'b1', name: 'A', order: 1 },
+      ]);
+      const file = csvFile([
+        header.slice(0, 8),
+        ['A', '1', '5', '501', '45', '50000', '', 'чистовая'],
+      ]);
+
+      const result = await service.importFromFile(actor, 'project-1', file);
+
+      expect(result).toMatchObject({ detailsUpdated: 1, unchanged: 0 });
+      expect(prisma.unit.update).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+        data: { finishing: 'FINISHED' },
+      });
+      expect(priceRequests.handlePriceChange).not.toHaveBeenCalled();
+    });
+
+    it('lists new layouts in a preview and saves nothing', async () => {
+      const { service, prisma, tx } = build();
+      const file = csvFile([
+        header.slice(0, 7),
+        ['A', '1', '5', '501', '45', '50000', '3C'],
+      ]);
+
+      const result = await service.importFromFile(
+        actor,
+        'project-1',
+        file,
+        true,
+      );
+
+      expect(result.newLayouts).toEqual(['3C']);
+      expect(prisma.unitLayout.create).not.toHaveBeenCalled();
+      expect(tx.unit.create).not.toHaveBeenCalled();
+    });
+
+    it('reports unknown finishing and view values', async () => {
+      const { service } = build();
+      const file = csvFile([
+        header.slice(0, 9),
+        ['A', '1', '5', '501', '45', '50000', '', 'золотая', 'луна'],
+      ]);
+
+      const result = await service.importFromFile(actor, 'project-1', file);
+
+      expect(result.errors[0].codes).toEqual([
+        { code: 'finishingInvalid', params: { value: 'золотая' } },
+        { code: 'viewInvalid', params: { value: 'луна' } },
+      ]);
+    });
   });
 });

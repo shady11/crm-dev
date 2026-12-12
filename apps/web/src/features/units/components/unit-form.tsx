@@ -32,6 +32,16 @@ import type {CreateUnitPayload} from "@/features/units/types/unit-payload.ts";
 import {useTranslation} from "react-i18next";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access";
+import {useParams} from "react-router-dom";
+import {useUnit} from "@/features/units/hooks/use-unit.ts";
+import {UnitDetailsFields} from "@/features/units/components/unit-details-fields.tsx";
+import {
+    EMPTY_UNIT_DETAILS,
+    unitDetailsDraft,
+    unitDetailsErrors,
+    unitDetailsPayload,
+    type UnitDetailsDraft,
+} from "@/features/units/utils/unit-details.ts";
 
 const unitSchema = z.object({
     number: z.string().trim().min(1),
@@ -93,6 +103,18 @@ export function UnitForm({
         useState<UnitStatus>(initialStatus);
     const isStatusManagedByDeal = !MANUAL_STATUS_VALUES.includes(initialStatus);
 
+    // The card's details come with the full unit; a list or chessboard unit
+    // lacks some, so they are only sent once it has loaded, never blanked.
+    const fullUnit = useUnit(unit?.id);
+    const detailsReady = !unit || !!fullUnit.data;
+    const routeProjectId = useParams<{projectId: string}>().projectId;
+    const projectId = fullUnit.data?.project?.id ?? routeProjectId;
+    const [details, setDetails] = useState<UnitDetailsDraft>(EMPTY_UNIT_DETAILS);
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- the draft starts from the unit once it has loaded
+        if (fullUnit.data) setDetails(unitDetailsDraft(fullUnit.data));
+    }, [fullUnit.data]);
+
     const form = useForm<UnitFormInput>({
         resolver: zodResolver(unitSchema),
         defaultValues: DEFAULT_VALUES,
@@ -110,7 +132,9 @@ export function UnitForm({
     }, [form, unit]);
 
     const handleSubmit = (values: UnitFormValues) => {
+        if (detailsReady && unitDetailsErrors(details).length > 0) return;
         onSubmit({
+            ...(detailsReady ? unitDetailsPayload(details) : {}),
             number: values.number.trim(),
             type: values.type,
             status: values.status,
@@ -295,6 +319,13 @@ export function UnitForm({
                                 <FieldError>{fieldState.error?.message}</FieldError>
                             </Field>
                         )}
+                    />
+
+                    <UnitDetailsFields
+                        projectId={projectId}
+                        value={details}
+                        disabled={isSubmitting || !detailsReady}
+                        onChange={setDetails}
                     />
 
                     {errorMessage && (
