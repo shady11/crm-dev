@@ -1,9 +1,17 @@
 {
   "moduleFileExtensions": ["js", "json", "ts"],
-  "rootDir": ".",
-  "testEnvironment": "node",
+  "rootDir": "..",
+  "roots": ["<rootDir>/test"],
   "testRegex": ".e2e-spec.ts$",
+  "testEnvironment": "node",
   "transform": {
     "^.+\\.(t|j)s$": "ts-jest"
-  }
+  },
+  "moduleNameMapper": {
+    "^@/(.*)$": "<rootDir>/src/$1"
+  },
+  "globalSetup": "<rootDir>/test/e2e/global-setup.ts",
+  "setupFiles": ["<rootDir>/test/e2e/env.ts"],
+  "maxWorkers": 1,
+  "testTimeout": 30000
 }

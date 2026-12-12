@@ -50,12 +50,32 @@ $ npm run start:prod
 # unit tests
 $ npm run test
 
-# e2e tests
+# e2e tests (needs a running Postgres, see below)
 $ npm run test:e2e
 
 # test coverage
 $ npm run test:cov
 ```
+
+### E2E tests
+
+`npm run test:e2e` boots the real `AppModule` and talks to it over HTTP
+against its own database, `crm_e2e`, never `crm_dev`:
+
+- Before the run it creates `crm_e2e` if needed, drops its schema, applies
+  every migration (`prisma migrate deploy`) and seeds fixed fixtures from
+  `test/e2e/seed.ts`: two companies (Alpha, Beta), their users, units and
+  clients. Everything the tests rely on is in `test/e2e/fixtures.ts`.
+- The default target is `postgresql://postgres:password@localhost:5432/crm_e2e`,
+  which is the Postgres from `docker compose up db`. Point it elsewhere with
+  `E2E_DATABASE_URL`. `DATABASE_URL` is ignored, and any database whose name
+  doesn't end in `_e2e` or `_test` is refused, because the suite wipes it.
+- Covered: sign-in, token refresh and session limits, password change
+  revoking old tokens; the deal lifecycle and discount approval; payments,
+  refunds and voids; the Excel exports and their plan gate; and isolation
+  between companies.
+- Each spec books its own units (`UNITS` in `fixtures.ts`), so new specs
+  should take unused ones rather than reuse another file's.
 
 ## Deployment
 

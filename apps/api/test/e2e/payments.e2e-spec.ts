@@ -1,0 +1,193 @@
+import { ALPHA, UNITS, alphaUnit } from './fixtures';
+import {
+  activeDeal,
+  as,
+  createE2eApp,
+  Deal,
+  E2eApp,
+  login,
+  reserve,
+  today,
+} from './app';
+
+const [unitA, unitB] = UNITS.payments.map(alphaUnit);
+const price = ALPHA.unitPrice; // 50 000
+
+const pay = (amount: number, paymentType = 'INSTALLMENT') => ({
+  amount,
+  paymentType,
+  paymentMethod: 'CASH',
+  paidAt: today(),
+});
+
+const livePayments = (deal: Deal) =>
+  deal.payments.filter((p) => p.deletedAt == null);
+const net = (deal: Deal) =>
+  livePayments(deal).reduce((sum, p) => sum + p.amount, 0);
+
+describe('Payments and refunds (e2e)', () => {
+  let app: E2eApp;
+  let admin: ReturnType<typeof as>;
+  let manager: ReturnType<typeof as>;
+  let finance: ReturnType<typeof as>;
+
+  beforeAll(async () => {
+    app = await createE2eApp();
+    admin = as(app, await login(app, ALPHA.users.admin.email));
+    manager = as(app, await login(app, ALPHA.users.manager.email));
+    finance = as(app, await login(app, ALPHA.users.finance.email));
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('runs an installment plan to completion, through a refund and a void', async () => {
+    const deal = await activeDeal(
+      admin,
+      unitA,
+      ALPHA.clients.complete.id,
+      price,
+    );
+
+    // Two installments of 25 000.
+    const scheduled = await admin
+      .post(`/api/deals/${deal.id}/payment-schedule`)
+      .send({ installments: 2, firstPaymentDate: today() })
+      .expect(201);
+    const schedules = (scheduled.body as Deal).paymentSchedules;
+    expect(schedules).toHaveLength(2);
+    expect(schedules.map((s) => s.amount)).toEqual([25_000, 25_000]);
+
+    // A second schedule on the same deal is refused.
+    await admin
+      .post(`/api/deals/${deal.id}/payment-schedule`)
+      .send({ installments: 3, firstPaymentDate: today() })
+      .expect(409);
+
+    // First installment: applied to schedule row 1, gets a receipt number.
+    let res = await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(25_000))
+      .expect(201);
+    let body = res.body as Deal;
+    expect(body.paymentSchedules.map((s) => s.status)).toEqual([
+      'PAID',
+      'PENDING',
+    ]);
+    expect(livePayments(body)[0].receiptNumber).toEqual(expect.any(String));
+
+    // Money in can't exceed the price, money out can't exceed what came in.
+    await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(25_001))
+      .expect(409);
+    await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(25_001, 'REFUND'))
+      .expect(409);
+
+    // Future-dated money is not money received.
+    const tomorrow = new Date(Date.now() + 2 * 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send({ ...pay(100), paidAt: tomorrow })
+      .expect(400);
+
+    // A refund is stored negative and has no receipt.
+    res = await finance
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(5_000, 'REFUND'))
+      .expect(201);
+    body = res.body as Deal;
+    const refund = livePayments(body).find((p) => p.paymentType === 'REFUND');
+    expect(refund).toMatchObject({ amount: -5_000, receiptNumber: null });
+    expect(net(body)).toBe(20_000);
+
+    // A mistyped payment: entered, then voided by Finance with a reason.
+    res = await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(1_000))
+      .expect(201);
+    const mistake = livePayments(res.body as Deal).find(
+      (p) => p.amount === 1_000,
+    );
+
+    // Sales Manager records payments but cannot void them.
+    await manager
+      .post(`/api/deals/${deal.id}/payments/${mistake.id}/void`)
+      .send({ reason: 'Typed the wrong amount' })
+      .expect(403);
+    // The reason is the audit trail, so it's required.
+    await finance
+      .post(`/api/deals/${deal.id}/payments/${mistake.id}/void`)
+      .send({ reason: '' })
+      .expect(400);
+    await finance
+      .post(`/api/deals/${deal.id}/payments/${mistake.id}/void`)
+      .send({ reason: 'Typed the wrong amount' })
+      .expect(201);
+    // Voiding twice is refused.
+    await finance
+      .post(`/api/deals/${deal.id}/payments/${mistake.id}/void`)
+      .send({ reason: 'Typed the wrong amount' })
+      .expect(404);
+
+    body = (await admin.get(`/api/deals/${deal.id}`).expect(200)).body;
+    expect(net(body)).toBe(20_000);
+    expect(body.status).toBe('ACTIVE');
+
+    // Paying the remaining 30 000 completes the sale on its own.
+    res = await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(30_000))
+      .expect(201);
+    body = res.body as Deal;
+    expect(net(body)).toBe(price);
+    expect(body.paymentSchedules.every((s) => s.status === 'PAID')).toBe(true);
+    expect(body.status).toBe('COMPLETED');
+
+    // The register shows every live movement and the right totals.
+    const register = await finance
+      .get(`/api/payments?search=${encodeURIComponent(deal.dealNumber)}`)
+      .expect(200);
+    expect(register.body.totals).toMatchObject({
+      received: 55_000,
+      refunded: 5_000,
+      net: 50_000,
+    });
+  });
+
+  it('a deposit taken at booking can be refunded after cancellation', async () => {
+    const deal = await reserve(admin, unitB, ALPHA.clients.complete.id, price, {
+      deposit: 3_000,
+      depositPaymentMethod: 'CASH',
+    });
+
+    let body = (await admin.get(`/api/deals/${deal.id}`).expect(200))
+      .body as Deal;
+    expect(net(body)).toBe(3_000);
+
+    await admin
+      .post(`/api/deals/${deal.id}/cancel`)
+      .send({ reason: 'Bank declined the mortgage' })
+      .expect(201);
+
+    // No new money on a cancelled deal...
+    await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(100))
+      .expect(409);
+
+    // ...but the deposit goes back.
+    const res = await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(3_000, 'REFUND'))
+      .expect(201);
+    body = res.body as Deal;
+    expect(body.status).toBe('CANCELLED');
+    expect(net(body)).toBe(0);
+  });
+});

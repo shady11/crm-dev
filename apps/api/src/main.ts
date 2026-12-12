@@ -1,11 +1,9 @@
 import { NestFactory } from '@nestjs/core';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import { Logger } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import helmet from 'helmet';
-import { json, urlencoded } from 'express';
 import { AppModule } from '@/app.module';
-import { corsOptions } from '@/config/env.config';
+import { configureApp } from '@/app.setup';
 
 async function bootstrap() {
   // Required environment is validated inside AppModule (ConfigModule's
@@ -14,30 +12,7 @@ async function bootstrap() {
   // Typed as the Express application so `set('trust proxy')` is available.
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
-  // Behind a reverse proxy, the client IP arrives in X-Forwarded-For. Without
-  // this every request looks like it came from the proxy, and the login rate
-  // limit would throttle the whole company as if it were one attacker.
-  app.set('trust proxy', 1);
-
-  app.use(helmet());
-
-  // Document uploads have their own 20 MB limit inside multer; JSON bodies in
-  // this API are small, so anything larger is either a mistake or an attempt to
-  // exhaust memory.
-  app.use(json({ limit: '1mb' }));
-  app.use(urlencoded({ extended: true, limit: '1mb' }));
-
-  app.setGlobalPrefix('api');
-
-  app.enableCors(corsOptions());
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
+  configureApp(app);
 
   // Off unless explicitly switched on. Useful to us while building the pilot;
   // not something to expose on the client's server by default.
