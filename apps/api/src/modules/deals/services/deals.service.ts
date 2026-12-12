@@ -2103,7 +2103,7 @@ export class DealsService {
   // dashboard.my_performance (SALES_MANAGER's default bundle) — this same
   // endpoint backs both the dashboard's "deals by stage" cards (which pass
   // `mine: true` so a self-scoped viewer sees their own pipeline, matching
-  // DashboardService.isSelfScoped) and the standalone Deals list page's
+  // isSelfScoped in dashboard-scope.ts) and the standalone Deals list page's
   // summary cards (which never pass it, so that page stays whole-branch
   // with its own explicit manager filter regardless of caller). A
   // permission-only check here would've silently scoped the Deals page

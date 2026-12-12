@@ -22,7 +22,7 @@ export const DEAL_SORTABLE_FIELDS = [
 
 // The dashboard's "Needs attention" queues, as list filters, so "View all"
 // opens the same set of deals the dashboard counted (see
-// DashboardService.getAttentionItems for the definitions).
+// DashboardOverviewService.getAttentionItems for the definitions).
 export const DEAL_ATTENTION_FILTERS = [
   'discount_pending',
   'overdue_payments',
