@@ -220,3 +220,4 @@ export function useDealActions(dealId: string) {
         rejectDiscount: rejectDiscountRequest,
     };
 }
+export type DealActions = ReturnType<typeof useDealActions>;

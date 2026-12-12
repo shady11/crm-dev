@@ -47,7 +47,7 @@ export default tseslint.config(
     // Tests build Prisma and service doubles out of jest.fn() and partial
     // objects, so the type-safety rules that protect application code mostly
     // flag the mocks themselves there.
-    files: ['**/*.spec.ts', 'test/**/*.ts'],
+    files: ['**/*.spec.ts', '**/*.test-utils.ts', 'test/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',

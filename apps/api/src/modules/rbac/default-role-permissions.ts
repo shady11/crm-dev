@@ -9,7 +9,7 @@
  * handful of places that used to (discount approval, reassignment
  * targets, "notify the team lead") now key off Role.discountLimit and
  * permission membership instead — see DealDomainService, DealsService,
- * LeadsService, DashboardService and PaymentReminderCronService.
+ * LeadsService, the dashboard services and PaymentReminderCronService.
  */
 export type DefaultRoleSeed = {
   name: string;

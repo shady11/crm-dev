@@ -15,7 +15,12 @@ import { PermissionsGuard } from '@/common/guards/permissions.guard';
 import { RequirePermissions } from '@/common/decorators/permissions.decorator';
 import { CurrentUser } from '@/common/decorators/current-user.decorator';
 import { AuthUser } from '@/common/types/auth-user.type';
-import { DashboardService, parseDashboardPeriod } from './dashboard.service';
+import { DashboardOverviewService } from './dashboard-overview.service';
+import { DashboardTeamService } from './dashboard-team.service';
+import { DashboardPersonalService } from './dashboard-personal.service';
+import { DashboardFinanceService } from './dashboard-finance.service';
+import { DashboardFunnelService } from './dashboard-funnel.service';
+import { parseDashboardPeriod } from './dashboard-period';
 import { RequireFeature } from '@/modules/plans/plan-feature.guard';
 
 // No BranchGuard here — branch filtering is applied conditionally inside the
@@ -25,7 +30,13 @@ import { RequireFeature } from '@/modules/plans/plan-feature.guard';
 @RequirePermissions('dashboard.view')
 @Controller('dashboard')
 export class DashboardController {
-  constructor(private readonly dashboardService: DashboardService) {}
+  constructor(
+    private readonly overview: DashboardOverviewService,
+    private readonly team: DashboardTeamService,
+    private readonly personal: DashboardPersonalService,
+    private readonly finance: DashboardFinanceService,
+    private readonly funnel: DashboardFunnelService,
+  ) {}
 
   @Get('kpis')
   getKpis(
@@ -33,7 +44,7 @@ export class DashboardController {
     @Query('projectId') projectId?: string,
     @Query('branchId') branchId?: string,
   ) {
-    return this.dashboardService.getKpis(user, projectId, branchId);
+    return this.overview.getKpis(user, projectId, branchId);
   }
 
   @Get('revenue-trend')
@@ -42,7 +53,7 @@ export class DashboardController {
     @Query('projectId') projectId?: string,
     @Query('branchId') branchId?: string,
   ) {
-    return this.dashboardService.getRevenueTrend(user, projectId, branchId);
+    return this.overview.getRevenueTrend(user, projectId, branchId);
   }
 
   // Headline numbers for a period against the same stretch of the previous one.
@@ -53,7 +64,7 @@ export class DashboardController {
     @Query('projectId') projectId?: string,
     @Query('branchId') branchId?: string,
   ) {
-    return this.dashboardService.getSalesSummary(
+    return this.finance.getSalesSummary(
       user,
       parseDashboardPeriod(period),
       projectId,
@@ -67,7 +78,7 @@ export class DashboardController {
     @CurrentUser() user: AuthUser,
     @Query('projectId') projectId?: string,
   ) {
-    return this.dashboardService.getInventoryByProject(user, projectId);
+    return this.finance.getInventoryByProject(user, projectId);
   }
 
   // Per-manager results: a team lead's own branch, or the owner's
@@ -80,7 +91,7 @@ export class DashboardController {
     @Query('projectId') projectId?: string,
     @Query('branchId') branchId?: string,
   ) {
-    return this.dashboardService.getManagerPerformance(
+    return this.team.getManagerPerformance(
       user,
       parseDashboardPeriod(period),
       projectId,
@@ -93,7 +104,7 @@ export class DashboardController {
     @CurrentUser() user: AuthUser,
     @Query('projectId') projectId?: string,
   ) {
-    return this.dashboardService.getUnitsSummary(user, projectId);
+    return this.overview.getUnitsSummary(user, projectId);
   }
 
   @Get('attention')
@@ -102,7 +113,7 @@ export class DashboardController {
     @Query('projectId') projectId?: string,
     @Query('branchId') branchId?: string,
   ) {
-    return this.dashboardService.getAttentionItems(user, projectId, branchId);
+    return this.overview.getAttentionItems(user, projectId, branchId);
   }
 
   @Get('recent-activity')
@@ -111,7 +122,7 @@ export class DashboardController {
     @Query('projectId') projectId?: string,
     @Query('branchId') branchId?: string,
   ) {
-    return this.dashboardService.getRecentActivity(user, projectId, branchId);
+    return this.overview.getRecentActivity(user, projectId, branchId);
   }
 
   // Lead → deal → won conversion funnel. Open to the same dashboard.view
@@ -126,7 +137,7 @@ export class DashboardController {
     @Query('managerId') managerId?: string,
   ) {
     // Empty means "everyone"; it only ever narrows within the caller's own scope.
-    return this.dashboardService.getFunnel(
+    return this.funnel.getFunnel(
       user,
       projectId,
       branchId,
@@ -144,7 +155,7 @@ export class DashboardController {
     @Query('managerId') managerId?: string,
     @Headers('accept-language') acceptLanguage?: string,
   ) {
-    const buffer = await this.dashboardService.exportFunnelXlsx(
+    const buffer = await this.funnel.exportFunnelXlsx(
       user,
       projectId,
       branchId,
@@ -169,7 +180,7 @@ export class DashboardController {
   @RequirePermissions('dashboard.branch_comparison')
   @Get('branch-comparison')
   getBranchComparison(@CurrentUser() user: AuthUser) {
-    return this.dashboardService.getBranchComparison(user);
+    return this.team.getBranchComparison(user);
   }
 
   // SH-A2: a SALES_HEAD's own-team snapshot (dashboard.team_snapshot).
@@ -182,7 +193,7 @@ export class DashboardController {
     @CurrentUser() user: AuthUser,
     @Query('branchId') branchId?: string,
   ) {
-    return this.dashboardService.getTeamSnapshot(user, branchId);
+    return this.team.getTeamSnapshot(user, branchId);
   }
 
   // Per-manager results over a period, for the Sales Head's "My team"
@@ -194,7 +205,7 @@ export class DashboardController {
     @Query('days') days?: string,
   ) {
     const parsed = Number(days);
-    return this.dashboardService.getTeamPerformance(
+    return this.team.getTeamPerformance(
       user,
       Number.isFinite(parsed) && parsed > 0 ? parsed : 30,
     );
@@ -204,13 +215,13 @@ export class DashboardController {
   // own deal count/conversion rate. dashboard.my_performance is only in
   // SALES_MANAGER's default bundle — the individual contributor's standup
   // view, self-scoped only with no cross-visibility into teammates (see
-  // DashboardService.getMyPerformance).
+  // DashboardPersonalService.getMyPerformance).
   // Also a team lead's (dashboard.team_snapshot): a Sales Head has leads
   // and tasks of their own too. The result is always the caller's own.
   @RequirePermissions('dashboard.my_performance', 'dashboard.team_snapshot')
   @Get('my-work-today')
   getMyWorkToday(@CurrentUser() user: AuthUser) {
-    return this.dashboardService.getMyWorkToday(user);
+    return this.personal.getMyWorkToday(user);
   }
 
   @RequirePermissions('dashboard.my_performance')
@@ -220,7 +231,7 @@ export class DashboardController {
     @Query('days') days?: string,
   ) {
     const parsed = Number(days);
-    return this.dashboardService.getMyPerformance(
+    return this.personal.getMyPerformance(
       user,
       Number.isFinite(parsed) && parsed > 0 ? parsed : 30,
     );
@@ -240,6 +251,6 @@ export class DashboardController {
     @Query('branchId') branchId?: string,
     @Query('projectId') projectId?: string,
   ) {
-    return this.dashboardService.getFinanceOverview(user, branchId, projectId);
+    return this.finance.getFinanceOverview(user, branchId, projectId);
   }
 }

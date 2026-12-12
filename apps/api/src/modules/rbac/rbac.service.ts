@@ -137,7 +137,7 @@ export class RbacService implements OnModuleInit {
    * "individual contributor with this capability, not also a team lead"
    * pattern used to find valid reassignment/snapshot targets without
    * naming a role. See DealsService.reassignManager, LeadsService's
-   * SH-A1 reassignment, and DashboardService.getTeamSnapshot.
+   * SH-A1 reassignment, and DashboardTeamService.getTeamSnapshot.
    */
   async findRoleIdsWithPermission(
     companyId: string,
