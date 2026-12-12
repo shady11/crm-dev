@@ -93,7 +93,9 @@ describe('PaymentReminderCronService', () => {
       expect(args.where.status).toEqual({
         in: [PaymentScheduleStatus.PENDING, PaymentScheduleStatus.PARTIAL],
       });
-      expect(args.where.dueDate).toEqual({ lt: new Date('2026-11-20T00:00:00') });
+      expect(args.where.dueDate).toEqual({
+        lt: new Date('2026-11-20T00:00:00'),
+      });
     } finally {
       jest.useRealTimers();
     }
@@ -221,7 +223,7 @@ describe('PaymentReminderCronService', () => {
     ];
     expect(findManyArgs.where).toMatchObject({
       branchId: 'branch-1',
-      roleId: {in: ['role-sales-head']},
+      roleId: { in: ['role-sales-head'] },
       isActive: true,
     });
     expect(notifications.create).toHaveBeenCalledWith(
@@ -243,12 +245,17 @@ describe('PaymentReminderCronService', () => {
   });
 
   it("gives the manager a task to send it, linked to the message, in the company's language", async () => {
-    const { service, outboundMessages, tasks, prisma } = build([scheduleRow({ dueDate: daysFromToday(-1) })]);
+    const { service, outboundMessages, tasks, prisma } = build([
+      scheduleRow({ dueDate: daysFromToday(-1) }),
+    ]);
 
     await service.runDailyReminders();
 
     expect(outboundMessages.sendReminder).toHaveBeenCalledWith(
-      expect.objectContaining({ companyLocale: 'ru-RU', companyCurrency: 'KGS' }),
+      expect.objectContaining({
+        companyLocale: 'ru-RU',
+        companyCurrency: 'KGS',
+      }),
     );
     expect(tasks.createAutomated).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -261,16 +268,23 @@ describe('PaymentReminderCronService', () => {
         text: expect.objectContaining({ templateKey: 'paymentReminder' }),
       }),
     );
-    expect(prisma.outboundMessage.update).toHaveBeenCalledWith({ where: { id: 'msg-1' }, data: { taskId: 'task-1' } });
+    expect(prisma.outboundMessage.update).toHaveBeenCalledWith({
+      where: { id: 'msg-1' },
+      data: { taskId: 'task-1' },
+    });
   });
 
   it("closes the installment's earlier reminder task when a later stage replaces it", async () => {
-    const { service, outboundMessages, tasks, prisma } = build([scheduleRow({ dueDate: daysFromToday(-7) })]);
+    const { service, outboundMessages, tasks, prisma } = build([
+      scheduleRow({ dueDate: daysFromToday(-7) }),
+    ]);
     prisma.outboundMessage.findMany.mockResolvedValue([{ taskId: 'task-old' }]);
 
     await service.runDailyReminders();
 
-    expect(outboundMessages.skipStale).toHaveBeenCalledWith({ paymentScheduleId: 'schedule-1' });
+    expect(outboundMessages.skipStale).toHaveBeenCalledWith({
+      paymentScheduleId: 'schedule-1',
+    });
     expect(tasks.closeAutomatedTasks).toHaveBeenCalledWith(
       expect.objectContaining({ taskIds: ['task-old'], status: 'CANCELLED' }),
     );
@@ -289,7 +303,9 @@ describe('PaymentReminderCronService', () => {
 
   it('makes no task for a deal without a manager; the reminder still waits in the list', async () => {
     const row = scheduleRow();
-    const { service, tasks, outboundMessages } = build([{ ...row, deal: { ...row.deal, managerId: null } } as any]);
+    const { service, tasks, outboundMessages } = build([
+      { ...row, deal: { ...row.deal, managerId: null } } as any,
+    ]);
 
     await service.runDailyReminders();
 

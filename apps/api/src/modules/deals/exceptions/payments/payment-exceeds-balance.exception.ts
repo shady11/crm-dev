@@ -1,7 +1,7 @@
-import {ConflictException} from '@nestjs/common';
+import { ConflictException } from '@nestjs/common';
 
 export class PaymentExceedsBalanceException extends ConflictException {
-    constructor() {
-        super('Payment exceeds remaining balance.');
-    }
+  constructor() {
+    super('Payment exceeds remaining balance.');
+  }
 }

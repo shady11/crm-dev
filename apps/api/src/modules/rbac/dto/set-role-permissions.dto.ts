@@ -1,8 +1,8 @@
-import {ArrayUnique, IsArray, IsString} from "class-validator";
+import { ArrayUnique, IsArray, IsString } from 'class-validator';
 
 export class SetRolePermissionsDto {
-    @IsArray()
-    @ArrayUnique()
-    @IsString({each: true})
-    permissionKeys!: string[];
+  @IsArray()
+  @ArrayUnique()
+  @IsString({ each: true })
+  permissionKeys!: string[];
 }

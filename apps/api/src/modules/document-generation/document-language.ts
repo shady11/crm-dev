@@ -25,7 +25,14 @@ const LABELS: Record<
   }
 > = {
   en: {
-    dealStatus: { RESERVED: 'Reserved', CONTRACT_SIGNED: 'Contract signed', ACTIVE: 'Active', COMPLETED: 'Completed', CANCELLED: 'Cancelled', EXPIRED: 'Expired' },
+    dealStatus: {
+      RESERVED: 'Reserved',
+      CONTRACT_SIGNED: 'Contract signed',
+      ACTIVE: 'Active',
+      COMPLETED: 'Completed',
+      CANCELLED: 'Cancelled',
+      EXPIRED: 'Expired',
+    },
     unitType: {
       APARTMENT: 'Apartment',
       COMMERCIAL: 'Commercial',
@@ -53,7 +60,14 @@ const LABELS: Record<
     },
   },
   ru: {
-    dealStatus: { RESERVED: 'Забронировано', CONTRACT_SIGNED: 'Договор подписан', ACTIVE: 'В процессе', COMPLETED: 'Завершена', CANCELLED: 'Отменена', EXPIRED: 'Истекла' },
+    dealStatus: {
+      RESERVED: 'Забронировано',
+      CONTRACT_SIGNED: 'Договор подписан',
+      ACTIVE: 'В процессе',
+      COMPLETED: 'Завершена',
+      CANCELLED: 'Отменена',
+      EXPIRED: 'Истекла',
+    },
     unitType: {
       APARTMENT: 'Квартира',
       COMMERCIAL: 'Коммерческое помещение',
@@ -81,7 +95,14 @@ const LABELS: Record<
     },
   },
   ky: {
-    dealStatus: { RESERVED: 'Бронделген', CONTRACT_SIGNED: 'Келишим кол коюлган', ACTIVE: 'Иштеп жатат', COMPLETED: 'Аякталды', CANCELLED: 'Жокко чыгарылды', EXPIRED: 'Мөөнөтү өттү' },
+    dealStatus: {
+      RESERVED: 'Бронделген',
+      CONTRACT_SIGNED: 'Келишим кол коюлган',
+      ACTIVE: 'Иштеп жатат',
+      COMPLETED: 'Аякталды',
+      CANCELLED: 'Жокко чыгарылды',
+      EXPIRED: 'Мөөнөтү өттү',
+    },
     unitType: {
       APARTMENT: 'Квартира',
       COMMERCIAL: 'Коммерциялык жай',

@@ -2,6 +2,6 @@ import { Module } from '@nestjs/common';
 import { ReferencesController } from './references.controller';
 
 @Module({
-  controllers: [ReferencesController]
+  controllers: [ReferencesController],
 })
 export class ReferencesModule {}

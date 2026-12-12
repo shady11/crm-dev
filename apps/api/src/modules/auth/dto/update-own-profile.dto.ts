@@ -1,4 +1,4 @@
-import {IsOptional, IsString, MaxLength, MinLength} from "class-validator";
+import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 
 /**
  * Fields a user may change on their own account without an admin. Deliberately
@@ -6,14 +6,14 @@ import {IsOptional, IsString, MaxLength, MinLength} from "class-validator";
  * escalation path — same reasoning as UpdateOwnCompanyDto's narrower scope.
  */
 export class UpdateOwnProfileDto {
-    @IsOptional()
-    @IsString()
-    @MinLength(2)
-    @MaxLength(200)
-    fullName?: string;
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(200)
+  fullName?: string;
 
-    @IsOptional()
-    @IsString()
-    @MaxLength(30)
-    phone?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  phone?: string;
 }

@@ -1,77 +1,68 @@
-import {Injectable} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
-import {DealDetails, DealListItem} from './deals.types';
+import { DealDetails, DealListItem } from './deals.types';
 
 @Injectable()
 export class DealMapper {
-    toListItem(deal: DealListItem) {
-        return {
-            ...deal,
+  toListItem(deal: DealListItem) {
+    return {
+      ...deal,
 
-            listPrice: Number(deal.listPrice),
-            salePrice: Number(deal.salePrice),
+      listPrice: Number(deal.listPrice),
+      salePrice: Number(deal.salePrice),
 
-            discountAmount:
-                deal.discountAmount == null
-                    ? null
-                    : Number(deal.discountAmount),
+      discountAmount:
+        deal.discountAmount == null ? null : Number(deal.discountAmount),
 
-            discountPercent:
-                deal.discountPercent == null
-                    ? null
-                    : Number(deal.discountPercent),
+      discountPercent:
+        deal.discountPercent == null ? null : Number(deal.discountPercent),
 
-            deposit:
-                deal.deposit == null
-                    ? null
-                    : Number(deal.deposit),
+      deposit: deal.deposit == null ? null : Number(deal.deposit),
 
-            requestedDiscountPercent:
-                deal.requestedDiscountPercent == null
-                    ? null
-                    : Number(deal.requestedDiscountPercent),
+      requestedDiscountPercent:
+        deal.requestedDiscountPercent == null
+          ? null
+          : Number(deal.requestedDiscountPercent),
 
-            requestedDiscountAmount:
-                deal.requestedDiscountAmount == null
-                    ? null
-                    : Number(deal.requestedDiscountAmount),
+      requestedDiscountAmount:
+        deal.requestedDiscountAmount == null
+          ? null
+          : Number(deal.requestedDiscountAmount),
 
-            unit: {
-                ...deal.unit,
+      unit: {
+        ...deal.unit,
 
-                area: Number(deal.unit.area),
+        area: Number(deal.unit.area),
 
-                price: Number(deal.unit.price),
+        price: Number(deal.unit.price),
 
-                pricePerSqm:
-                    deal.unit.pricePerSqm == null
-                        ? null
-                        : Number(deal.unit.pricePerSqm),
-            },
-        };
-    }
+        pricePerSqm:
+          deal.unit.pricePerSqm == null ? null : Number(deal.unit.pricePerSqm),
+      },
+    };
+  }
 
-    toDetails(deal: DealDetails) {
-        return {
-            ...this.toListItem(deal),
+  toDetails(deal: DealDetails) {
+    return {
+      ...this.toListItem(deal),
 
-            payments: deal.payments.map(payment => ({
-                ...payment,
+      payments: deal.payments.map((payment) => ({
+        ...payment,
 
-                amount: Number(payment.amount),
-            })),
+        amount: Number(payment.amount),
+      })),
 
-            paymentSchedules: deal.paymentSchedules.map(schedule => ({
-                ...schedule,
+      paymentSchedules: deal.paymentSchedules.map((schedule) => ({
+        ...schedule,
 
-                amount: Number(schedule.amount),
+        amount: Number(schedule.amount),
 
-                paidAmount: Number(schedule.paidAmount),
-            })),
-        };
-    }
+        paidAmount: Number(schedule.paidAmount),
+      })),
+    };
+  }
 
-    toList(deals: DealListItem[]) {
-        return deals.map(deal => this.toListItem(deal));
-    }
+  toList(deals: DealListItem[]) {
+    return deals.map((deal) => this.toListItem(deal));
+  }
 }

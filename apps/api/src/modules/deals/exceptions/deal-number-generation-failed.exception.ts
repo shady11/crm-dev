@@ -1,4 +1,4 @@
-import {InternalServerErrorException} from '@nestjs/common';
+import { InternalServerErrorException } from '@nestjs/common';
 
 /**
  * The deal-number counter row was missing at the moment it was incremented.
@@ -8,7 +8,9 @@ import {InternalServerErrorException} from '@nestjs/common';
  * a TypeError on an undefined array element.
  */
 export class DealNumberGenerationFailedException extends InternalServerErrorException {
-    constructor(companyId: string, year: number) {
-        super(`Could not allocate a deal number for company "${companyId}" (${year}).`);
-    }
+  constructor(companyId: string, year: number) {
+    super(
+      `Could not allocate a deal number for company "${companyId}" (${year}).`,
+    );
+  }
 }

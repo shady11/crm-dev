@@ -184,27 +184,38 @@ const WORDS: Record<DocumentLanguage, Words> = {
       amount: 'Amount',
       forSeller: 'for the Seller',
       asBuyer: 'Buyer',
-      subject1: "The Seller undertakes to transfer the unit described below to the Buyer's ownership, and the Buyer undertakes to accept it and pay for it. The unit is in «{{unit.projectName}}»{{#if project.address}} at {{project.address}}{{/if}}.",
-      entrance: "Entrance",
-      floor: "Floor",
-      deposit: "The deposit of {{deal.deposit}} paid by the Buyer counts towards the price.",
-      payInFull: "The price is paid in one sum within 10 (ten) banking days of signing this contract.",
-      payBySchedule: "The price is paid in the amounts and on the dates set by the payment schedule, an annex to and an integral part of this contract.",
-      payWhere: "Payment is made to the Seller's bank account given in section 6 or at the Seller's cash desk. A payment counts as made on the day the money is received.",
-      handover: "Handover",
-      handover1: "The Seller hands the unit over to the Buyer by a handover act after the building is put into operation{{#if project.handoverDate}}, no later than {{project.handoverDate}}{{/if}}, once the price is paid in full.",
-      handover2: "Ownership passes to the Buyer on state registration.",
-      duties: "Obligations of the parties",
-      sellerDuties: "The Seller shall hand over the unit in the condition set by the project documents, and shall not sell or encumber it to third parties while this contract is in force.",
-      buyerDuties: "The Buyer shall pay the price as set out in section 2 and accept the unit by the handover act.",
-      liability: "Liability and termination",
-      liability1: "For late payment and late handover the parties are liable as provided by the law of the Kyrgyz Republic.",
-      liability2: "The contract may be terminated by agreement of the parties or in the cases provided by law.",
-      liability3: "Disputes are settled by negotiation, failing which in court at the Seller's location.",
-      details: "Details of the parties",
-      bank: "Bank",
-      account: "Account",
-      bic: "BIC",
+      subject1:
+        "The Seller undertakes to transfer the unit described below to the Buyer's ownership, and the Buyer undertakes to accept it and pay for it. The unit is in «{{unit.projectName}}»{{#if project.address}} at {{project.address}}{{/if}}.",
+      entrance: 'Entrance',
+      floor: 'Floor',
+      deposit:
+        'The deposit of {{deal.deposit}} paid by the Buyer counts towards the price.',
+      payInFull:
+        'The price is paid in one sum within 10 (ten) banking days of signing this contract.',
+      payBySchedule:
+        'The price is paid in the amounts and on the dates set by the payment schedule, an annex to and an integral part of this contract.',
+      payWhere:
+        "Payment is made to the Seller's bank account given in section 6 or at the Seller's cash desk. A payment counts as made on the day the money is received.",
+      handover: 'Handover',
+      handover1:
+        'The Seller hands the unit over to the Buyer by a handover act after the building is put into operation{{#if project.handoverDate}}, no later than {{project.handoverDate}}{{/if}}, once the price is paid in full.',
+      handover2: 'Ownership passes to the Buyer on state registration.',
+      duties: 'Obligations of the parties',
+      sellerDuties:
+        'The Seller shall hand over the unit in the condition set by the project documents, and shall not sell or encumber it to third parties while this contract is in force.',
+      buyerDuties:
+        'The Buyer shall pay the price as set out in section 2 and accept the unit by the handover act.',
+      liability: 'Liability and termination',
+      liability1:
+        'For late payment and late handover the parties are liable as provided by the law of the Kyrgyz Republic.',
+      liability2:
+        'The contract may be terminated by agreement of the parties or in the cases provided by law.',
+      liability3:
+        "Disputes are settled by negotiation, failing which in court at the Seller's location.",
+      details: 'Details of the parties',
+      bank: 'Bank',
+      account: 'Account',
+      bic: 'BIC',
     },
     receipt: {
       title: 'Payment Receipt',
@@ -215,7 +226,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
       paymentType: 'Type',
       method: 'Method',
       amount: 'Amount',
-      paymentFor: 'Payment for unit {{unit.blockName}} / {{unit.number}}, {{unit.projectName}}',
+      paymentFor:
+        'Payment for unit {{unit.blockName}} / {{unit.number}}, {{unit.projectName}}',
       dealLine: 'Deal {{deal.dealNumber}}',
       contractLine:
         ', contract No. {{deal.contractNumber}} of {{deal.contractDate}}',
@@ -277,27 +289,39 @@ const WORDS: Record<DocumentLanguage, Words> = {
       amount: 'Сумма',
       forSeller: 'от имени Продавца',
       asBuyer: 'Покупатель',
-      subject1: "Продавец обязуется передать в собственность Покупателя, а Покупатель — принять и оплатить помещение, указанное ниже, в объекте «{{unit.projectName}}»{{#if project.address}} по адресу: {{project.address}}{{/if}}.",
-      entrance: "Подъезд",
-      floor: "Этаж",
-      deposit: "Внесённый Покупателем задаток {{deal.deposit}} засчитывается в счёт цены.",
-      payInFull: "Цена оплачивается единовременно в течение 10 (десяти) банковских дней с даты подписания настоящего договора.",
-      payBySchedule: "Цена оплачивается в размерах и в сроки, установленные графиком платежей — приложением к настоящему договору, являющимся его неотъемлемой частью.",
-      payWhere: "Оплата производится на расчётный счёт Продавца, указанный в разделе 6, или в кассу Продавца. Платёж считается совершённым в день поступления денежных средств.",
-      handover: "Передача помещения",
-      handover1: "Продавец передаёт помещение Покупателю по акту приёма-передачи после ввода объекта в эксплуатацию{{#if project.handoverDate}}, не позднее {{project.handoverDate}}{{/if}}, при условии полной оплаты цены.",
-      handover2: "Право собственности переходит к Покупателю с момента государственной регистрации.",
-      duties: "Обязанности сторон",
-      sellerDuties: "Продавец обязуется передать помещение в состоянии, соответствующем проектной документации, и не отчуждать и не обременять его правами третьих лиц в период действия договора.",
-      buyerDuties: "Покупатель обязуется оплатить цену в порядке, установленном разделом 2, и принять помещение по акту приёма-передачи.",
-      liability: "Ответственность и расторжение",
-      liability1: "За просрочку оплаты и передачи помещения стороны несут ответственность в соответствии с законодательством Кыргызской Республики.",
-      liability2: "Договор может быть расторгнут по соглашению сторон или в случаях, предусмотренных законодательством.",
-      liability3: "Споры разрешаются путём переговоров, а при недостижении согласия — в суде по месту нахождения Продавца.",
-      details: "Реквизиты сторон",
-      bank: "Банк",
-      account: "Р/с",
-      bic: "БИК",
+      subject1:
+        'Продавец обязуется передать в собственность Покупателя, а Покупатель — принять и оплатить помещение, указанное ниже, в объекте «{{unit.projectName}}»{{#if project.address}} по адресу: {{project.address}}{{/if}}.',
+      entrance: 'Подъезд',
+      floor: 'Этаж',
+      deposit:
+        'Внесённый Покупателем задаток {{deal.deposit}} засчитывается в счёт цены.',
+      payInFull:
+        'Цена оплачивается единовременно в течение 10 (десяти) банковских дней с даты подписания настоящего договора.',
+      payBySchedule:
+        'Цена оплачивается в размерах и в сроки, установленные графиком платежей — приложением к настоящему договору, являющимся его неотъемлемой частью.',
+      payWhere:
+        'Оплата производится на расчётный счёт Продавца, указанный в разделе 6, или в кассу Продавца. Платёж считается совершённым в день поступления денежных средств.',
+      handover: 'Передача помещения',
+      handover1:
+        'Продавец передаёт помещение Покупателю по акту приёма-передачи после ввода объекта в эксплуатацию{{#if project.handoverDate}}, не позднее {{project.handoverDate}}{{/if}}, при условии полной оплаты цены.',
+      handover2:
+        'Право собственности переходит к Покупателю с момента государственной регистрации.',
+      duties: 'Обязанности сторон',
+      sellerDuties:
+        'Продавец обязуется передать помещение в состоянии, соответствующем проектной документации, и не отчуждать и не обременять его правами третьих лиц в период действия договора.',
+      buyerDuties:
+        'Покупатель обязуется оплатить цену в порядке, установленном разделом 2, и принять помещение по акту приёма-передачи.',
+      liability: 'Ответственность и расторжение',
+      liability1:
+        'За просрочку оплаты и передачи помещения стороны несут ответственность в соответствии с законодательством Кыргызской Республики.',
+      liability2:
+        'Договор может быть расторгнут по соглашению сторон или в случаях, предусмотренных законодательством.',
+      liability3:
+        'Споры разрешаются путём переговоров, а при недостижении согласия — в суде по месту нахождения Продавца.',
+      details: 'Реквизиты сторон',
+      bank: 'Банк',
+      account: 'Р/с',
+      bic: 'БИК',
     },
     receipt: {
       title: 'Квитанция об оплате',
@@ -308,7 +332,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
       paymentType: 'Вид',
       method: 'Способ',
       amount: 'Сумма',
-      paymentFor: 'Оплата за помещение {{unit.blockName}} / {{unit.number}}, {{unit.projectName}}',
+      paymentFor:
+        'Оплата за помещение {{unit.blockName}} / {{unit.number}}, {{unit.projectName}}',
       dealLine: 'Сделка {{deal.dealNumber}}',
       contractLine:
         ', договор № {{deal.contractNumber}} от {{deal.contractDate}}',
@@ -370,27 +395,39 @@ const WORDS: Record<DocumentLanguage, Words> = {
       amount: 'Сумма',
       forSeller: 'Сатуучунун атынан',
       asBuyer: 'Сатып алуучу',
-      subject1: "Сатуучу төмөндө көрсөтүлгөн жайды Сатып алуучунун менчигине өткөрүп берүүгө, ал эми Сатып алуучу аны кабыл алып, акысын төлөөгө милдеттенет. Жай «{{unit.projectName}}» объектисинде жайгашкан{{#if project.address}}, дареги: {{project.address}}{{/if}}.",
-      entrance: "Кире бериш",
-      floor: "Кабат",
-      deposit: "Сатып алуучу төлөгөн {{deal.deposit}} өлчөмүндөгү күрөө акы баанын эсебине кошулат.",
-      payInFull: "Баа ушул келишимге кол коюлган күндөн тартып 10 (он) банктык күндүн ичинде бир жолу төлөнөт.",
-      payBySchedule: "Баа төлөм графигинде — ушул келишимдин ажырагыс бөлүгү болгон тиркемеде белгиленген өлчөмдө жана мөөнөттө төлөнөт.",
-      payWhere: "Төлөм 6-бөлүмдө көрсөтүлгөн Сатуучунун эсебине же Сатуучунун кассасына жүргүзүлөт. Төлөм акча түшкөн күнү жүргүзүлдү деп эсептелет.",
-      handover: "Жайды өткөрүп берүү",
-      handover1: "Сатуучу объект пайдаланууга берилгенден кийин{{#if project.handoverDate}}, {{project.handoverDate}} кечиктирбестен{{/if}}, баа толук төлөнгөн шартта жайды Сатып алуучуга кабыл алуу-өткөрүп берүү акты боюнча өткөрүп берет.",
-      handover2: "Менчик укугу Сатып алуучуга мамлекеттик каттоодон өткөн учурдан тартып өтөт.",
-      duties: "Тараптардын милдеттери",
-      sellerDuties: "Сатуучу жайды долбоордук документтерге ылайык абалда өткөрүп берүүгө жана келишимдин мөөнөтүндө аны үчүнчү жактарга сатпоого жана күрөөгө койбоого милдеттенет.",
-      buyerDuties: "Сатып алуучу баасын 2-бөлүмдө белгиленген тартипте төлөөгө жана жайды акт боюнча кабыл алууга милдеттенет.",
-      liability: "Жоопкерчилик жана келишимди бузуу",
-      liability1: "Төлөмдү жана жайды өткөрүп берүүнү кечиктиргени үчүн тараптар Кыргыз Республикасынын мыйзамдарына ылайык жооп беришет.",
-      liability2: "Келишим тараптардын макулдугу менен же мыйзамда каралган учурларда бузулушу мүмкүн.",
-      liability3: "Талаштар сүйлөшүү жолу менен, макулдашууга жетишилбесе — Сатуучу жайгашкан жердеги сотто чечилет.",
-      details: "Тараптардын реквизиттери",
-      bank: "Банк",
-      account: "Эсеп",
-      bic: "БИК",
+      subject1:
+        'Сатуучу төмөндө көрсөтүлгөн жайды Сатып алуучунун менчигине өткөрүп берүүгө, ал эми Сатып алуучу аны кабыл алып, акысын төлөөгө милдеттенет. Жай «{{unit.projectName}}» объектисинде жайгашкан{{#if project.address}}, дареги: {{project.address}}{{/if}}.',
+      entrance: 'Кире бериш',
+      floor: 'Кабат',
+      deposit:
+        'Сатып алуучу төлөгөн {{deal.deposit}} өлчөмүндөгү күрөө акы баанын эсебине кошулат.',
+      payInFull:
+        'Баа ушул келишимге кол коюлган күндөн тартып 10 (он) банктык күндүн ичинде бир жолу төлөнөт.',
+      payBySchedule:
+        'Баа төлөм графигинде — ушул келишимдин ажырагыс бөлүгү болгон тиркемеде белгиленген өлчөмдө жана мөөнөттө төлөнөт.',
+      payWhere:
+        'Төлөм 6-бөлүмдө көрсөтүлгөн Сатуучунун эсебине же Сатуучунун кассасына жүргүзүлөт. Төлөм акча түшкөн күнү жүргүзүлдү деп эсептелет.',
+      handover: 'Жайды өткөрүп берүү',
+      handover1:
+        'Сатуучу объект пайдаланууга берилгенден кийин{{#if project.handoverDate}}, {{project.handoverDate}} кечиктирбестен{{/if}}, баа толук төлөнгөн шартта жайды Сатып алуучуга кабыл алуу-өткөрүп берүү акты боюнча өткөрүп берет.',
+      handover2:
+        'Менчик укугу Сатып алуучуга мамлекеттик каттоодон өткөн учурдан тартып өтөт.',
+      duties: 'Тараптардын милдеттери',
+      sellerDuties:
+        'Сатуучу жайды долбоордук документтерге ылайык абалда өткөрүп берүүгө жана келишимдин мөөнөтүндө аны үчүнчү жактарга сатпоого жана күрөөгө койбоого милдеттенет.',
+      buyerDuties:
+        'Сатып алуучу баасын 2-бөлүмдө белгиленген тартипте төлөөгө жана жайды акт боюнча кабыл алууга милдеттенет.',
+      liability: 'Жоопкерчилик жана келишимди бузуу',
+      liability1:
+        'Төлөмдү жана жайды өткөрүп берүүнү кечиктиргени үчүн тараптар Кыргыз Республикасынын мыйзамдарына ылайык жооп беришет.',
+      liability2:
+        'Келишим тараптардын макулдугу менен же мыйзамда каралган учурларда бузулушу мүмкүн.',
+      liability3:
+        'Талаштар сүйлөшүү жолу менен, макулдашууга жетишилбесе — Сатуучу жайгашкан жердеги сотто чечилет.',
+      details: 'Тараптардын реквизиттери',
+      bank: 'Банк',
+      account: 'Эсеп',
+      bic: 'БИК',
     },
     receipt: {
       title: 'Төлөм квитанциясы',
@@ -401,7 +438,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
       paymentType: 'Түрү',
       method: 'Ыкмасы',
       amount: 'Сумма',
-      paymentFor: '{{unit.blockName}} / {{unit.number}} жай үчүн төлөм, {{unit.projectName}}',
+      paymentFor:
+        '{{unit.blockName}} / {{unit.number}} жай үчүн төлөм, {{unit.projectName}}',
       dealLine: 'Бүтүм {{deal.dealNumber}}',
       contractLine:
         ', келишим № {{deal.contractNumber}}, {{deal.contractDate}}',

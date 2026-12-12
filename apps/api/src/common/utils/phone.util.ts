@@ -1,7 +1,7 @@
-import {Transform} from "class-transformer";
+import { Transform } from 'class-transformer';
 
 /** Country code assumed for a number typed without one. */
-const DEFAULT_COUNTRY_CODE = "996";
+const DEFAULT_COUNTRY_CODE = '996';
 const NATIONAL_LENGTH = 9;
 
 /**
@@ -12,24 +12,29 @@ const NATIONAL_LENGTH = 9;
  * trimmed, as typed, rather than guessed at.
  */
 export function normalizePhone(raw: string): string {
-    const trimmed = raw.trim();
-    const digits = trimmed.replace(/\D/g, "");
+  const trimmed = raw.trim();
+  const digits = trimmed.replace(/\D/g, '');
 
-    if (trimmed.startsWith("+") && digits.length >= 8) {
-        return `+${digits}`;
-    }
-    if (digits.length === DEFAULT_COUNTRY_CODE.length + NATIONAL_LENGTH && digits.startsWith(DEFAULT_COUNTRY_CODE)) {
-        return `+${digits}`;
-    }
-    if (digits.length === NATIONAL_LENGTH + 1 && digits.startsWith("0")) {
-        return `+${DEFAULT_COUNTRY_CODE}${digits.slice(1)}`;
-    }
-    if (digits.length === NATIONAL_LENGTH) {
-        return `+${DEFAULT_COUNTRY_CODE}${digits}`;
-    }
-    return trimmed;
+  if (trimmed.startsWith('+') && digits.length >= 8) {
+    return `+${digits}`;
+  }
+  if (
+    digits.length === DEFAULT_COUNTRY_CODE.length + NATIONAL_LENGTH &&
+    digits.startsWith(DEFAULT_COUNTRY_CODE)
+  ) {
+    return `+${digits}`;
+  }
+  if (digits.length === NATIONAL_LENGTH + 1 && digits.startsWith('0')) {
+    return `+${DEFAULT_COUNTRY_CODE}${digits.slice(1)}`;
+  }
+  if (digits.length === NATIONAL_LENGTH) {
+    return `+${DEFAULT_COUNTRY_CODE}${digits}`;
+  }
+  return trimmed;
 }
 
 /** Normalizes a phone field on an incoming DTO; leaves non-strings to validation. */
 export const NormalizePhone = () =>
-    Transform(({value}) => (typeof value === "string" ? normalizePhone(value) : value));
+  Transform(({ value }) =>
+    typeof value === 'string' ? normalizePhone(value) : value,
+  );

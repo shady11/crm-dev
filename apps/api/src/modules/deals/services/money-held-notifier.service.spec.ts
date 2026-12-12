@@ -14,11 +14,9 @@ describe('MoneyHeldNotifier', () => {
   ) {
     const prisma = {
       payment: {
-        aggregate: jest
-          .fn()
-          .mockResolvedValue({
-            _sum: { amount: net === null ? null : new Prisma.Decimal(net) },
-          }),
+        aggregate: jest.fn().mockResolvedValue({
+          _sum: { amount: net === null ? null : new Prisma.Decimal(net) },
+        }),
       },
       user: { findMany: jest.fn().mockResolvedValue(financeUsers) },
       company: { findUnique: jest.fn().mockResolvedValue({ currency: 'KGS' }) },

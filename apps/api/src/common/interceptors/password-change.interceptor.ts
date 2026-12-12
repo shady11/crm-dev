@@ -1,12 +1,18 @@
-import {CallHandler, ExecutionContext, ForbiddenException, Injectable, NestInterceptor} from "@nestjs/common";
-import type {Request} from "express";
-import {Observable} from "rxjs";
-import {AuthUser} from "@/common/types/auth-user.type";
+import {
+  CallHandler,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
+import type { Request } from 'express';
+import { Observable } from 'rxjs';
+import { AuthUser } from '@/common/types/auth-user.type';
 
 /** What someone who must change their password can still do. */
 const ALLOWED = [
-    {method: "GET", suffix: "/auth/me"},
-    {method: "PATCH", suffix: "/auth/me/password"},
+  { method: 'GET', suffix: '/auth/me' },
+  { method: 'PATCH', suffix: '/auth/me/password' },
 ];
 
 /**
@@ -18,23 +24,28 @@ const ALLOWED = [
  */
 @Injectable()
 export class PasswordChangeInterceptor implements NestInterceptor {
-    intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-        const request = context.switchToHttp().getRequest<Request & {user?: AuthUser}>();
-        const user = request.user;
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: AuthUser }>();
+    const user = request.user;
 
-        if (
-            user?.mustChangePassword &&
-            !user.impersonation &&
-            !ALLOWED.some(({method, suffix}) => request.method === method && request.path.endsWith(suffix))
-        ) {
-            throw new ForbiddenException({
-                statusCode: 403,
-                error: "Forbidden",
-                code: "PASSWORD_CHANGE_REQUIRED",
-                message: "Choose a new password before continuing.",
-            });
-        }
-
-        return next.handle();
+    if (
+      user?.mustChangePassword &&
+      !user.impersonation &&
+      !ALLOWED.some(
+        ({ method, suffix }) =>
+          request.method === method && request.path.endsWith(suffix),
+      )
+    ) {
+      throw new ForbiddenException({
+        statusCode: 403,
+        error: 'Forbidden',
+        code: 'PASSWORD_CHANGE_REQUIRED',
+        message: 'Choose a new password before continuing.',
+      });
     }
+
+    return next.handle();
+  }
 }

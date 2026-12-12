@@ -5,7 +5,10 @@ import {
   Prisma,
 } from '@/generated/prisma/client';
 import { DealDomainService } from './deal-domain.service';
-import { ClientDetailsMissingException, DiscountPendingApprovalException } from '@/modules/deals/exceptions';
+import {
+  ClientDetailsMissingException,
+  DiscountPendingApprovalException,
+} from '@/modules/deals/exceptions';
 
 describe('DealDomainService discount approval', () => {
   const service = new DealDomainService();
@@ -15,25 +18,37 @@ describe('DealDomainService discount approval', () => {
   describe('requiresDiscountApproval', () => {
     it('does not require approval for a requester within their own limit', () => {
       expect(
-        service.requiresDiscountApproval(new Prisma.Decimal(5), SALES_MANAGER_LIMIT),
+        service.requiresDiscountApproval(
+          new Prisma.Decimal(5),
+          SALES_MANAGER_LIMIT,
+        ),
       ).toBe(false);
     });
 
     it('requires approval for a requester above their own limit', () => {
       expect(
-        service.requiresDiscountApproval(new Prisma.Decimal(5.01), SALES_MANAGER_LIMIT),
+        service.requiresDiscountApproval(
+          new Prisma.Decimal(5.01),
+          SALES_MANAGER_LIMIT,
+        ),
       ).toBe(true);
     });
 
     it('does not require approval for a requester within their own (higher) limit', () => {
       expect(
-        service.requiresDiscountApproval(new Prisma.Decimal(15), SALES_HEAD_LIMIT),
+        service.requiresDiscountApproval(
+          new Prisma.Decimal(15),
+          SALES_HEAD_LIMIT,
+        ),
       ).toBe(false);
     });
 
     it('requires approval for a requester above their own (higher) limit', () => {
       expect(
-        service.requiresDiscountApproval(new Prisma.Decimal(15.01), SALES_HEAD_LIMIT),
+        service.requiresDiscountApproval(
+          new Prisma.Decimal(15.01),
+          SALES_HEAD_LIMIT,
+        ),
       ).toBe(true);
     });
 
@@ -53,13 +68,21 @@ describe('DealDomainService discount approval', () => {
   describe('canDecideDiscount', () => {
     it('lets a decider with the permission decide a request within their own band', () => {
       expect(
-        service.canDecideDiscount(new Prisma.Decimal(15), true, SALES_HEAD_LIMIT),
+        service.canDecideDiscount(
+          new Prisma.Decimal(15),
+          true,
+          SALES_HEAD_LIMIT,
+        ),
       ).toBe(true);
     });
 
     it('does not let a decider decide a request above their own band', () => {
       expect(
-        service.canDecideDiscount(new Prisma.Decimal(15.01), true, SALES_HEAD_LIMIT),
+        service.canDecideDiscount(
+          new Prisma.Decimal(15.01),
+          true,
+          SALES_HEAD_LIMIT,
+        ),
       ).toBe(false);
     });
 
@@ -77,7 +100,7 @@ describe('DealDomainService discount approval', () => {
   });
 
   describe('ensureCanSignContract with a pending discount', () => {
-    const withId = {passport: 'AN1234567', pin: '21234567890123'};
+    const withId = { passport: 'AN1234567', pin: '21234567890123' };
 
     const dealWith = (discountApprovalStatus: DiscountApprovalStatus): Deal =>
       ({
@@ -87,35 +110,49 @@ describe('DealDomainService discount approval', () => {
 
     it('blocks signing while a discount request is PENDING', () => {
       expect(() =>
-        service.ensureCanSignContract(dealWith(DiscountApprovalStatus.PENDING), withId),
+        service.ensureCanSignContract(
+          dealWith(DiscountApprovalStatus.PENDING),
+          withId,
+        ),
       ).toThrow(DiscountPendingApprovalException);
     });
 
     it('allows signing when there is no discount request', () => {
       expect(() =>
-        service.ensureCanSignContract(dealWith(DiscountApprovalStatus.NONE), withId),
+        service.ensureCanSignContract(
+          dealWith(DiscountApprovalStatus.NONE),
+          withId,
+        ),
       ).not.toThrow();
     });
 
     it('allows signing once a discount has been approved', () => {
       expect(() =>
-        service.ensureCanSignContract(dealWith(DiscountApprovalStatus.APPROVED), withId),
+        service.ensureCanSignContract(
+          dealWith(DiscountApprovalStatus.APPROVED),
+          withId,
+        ),
       ).not.toThrow();
     });
 
     it('blocks signing until the client has a passport number and PIN, naming what is missing', () => {
       const deal = dealWith(DiscountApprovalStatus.NONE);
-      expect(() => service.ensureCanSignContract(deal, {passport: null, pin: ' '})).toThrow(
-        new ClientDetailsMissingException(['passport', 'pin']),
-      );
-      expect(() => service.ensureCanSignContract(deal, {...withId, pin: null})).toThrow(
+      expect(() =>
+        service.ensureCanSignContract(deal, { passport: null, pin: ' ' }),
+      ).toThrow(new ClientDetailsMissingException(['passport', 'pin']));
+      expect(() =>
+        service.ensureCanSignContract(deal, { ...withId, pin: null }),
+      ).toThrow(
         "Add the client's personal number (PIN) before signing the contract.",
       );
     });
 
     it('allows signing after a discount was rejected (deal reverts to list price)', () => {
       expect(() =>
-        service.ensureCanSignContract(dealWith(DiscountApprovalStatus.REJECTED), withId),
+        service.ensureCanSignContract(
+          dealWith(DiscountApprovalStatus.REJECTED),
+          withId,
+        ),
       ).not.toThrow();
     });
   });

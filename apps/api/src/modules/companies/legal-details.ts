@@ -5,10 +5,17 @@
  * before they generate one. The signatory's title is printed when set but
  * isn't required.
  */
-export const REQUIRED_LEGAL_DETAILS = ["legalName", "taxId", "address", "signatoryName"] as const;
+export const REQUIRED_LEGAL_DETAILS = [
+  'legalName',
+  'taxId',
+  'address',
+  'signatoryName',
+] as const;
 
 export type LegalDetail = (typeof REQUIRED_LEGAL_DETAILS)[number];
 
-export function missingLegalDetails(company: Partial<Record<LegalDetail, string | null>>): LegalDetail[] {
-    return REQUIRED_LEGAL_DETAILS.filter((field) => !company[field]?.trim());
+export function missingLegalDetails(
+  company: Partial<Record<LegalDetail, string | null>>,
+): LegalDetail[] {
+  return REQUIRED_LEGAL_DETAILS.filter((field) => !company[field]?.trim());
 }

@@ -4,6 +4,6 @@ import { ChessboardController } from './chessboard.controller';
 
 @Module({
   providers: [ChessboardService],
-  controllers: [ChessboardController]
+  controllers: [ChessboardController],
 })
 export class ChessboardModule {}

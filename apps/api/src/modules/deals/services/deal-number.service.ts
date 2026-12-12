@@ -14,10 +14,7 @@ export class DealNumberService {
    * 2. Runs UPDATE ... RETURNING which acquires a row-level lock.
    *    Concurrent transactions wait in line — no duplicates, no crashes.
    */
-  async generateDealNumber(
-    db: DbClient,
-    companyId: string,
-  ): Promise<string> {
+  async generateDealNumber(db: DbClient, companyId: string): Promise<string> {
     const year = new Date().getFullYear();
     const prefix = `D-${year}-`;
 

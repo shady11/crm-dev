@@ -28,17 +28,15 @@ describe('PaymentReceiptService.getOrCreate', () => {
           ),
       },
       payment: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue(
-            opts.payment === undefined
-              ? {
-                  id: 'pay-1',
-                  receiptNumber: 'R-2026-0007',
-                  receiptDocument: null,
-                }
-              : opts.payment,
-          ),
+        findFirst: jest.fn().mockResolvedValue(
+          opts.payment === undefined
+            ? {
+                id: 'pay-1',
+                receiptNumber: 'R-2026-0007',
+                receiptDocument: null,
+              }
+            : opts.payment,
+        ),
         update: jest.fn().mockResolvedValue({}),
       },
     };
@@ -80,7 +78,11 @@ describe('PaymentReceiptService.getOrCreate', () => {
     });
     expect(activityService.documentGenerated).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ title: 'Receipt R-2026-0007 issued', templateKey: 'receiptIssued', templateParams: { receipt: 'R-2026-0007' } }),
+      expect.objectContaining({
+        title: 'Receipt R-2026-0007 issued',
+        templateKey: 'receiptIssued',
+        templateParams: { receipt: 'R-2026-0007' },
+      }),
     );
   });
 

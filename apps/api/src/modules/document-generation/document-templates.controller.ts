@@ -20,7 +20,7 @@ import { DocumentType } from '@/generated/prisma/client';
 import { DocumentTemplatesService } from './document-templates.service';
 import { UpsertDocumentTemplateDto } from './dto/upsert-document-template.dto';
 import { PreviewDocumentTemplateDto } from './dto/preview-document-template.dto';
-import {RequireFeature} from '@/modules/plans/plan-feature.guard';
+import { RequireFeature } from '@/modules/plans/plan-feature.guard';
 
 @UseGuards(JwtAuthGuard, CompanyGuard, PermissionsGuard)
 @RequirePermissions('documents.manage_templates')

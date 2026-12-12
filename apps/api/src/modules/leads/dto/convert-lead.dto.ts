@@ -1,7 +1,7 @@
-import {IsOptional, IsUUID} from "class-validator";
+import { IsOptional, IsUUID } from 'class-validator';
 
 export class ConvertLeadDto {
-    @IsOptional()
-    @IsUUID()
-    clientId?: string;
+  @IsOptional()
+  @IsUUID()
+  clientId?: string;
 }

@@ -160,7 +160,8 @@ export class DocumentTemplatesService {
       type,
       current: versions.find((v) => v.isActive) ?? null,
       // E2E-3: the built-in in the company's document language.
-      defaultHtml: defaultTemplate(type, documentLanguage(company.locale)) ?? '',
+      defaultHtml:
+        defaultTemplate(type, documentLanguage(company.locale)) ?? '',
       placeholders: templatePlaceholders(type, sampleTemplateContext(company)),
       // The font the PDF is printed in, for the editor and preview frames.
       font: { family: DOCUMENT_FONT_FAMILY, css: documentFontCss() },

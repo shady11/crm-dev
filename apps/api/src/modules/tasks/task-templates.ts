@@ -22,7 +22,9 @@ const TASK_TEMPLATES = {
 } as const;
 
 export type TaskTemplateKey = keyof typeof TASK_TEMPLATES;
-type ParamsOf<K extends TaskTemplateKey> = Parameters<(typeof TASK_TEMPLATES)[K]>[0];
+type ParamsOf<K extends TaskTemplateKey> = Parameters<
+  (typeof TASK_TEMPLATES)[K]
+>[0];
 
 export type TaskTitle = {
   title: string;
@@ -30,32 +32,59 @@ export type TaskTitle = {
   templateParams: Record<string, string>;
 };
 
-export function taskText<K extends TaskTemplateKey>(key: K, params: ParamsOf<K>): TaskTitle {
+export function taskText<K extends TaskTemplateKey>(
+  key: K,
+  params: ParamsOf<K>,
+): TaskTitle {
   const render = TASK_TEMPLATES[key] as (p: ParamsOf<K>) => string;
-  return { title: render(params), templateKey: key, templateParams: { ...params } };
+  return {
+    title: render(params),
+    templateKey: key,
+    templateParams: { ...params },
+  };
 }
 
-type TaskRef = { title: string; templateKey?: string | null; templateParams?: unknown };
+type TaskRef = {
+  title: string;
+  templateKey?: string | null;
+  templateParams?: unknown;
+};
 
 /**
  * What a notification or activity about a task carries next to its English
  * title, so the web app can name a system task in the reader's language.
  */
-export function taskTitleTemplate(task: { templateKey?: string | null; templateParams?: unknown }) {
+export function taskTitleTemplate(task: {
+  templateKey?: string | null;
+  templateParams?: unknown;
+}) {
   return task.templateKey
-    ? { taskTemplateKey: task.templateKey, taskTemplateParams: task.templateParams as Record<string, string> }
+    ? {
+        taskTemplateKey: task.templateKey,
+        taskTemplateParams: task.templateParams as Record<string, string>,
+      }
     : {};
 }
 
 type TaskActivityKey =
-  | 'taskCreated' | 'taskAutoCreated' | 'taskAutoCompleted' | 'taskReassigned' | 'taskCompleted'
-  | 'taskStatusChanged' | 'taskUpdated' | 'taskRestored' | 'taskCancelledWithDeal';
+  | 'taskCreated'
+  | 'taskAutoCreated'
+  | 'taskAutoCompleted'
+  | 'taskReassigned'
+  | 'taskCompleted'
+  | 'taskStatusChanged'
+  | 'taskUpdated'
+  | 'taskRestored'
+  | 'taskCancelledWithDeal';
 
 /** activityText(key, { task: title }), plus the task's own template. */
 export function taskActivityText(key: TaskActivityKey, task: TaskRef) {
   const text = activityText(key, { task: task.title });
   return {
     ...text,
-    templateParams: { ...text.templateParams, ...taskTitleTemplate(task) } as Prisma.InputJsonValue,
+    templateParams: {
+      ...text.templateParams,
+      ...taskTitleTemplate(task),
+    } as Prisma.InputJsonValue,
   };
 }

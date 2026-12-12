@@ -1,22 +1,22 @@
-import {IsNumber, IsOptional, IsPositive, Min,} from 'class-validator';
+import { IsNumber, IsOptional, IsPositive, Min } from 'class-validator';
 
-import {Type} from 'class-transformer';
+import { Type } from 'class-transformer';
 
 export class UpdatePricingDto {
-    @Type(() => Number)
-    @IsNumber({ maxDecimalPlaces: 2 })
-    @IsPositive()
-    salePrice: number;
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  salePrice: number;
 
-    @IsOptional()
-    @Type(() => Number)
-    @IsNumber({ maxDecimalPlaces: 2 })
-    @Min(0)
-    discountAmount?: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  discountAmount?: number;
 
-    @IsOptional()
-    @Type(() => Number)
-    @IsNumber({ maxDecimalPlaces: 2 })
-    @Min(0)
-    discountPercent?: number;
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  discountPercent?: number;
 }

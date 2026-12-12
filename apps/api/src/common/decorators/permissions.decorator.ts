@@ -1,6 +1,6 @@
-import { SetMetadata } from "@nestjs/common";
+import { SetMetadata } from '@nestjs/common';
 
-export const PERMISSIONS_KEY = "permissions";
+export const PERMISSIONS_KEY = 'permissions';
 
 /**
  * Requires the caller to hold at least one of the listed permission keys
@@ -9,4 +9,4 @@ export const PERMISSIONS_KEY = "permissions";
  * role-based guard.
  */
 export const RequirePermissions = (...permissions: string[]) =>
-    SetMetadata(PERMISSIONS_KEY, permissions);
+  SetMetadata(PERMISSIONS_KEY, permissions);

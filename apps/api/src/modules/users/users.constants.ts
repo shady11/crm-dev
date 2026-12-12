@@ -4,6 +4,9 @@
  * fixed role enum, since every other role is just a dynamic Role a
  * COMPANY_ADMIN can freely see and assign within their own company.
  */
-export function canActorSeeUser(actor: {isSuperAdmin?: boolean}, target: {isSuperAdmin: boolean}): boolean {
-    return Boolean(actor.isSuperAdmin) || !target.isSuperAdmin;
+export function canActorSeeUser(
+  actor: { isSuperAdmin?: boolean },
+  target: { isSuperAdmin: boolean },
+): boolean {
+  return Boolean(actor.isSuperAdmin) || !target.isSuperAdmin;
 }

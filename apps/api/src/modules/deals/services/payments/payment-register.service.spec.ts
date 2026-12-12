@@ -13,7 +13,9 @@ async function xlsx(buffer: Buffer) {
   const sheets = await readXlsxSheets(buffer);
   return {
     names: sheets.map((sheet) => sheet.name),
-    sheets: Object.fromEntries(sheets.map((sheet) => [sheet.name, rowsToObjects(sheet.rows)])),
+    sheets: Object.fromEntries(
+      sheets.map((sheet) => [sheet.name, rowsToObjects(sheet.rows)]),
+    ),
   };
 }
 
@@ -271,10 +273,13 @@ describe('PaymentRegisterService', () => {
     );
   });
 
-  it('writes the exports in the reader\'s language: Russian headers, statuses, types and methods', async () => {
+  it("writes the exports in the reader's language: Russian headers, statuses, types and methods", async () => {
     const { service, prisma } = build();
     prisma.payment.findMany.mockResolvedValue([
-      paymentRow({ paymentType: PaymentType.DEPOSIT, paymentMethod: PaymentMethod.CASH }),
+      paymentRow({
+        paymentType: PaymentType.DEPOSIT,
+        paymentMethod: PaymentMethod.CASH,
+      }),
     ]);
     prisma.deal.findMany.mockResolvedValue([
       {
@@ -292,14 +297,28 @@ describe('PaymentRegisterService', () => {
     ]);
 
     const payments = await xlsx(
-      await service.exportXlsx(financeUser, { from: '2026-10-01', to: '2026-10-31' }, 'ru'),
+      await service.exportXlsx(
+        financeUser,
+        { from: '2026-10-01', to: '2026-10-31' },
+        'ru',
+      ),
     );
     expect(payments.names).toEqual(['Платежи', 'Итоги']);
     const [payment] = payments.sheets['Платежи'];
-    expect(payment).toEqual(expect.objectContaining({ Тип: 'Задаток', Способ: 'Наличные' }));
+    expect(payment).toEqual(
+      expect.objectContaining({ Тип: 'Задаток', Способ: 'Наличные' }),
+    );
 
-    const receivables = await xlsx(await service.exportReceivablesXlsx(headUser, {}, 'ru'));
+    const receivables = await xlsx(
+      await service.exportReceivablesXlsx(headUser, {}, 'ru'),
+    );
     const [row] = receivables.sheets[receivables.names[0]];
-    expect(row).toEqual(expect.objectContaining({ Статус: 'В процессе', Помещение: 'А / 302', Остаток: 10000 }));
+    expect(row).toEqual(
+      expect.objectContaining({
+        Статус: 'В процессе',
+        Помещение: 'А / 302',
+        Остаток: 10000,
+      }),
+    );
   });
 });

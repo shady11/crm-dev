@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
@@ -11,7 +19,11 @@ import { AuthUser } from '@/common/types/auth-user.type';
 import { TaskStatus } from '@/generated/prisma/client';
 import { TasksService } from '@/modules/tasks/tasks.service';
 
-import { MANUAL_CHANNELS, ManualChannel, OutboundMessageService } from './outbound-message.service';
+import {
+  MANUAL_CHANNELS,
+  ManualChannel,
+  OutboundMessageService,
+} from './outbound-message.service';
 
 class QueryRemindersDto {
   @IsOptional()
@@ -53,8 +65,16 @@ export class PaymentRemindersController {
 
   @RequirePermissions('deals.manage_payments')
   @Post(':id/sent')
-  async markSent(@CurrentUser() user: AuthUser, @Param('id') id: string, @Body() dto: MarkReminderSentDto) {
-    const { message, taskId } = await this.reminders.markSent(user, id, dto.channel);
+  async markSent(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: MarkReminderSentDto,
+  ) {
+    const { message, taskId } = await this.reminders.markSent(
+      user,
+      id,
+      dto.channel,
+    );
     if (taskId) {
       await this.tasks.closeAutomatedTasks({
         companyId: user.companyId!,

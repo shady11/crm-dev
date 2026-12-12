@@ -1,5 +1,5 @@
-import {Prisma} from '@/generated/prisma/client';
-import {DEAL_DETAILS_INCLUDE, DEAL_LIST_INCLUDE} from '../deal.constants';
+import { Prisma } from '@/generated/prisma/client';
+import { DEAL_DETAILS_INCLUDE, DEAL_LIST_INCLUDE } from '../deal.constants';
 
 // Derived from the actual runtime include constants (deal.constants.ts) rather
 // than a separately hand-written include literal. Previously this file redefined
@@ -10,9 +10,9 @@ import {DEAL_DETAILS_INCLUDE, DEAL_LIST_INCLUDE} from '../deal.constants';
 // makes that class of drift a compile error instead of a silent mismatch.
 
 export type DealListItem = Prisma.DealGetPayload<{
-    include: typeof DEAL_LIST_INCLUDE;
+  include: typeof DEAL_LIST_INCLUDE;
 }>;
 
 export type DealDetails = Prisma.DealGetPayload<{
-    include: typeof DEAL_DETAILS_INCLUDE;
+  include: typeof DEAL_DETAILS_INCLUDE;
 }>;

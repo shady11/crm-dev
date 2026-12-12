@@ -167,13 +167,17 @@ export class PaymentReminderCronService implements OnApplicationBootstrap {
         // permission that marks a role as a team lead rather than an
         // individual contributor (see RbacService.findRoleIdsWithPermission
         // and its other callers).
-        const teamLeadRoleIds = await this.rbacService.findRoleIdsWithPermission(deal.companyId, 'deals.reassign');
+        const teamLeadRoleIds =
+          await this.rbacService.findRoleIdsWithPermission(
+            deal.companyId,
+            'deals.reassign',
+          );
 
         const salesHeads = await this.prisma.user.findMany({
           where: {
             companyId: deal.companyId,
             branchId: deal.branchId,
-            roleId: {in: teamLeadRoleIds},
+            roleId: { in: teamLeadRoleIds },
             isActive: true,
           },
           select: { id: true },
@@ -220,7 +224,10 @@ export class PaymentReminderCronService implements OnApplicationBootstrap {
         // The manager already hears about the reminder (notifyOnce below),
         // so the task doesn't add a "new task" notification of its own.
         actorId: params.managerId,
-        text: taskText('paymentReminder', { name: params.clientName, dealNumber: params.dealNumber }),
+        text: taskText('paymentReminder', {
+          name: params.clientName,
+          dealNumber: params.dealNumber,
+        }),
         type: TaskType.CALL,
         priority: params.overdue ? TaskPriority.HIGH : TaskPriority.MEDIUM,
         dueDate: new Date(),
@@ -234,7 +241,10 @@ export class PaymentReminderCronService implements OnApplicationBootstrap {
         });
       }
     } catch (error) {
-      this.logger.error(`Failed to create the reminder task for deal ${params.dealId}`, error as Error);
+      this.logger.error(
+        `Failed to create the reminder task for deal ${params.dealId}`,
+        error as Error,
+      );
     }
   }
 

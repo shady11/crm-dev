@@ -15,7 +15,10 @@ import {
 } from '../../dto/payments/payment-register-query.dto';
 import { unitLabel } from '@/common/utils/unit-label.util';
 import { exportLabels } from '@/common/i18n/export-labels';
-import { documentFormatter, type DocumentLanguage } from '@/modules/document-generation/document-language';
+import {
+  documentFormatter,
+  type DocumentLanguage,
+} from '@/modules/document-generation/document-language';
 
 const PAYMENT_INCLUDE = {
   user: { select: { id: true, fullName: true } },

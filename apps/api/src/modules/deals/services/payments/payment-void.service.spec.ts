@@ -133,19 +133,17 @@ describe('PaymentVoidService.void', () => {
           .mockResolvedValue({ id: 'deal-1', dealNumber: 'D-2026-0001' }),
       },
       payment: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue(
-            opts.payment === undefined
-              ? {
-                  id: 'pay-1',
-                  amount: D(1000),
-                  paymentType: PaymentType.INSTALLMENT,
-                  receiptNumber: 'R-2026-0007',
-                  createdAt: new Date('2026-09-01'),
-                }
-              : opts.payment,
-          ),
+        findFirst: jest.fn().mockResolvedValue(
+          opts.payment === undefined
+            ? {
+                id: 'pay-1',
+                amount: D(1000),
+                paymentType: PaymentType.INSTALLMENT,
+                receiptNumber: 'R-2026-0007',
+                createdAt: new Date('2026-09-01'),
+              }
+            : opts.payment,
+        ),
         update: jest.fn().mockResolvedValue({}),
       },
       paymentSchedule: {

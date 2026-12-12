@@ -21,7 +21,11 @@ function money(value: Prisma.Decimal | number): string {
   }).format(Number(value));
 }
 
-function localMoney(value: Prisma.Decimal | number, locale: string, currency: string): string {
+function localMoney(
+  value: Prisma.Decimal | number,
+  locale: string,
+  currency: string,
+): string {
   // Whole amounts without ",00"; anything else with both tiyin digits.
   const digits = Number.isInteger(Number(value)) ? 0 : 2;
   // ICU writes the som as "KGS" in Russian; people there write "сом".
@@ -50,7 +54,12 @@ function localDate(value: Date, locale: string): string {
   if (/^ky/i.test(locale)) locale = 'ru-RU';
   try {
     // Due dates are calendar days stored at UTC midnight.
-    return new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' }).format(value);
+    return new Intl.DateTimeFormat(locale, {
+      timeZone: 'UTC',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(value);
   } catch {
     return date(value);
   }

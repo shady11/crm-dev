@@ -1,7 +1,7 @@
-import {ConflictException} from '@nestjs/common';
+import { ConflictException } from '@nestjs/common';
 
 export class ReservationExpiredException extends ConflictException {
-    constructor() {
-        super('Reservation has expired.');
-    }
+  constructor() {
+    super('Reservation has expired.');
+  }
 }
