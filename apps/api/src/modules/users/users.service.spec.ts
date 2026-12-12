@@ -94,13 +94,11 @@ describe('UsersService — role boundaries', () => {
         }),
       },
       branch: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({
-            id: 'branch-1',
-            companyId: 'company-1',
-            deactivatedAt: null,
-          }),
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'branch-1',
+          companyId: 'company-1',
+          deactivatedAt: null,
+        }),
       },
       activity: {
         create: jest.fn().mockResolvedValue({ id: 'activity-1' }),
@@ -345,13 +343,11 @@ describe('UsersService — handing work over when a user leaves or moves (CA-B1,
       deal: { count: jest.fn().mockResolvedValue(1) },
       task: { count: jest.fn().mockResolvedValue(4) },
       branch: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({
-            id: 'branch-2',
-            companyId: 'company-1',
-            deactivatedAt: null,
-          }),
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'branch-2',
+          companyId: 'company-1',
+          deactivatedAt: null,
+        }),
       },
       activity: { create: jest.fn().mockResolvedValue({ id: 'activity-1' }) },
     };

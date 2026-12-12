@@ -9,8 +9,7 @@ import { AuthUser } from '@/common/types/auth-user.type';
 @Injectable()
 export class CompanyGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest();
-    const user = request.user as AuthUser | undefined;
+    const { user } = context.switchToHttp().getRequest<{ user?: AuthUser }>();
 
     if (!user) {
       throw new ForbiddenException('User not found in request');

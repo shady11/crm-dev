@@ -7,7 +7,7 @@ import {
   IsEnum,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { UnitType, UnitStatus } from '@/generated/prisma/enums';
+import { UnitType } from '@/generated/prisma/enums';
 
 class UnitItem {
   @IsString()

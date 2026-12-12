@@ -13,19 +13,18 @@ import {
  * one of these checks silently reopens access that was supposed to be shut.
  */
 describe('SessionValidationService.validate', () => {
-  const basePayload = (overrides: Partial<JwtPayload> = {}): JwtPayload =>
-    ({
-      id: 'u1',
-      email: 'user@crm.dev',
-      name: 'User',
-      roleId: 'role-sales-manager',
-      roleName: 'Sales Manager',
-      companyId: 'company-1',
-      branchId: 'branch-1',
-      iat: Math.floor(Date.now() / 1000),
-      exp: 0,
-      ...overrides,
-    }) as JwtPayload;
+  const basePayload = (overrides: Partial<JwtPayload> = {}): JwtPayload => ({
+    id: 'u1',
+    email: 'user@crm.dev',
+    name: 'User',
+    roleId: 'role-sales-manager',
+    roleName: 'Sales Manager',
+    companyId: 'company-1',
+    branchId: 'branch-1',
+    iat: Math.floor(Date.now() / 1000),
+    exp: 0,
+    ...overrides,
+  });
 
   const baseUser = (overrides: Record<string, unknown> = {}) => ({
     id: 'u1',

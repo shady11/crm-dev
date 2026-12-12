@@ -72,7 +72,7 @@ describe('tenant boundary', () => {
   it.each(controllers.map((c) => [c.module, c.path]))(
     '%s is correctly scoped',
     (module, path) => {
-      const source = stripComments(readFileSync(path as string, 'utf8'));
+      const source = stripComments(readFileSync(path, 'utf8'));
       const scoped = source.includes('CompanyGuard');
 
       expect([module, scoped]).toEqual([module, !(module in NO_COMPANY_SCOPE)]);
@@ -82,7 +82,7 @@ describe('tenant boundary', () => {
   it.each(controllers.map((c) => [c.module, c.path]))(
     '%s requires authentication',
     (module, path) => {
-      const source = stripComments(readFileSync(path as string, 'utf8'));
+      const source = stripComments(readFileSync(path, 'utf8'));
 
       expect([module, source.includes('JwtAuthGuard')]).toEqual([
         module,
@@ -98,7 +98,7 @@ describe('tenant boundary', () => {
     // bypass — see RbacService's default role permissions.
     const source = stripComments(
       readFileSync(
-        controllers.find((c) => c.module === 'companies')!.path,
+        controllers.find((c) => c.module === 'companies').path,
         'utf8',
       ),
     );
@@ -187,7 +187,7 @@ describe('branch boundary', () => {
   it.each(controllers.map((c) => [c.module, c.path]))(
     '%s is correctly branch-scoped',
     (module, path) => {
-      const source = stripComments(readFileSync(path as string, 'utf8'));
+      const source = stripComments(readFileSync(path, 'utf8'));
       const scoped = source.includes('BranchGuard');
 
       expect([module, scoped]).toEqual([module, !(module in NO_BRANCH_SCOPE)]);

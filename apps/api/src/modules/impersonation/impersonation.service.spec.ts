@@ -52,12 +52,10 @@ describe('ImpersonationService', () => {
   function build(configValues: Record<string, string> = {}) {
     const prisma = {
       impersonationSession: {
-        create: jest
-          .fn()
-          .mockResolvedValue({
-            id: 'session-1',
-            expiresAt: new Date(Date.now() + 30 * 60 * 1000),
-          }),
+        create: jest.fn().mockResolvedValue({
+          id: 'session-1',
+          expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+        }),
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
         findMany: jest.fn().mockResolvedValue([]),
       },
@@ -104,8 +102,7 @@ describe('ImpersonationService', () => {
       await service.start(actor, target, companySummary);
       const after = Date.now();
 
-      const createArgs = (prisma.impersonationSession.create as jest.Mock).mock
-        .calls[0][0];
+      const createArgs = prisma.impersonationSession.create.mock.calls[0][0];
       const expiresAt = createArgs.data.expiresAt.getTime();
       expect(expiresAt).toBeGreaterThanOrEqual(before + 15 * 60 * 1000);
       expect(expiresAt).toBeLessThanOrEqual(after + 15 * 60 * 1000);
@@ -267,8 +264,7 @@ describe('ImpersonationService', () => {
       const { service, prisma } = build();
       await service.findActive();
 
-      const args = (prisma.impersonationSession.findMany as jest.Mock).mock
-        .calls[0][0];
+      const args = prisma.impersonationSession.findMany.mock.calls[0][0];
       expect(args.where).toEqual({
         endedAt: null,
         expiresAt: { gt: expect.any(Date) },

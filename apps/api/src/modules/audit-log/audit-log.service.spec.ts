@@ -83,7 +83,7 @@ describe('AuditLogService', () => {
         companyId: 'company-1',
         actorId: 'admin-1',
         action: AuditAction.IMPERSONATION_ENDED,
-      } as any);
+      });
 
       expect(prisma.auditLog.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -101,10 +101,9 @@ describe('AuditLogService', () => {
       await service.findAll({
         dateFrom: '2026-01-01',
         dateTo: '2026-01-31',
-      } as any);
+      });
 
-      const where = (prisma.auditLog.findMany as jest.Mock).mock.calls[0][0]
-        .where;
+      const where = prisma.auditLog.findMany.mock.calls[0][0].where;
       expect(where.createdAt).toEqual({
         gte: new Date('2026-01-01'),
         lte: new Date('2026-01-31'),
@@ -113,10 +112,9 @@ describe('AuditLogService', () => {
 
     it('leaves the open end of the range undefined when only one bound is given', async () => {
       const { service, prisma } = build();
-      await service.findAll({ dateFrom: '2026-01-01' } as any);
+      await service.findAll({ dateFrom: '2026-01-01' });
 
-      const where = (prisma.auditLog.findMany as jest.Mock).mock.calls[0][0]
-        .where;
+      const where = prisma.auditLog.findMany.mock.calls[0][0].where;
       expect(where.createdAt).toEqual({
         gte: new Date('2026-01-01'),
         lte: undefined,
@@ -127,7 +125,7 @@ describe('AuditLogService', () => {
       const { service, prisma } = build();
       prisma.auditLog.count.mockResolvedValue(101);
 
-      const result = await service.findAll({ page: 1, limit: 50 } as any);
+      const result = await service.findAll({ page: 1, limit: 50 });
 
       expect(result.meta).toEqual({ page: 1, limit: 50, total: 101, pages: 3 });
     });
@@ -135,13 +133,13 @@ describe('AuditLogService', () => {
     it('SA-11: hides sign-ins when asked, unless a specific action is picked', async () => {
       const { service, prisma } = build();
 
-      await service.findAll({ hideLogins: true } as any);
+      await service.findAll({ hideLogins: true });
       await service.findAll({
         hideLogins: true,
         action: AuditAction.LOGIN_FAILED,
-      } as any);
+      });
 
-      const calls = (prisma.auditLog.findMany as jest.Mock).mock.calls;
+      const calls = prisma.auditLog.findMany.mock.calls;
       expect(calls[0][0].where.action).toEqual({
         notIn: [AuditAction.LOGIN_SUCCEEDED, AuditAction.LOGIN_FAILED],
       });
@@ -172,7 +170,7 @@ describe('AuditLogService', () => {
         { id: 'o1', code: 'KGS' },
       ]);
 
-      const { items } = await service.findAll({} as any);
+      const { items } = await service.findAll({});
 
       expect(items.map((item) => item.targetName)).toEqual([
         'Aibek Manager',
@@ -192,7 +190,7 @@ describe('AuditLogService', () => {
     it('SA-11: looks nothing up when the page has no targets', async () => {
       const { service, prisma } = build();
 
-      await service.findAll({} as any);
+      await service.findAll({});
 
       expect(prisma.user.findMany).not.toHaveBeenCalled();
       expect(prisma.company.findMany).not.toHaveBeenCalled();

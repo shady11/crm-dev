@@ -74,7 +74,7 @@ describe('built-in templates (E2E-3)', () => {
       const locale = { en: 'en-US', ru: 'ru-RU', ky: 'ky-KG' }[language];
       const context = sampleTemplateContext({ ...company, locale });
       for (const type of types) {
-        const html = Handlebars.compile(defaultTemplate(type, language)!, {
+        const html = Handlebars.compile(defaultTemplate(type, language), {
           strict: true,
         })(context);
         expect(html).not.toContain('{{');
@@ -95,7 +95,7 @@ describe('built-in templates (E2E-3)', () => {
   });
 
   it('the contract states the deposit, how the rest is paid, the handover and the bank (E2E-22)', () => {
-    const contract = defaultTemplate(DocumentType.CONTRACT, 'ru')!;
+    const contract = defaultTemplate(DocumentType.CONTRACT, 'ru');
     const context = sampleTemplateContext({
       ...company,
       locale: 'ru-RU',
@@ -124,7 +124,7 @@ describe('built-in templates (E2E-3)', () => {
   });
 
   it('leave out the financing line when the deal has none', () => {
-    const contract = defaultTemplate(DocumentType.CONTRACT, 'ru')!;
+    const contract = defaultTemplate(DocumentType.CONTRACT, 'ru');
     const context = sampleTemplateContext({ ...company, locale: 'ru-RU' });
     const withoutFinancing = Handlebars.compile(contract, { strict: true })({
       ...context,
@@ -331,10 +331,9 @@ describe('the payment schedule annex (E2E-5)', () => {
       company as never,
     );
     const html = plain(
-      Handlebars.compile(
-        defaultTemplate(DocumentType.PAYMENT_SCHEDULE, 'ru')!,
-        { strict: true },
-      )(context),
+      Handlebars.compile(defaultTemplate(DocumentType.PAYMENT_SCHEDULE, 'ru'), {
+        strict: true,
+      })(context),
     );
     expect(html).toContain('Приложение к договору № ДКП-1 от 21.10.2026');
     expect(html).toContain('21.12.2026');
@@ -349,7 +348,7 @@ describe('the payment schedule annex (E2E-5)', () => {
     );
     expect(context.schedule.paidBefore).toBe('');
     const html = Handlebars.compile(
-      defaultTemplate(DocumentType.PAYMENT_SCHEDULE, 'ru')!,
+      defaultTemplate(DocumentType.PAYMENT_SCHEDULE, 'ru'),
       { strict: true },
     )(context);
     expect(html).not.toContain('Оплачено до составления графика');

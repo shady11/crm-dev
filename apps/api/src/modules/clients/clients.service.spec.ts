@@ -157,7 +157,7 @@ describe('ClientsService', () => {
 
     it('lets a company-wide role optionally narrow to one branch via the query', async () => {
       const { service, prisma } = build();
-      await service.findAll(adminUser, { branchId: 'branch-9' } as any);
+      await service.findAll(adminUser, { branchId: 'branch-9' });
 
       expect(prisma.client.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -170,8 +170,7 @@ describe('ClientsService', () => {
       const { service, prisma } = build();
       await service.findAll(adminUser, {});
 
-      const where = (prisma.client.findMany as jest.Mock).mock.calls[0][0]
-        .where;
+      const where = prisma.client.findMany.mock.calls[0][0].where;
       expect(where.branchId).toBeUndefined();
     });
 
@@ -182,7 +181,7 @@ describe('ClientsService', () => {
       const result = await service.findAll(adminUser, {
         page: 2,
         limit: 20,
-      } as any);
+      });
 
       expect(result.meta).toEqual({ page: 2, limit: 20, total: 45, pages: 3 });
     });
@@ -247,8 +246,7 @@ describe('ClientsService', () => {
       const { service, prisma } = build({ client: { id: 'client-1' } });
       await service.findOne(adminUser, 'client-1');
 
-      const where = (prisma.client.findFirst as jest.Mock).mock.calls[0][0]
-        .where;
+      const where = prisma.client.findFirst.mock.calls[0][0].where;
       expect(where.branchId).toBeUndefined();
     });
   });
@@ -314,7 +312,7 @@ describe('ClientsService', () => {
       const { service, prisma } = build({ client: { id: 'client-1' } });
       await service.update(adminUser, 'client-1', {
         phone: '+996700000009',
-      } as any);
+      });
 
       expect(prisma.client.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -327,7 +325,7 @@ describe('ClientsService', () => {
       const { service, prisma } = build({ client: { id: 'client-1' } });
       await service.update(adminUser, 'client-1', {
         fullName: 'New Name',
-      } as any);
+      });
 
       expect(prisma.client.findFirst).toHaveBeenCalledTimes(1); // findOne only
     });
@@ -423,7 +421,7 @@ describe('ClientsService', () => {
 
       await service.transferBranch(adminUser, 'client-1', {
         branchId: 'branch-2',
-      } as any);
+      });
 
       expect(prisma.client.update).toHaveBeenCalledWith({
         where: { id: 'client-1' },

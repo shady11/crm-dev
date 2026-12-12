@@ -911,7 +911,7 @@ export class LeadsService {
 
   private async ensureProjectInCompany(projectId: string, user: AuthUser) {
     const project = await this.prisma.project.findFirst({
-      where: { id: projectId, companyId: user.companyId!, deletedAt: null },
+      where: { id: projectId, companyId: user.companyId, deletedAt: null },
       select: { id: true },
     });
     if (!project) {
@@ -1016,7 +1016,7 @@ export class LeadsService {
     // SH-12: anyone on the branch who works leads, team leads included,
     // so a Sales Head can take a lead over themselves.
     const targetRoleIds = await this.rbacService.findRoleIdsWithPermission(
-      user.companyId!,
+      user.companyId,
       'leads.edit',
     );
 

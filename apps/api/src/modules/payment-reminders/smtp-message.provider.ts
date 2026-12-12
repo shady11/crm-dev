@@ -60,7 +60,7 @@ export class SmtpMessageProvider implements MessageProvider {
     // nodemailer's Transporter is generic over transport-specific info and
     // types sendMail's result as `any` as a result — messageId is documented
     // to always be present regardless of transport.
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
     const info: { messageId: string } = await this.transporter.sendMail({
       from: this.config.from,
       to: params.to,

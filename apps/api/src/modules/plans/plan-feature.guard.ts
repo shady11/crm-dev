@@ -33,8 +33,7 @@ export class PlanFeatureGuard implements CanActivate {
     );
     if (!feature) return true;
 
-    const user = context.switchToHttp().getRequest().user as
-      AuthUser | undefined;
+    const { user } = context.switchToHttp().getRequest<{ user?: AuthUser }>();
     if (!user || user.isSuperAdmin || !user.companyId) return true;
 
     if (await this.planLimits.hasFeature(user.companyId, feature)) return true;

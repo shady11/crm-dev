@@ -256,7 +256,7 @@ describe('LeadsService', () => {
       const { service, prisma } = build();
       await service.findAll(branchUser, { status: 'FOLLOW_UP_OVERDUE' } as any);
 
-      const where = (prisma.lead.findMany as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.lead.findMany.mock.calls[0][0].where;
       expect(where.status).toEqual({
         in: ['NEW', 'CONTACTED', 'QUALIFIED', 'MEETING', 'NEGOTIATION'],
       });
@@ -272,7 +272,7 @@ describe('LeadsService', () => {
         managerId: 'manager-2',
       } as any);
 
-      const where = (prisma.lead.findMany as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.lead.findMany.mock.calls[0][0].where;
       expect(where.status).toEqual({
         in: ['NEW', 'CONTACTED', 'QUALIFIED', 'MEETING', 'NEGOTIATION'],
       });
@@ -281,9 +281,9 @@ describe('LeadsService', () => {
 
     it('builds a case-insensitive OR search across name/phone/email', async () => {
       const { service, prisma } = build();
-      await service.findAll(adminUser, { search: 'jane' } as any);
+      await service.findAll(adminUser, { search: 'jane' });
 
-      const where = (prisma.lead.findMany as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.lead.findMany.mock.calls[0][0].where;
       expect(where.OR).toHaveLength(3);
       expect(where.OR[0]).toEqual({
         fullName: { contains: 'jane', mode: 'insensitive' },
@@ -292,19 +292,18 @@ describe('LeadsService', () => {
 
     it('matches a locally typed number against stored +996 phones', async () => {
       const { service, prisma } = build();
-      await service.findAll(adminUser, { search: '0555 32' } as any);
+      await service.findAll(adminUser, { search: '0555 32' });
 
-      const where = (prisma.lead.findMany as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.lead.findMany.mock.calls[0][0].where;
       expect(where.OR).toContainEqual({ phone: { contains: '55532' } });
     });
 
     it('filters by the project a lead is interested in', async () => {
       const { service, prisma } = build();
-      await service.findAll(adminUser, { projectId: 'project-1' } as any);
+      await service.findAll(adminUser, { projectId: 'project-1' });
 
       expect(
-        (prisma.lead.findMany as jest.Mock).mock.calls[0][0].where
-          .preferredProjectId,
+        prisma.lead.findMany.mock.calls[0][0].where.preferredProjectId,
       ).toBe('project-1');
     });
   });
@@ -481,9 +480,7 @@ describe('LeadsService', () => {
       const { service, tasksService } = build({
         manager: { id: 'manager-1', branchId: 'branch-1' },
       });
-      (tasksService.createAutomated as jest.Mock).mockRejectedValue(
-        new Error('boom'),
-      );
+      tasksService.createAutomated.mockRejectedValue(new Error('boom'));
 
       await expect(
         service.create(adminUser, createDto({ managerId: 'manager-1' })),
@@ -607,7 +604,7 @@ describe('LeadsService', () => {
         },
       });
 
-      await service.convert(adminUser, 'lead-1', {} as any);
+      await service.convert(adminUser, 'lead-1', {});
 
       expect(clientsService.create).toHaveBeenCalledWith(
         adminUser,
@@ -638,7 +635,7 @@ describe('LeadsService', () => {
         },
       });
 
-      await service.convert(adminUser, 'lead-1', {} as any);
+      await service.convert(adminUser, 'lead-1', {});
 
       expect(tasksService.completeAutomatedTasks).toHaveBeenCalledWith(
         prisma,
@@ -663,7 +660,7 @@ describe('LeadsService', () => {
 
       await service.convert(adminUser, 'lead-1', {
         clientId: 'client-linked',
-      } as any);
+      });
 
       expect(clientsService.create).not.toHaveBeenCalled();
       expect(prisma.lead.update).toHaveBeenCalledWith(
@@ -752,7 +749,7 @@ describe('LeadsService', () => {
 
       await service.transferBranch(adminUser, 'lead-1', {
         branchId: 'branch-2',
-      } as any);
+      });
 
       expect(prisma.lead.update).toHaveBeenCalledWith({
         where: { id: 'lead-1' },
@@ -801,7 +798,7 @@ describe('LeadsService', () => {
 
       await service.reassignManager(salesHeadUser, 'lead-1', {
         managerId: 'head-1',
-      } as any);
+      });
 
       expect(rbacService.findRoleIdsWithPermission).toHaveBeenCalledWith(
         'company-1',
@@ -824,7 +821,7 @@ describe('LeadsService', () => {
 
       await service.reassignManager(salesHeadUser, 'lead-1', {
         managerId: 'new-manager',
-      } as any);
+      });
 
       expect(prisma.lead.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -860,7 +857,7 @@ describe('LeadsService', () => {
 
       await service.reassignManager(salesHeadUser, 'lead-1', {
         managerId: 'new-manager',
-      } as any);
+      });
 
       expect(tasksService.handOverOpenTasks).toHaveBeenCalledWith(
         expect.anything(),
@@ -895,7 +892,7 @@ describe('LeadsService', () => {
 
       await service.reassignManager(salesHeadUser, 'lead-1', {
         managerId: 'new-manager',
-      } as any);
+      });
 
       expect(notifications.create).not.toHaveBeenCalled();
     });

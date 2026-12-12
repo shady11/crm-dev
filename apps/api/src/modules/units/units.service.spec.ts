@@ -129,7 +129,7 @@ describe('UnitsService', () => {
         rooms: 3,
       } as any);
 
-      const where = (prisma.unit.findMany as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.unit.findMany.mock.calls[0][0].where;
       expect(where).toMatchObject({
         blockId: 'block-1',
         entranceId: 'entrance-1',
@@ -291,10 +291,10 @@ describe('UnitsService', () => {
 
       await service.createBulk(adminUser, 'floor-1', {
         units: [createDto({ number: '101' }), createDto({ number: '102' })],
-      } as any);
+      });
 
       expect(prisma.unit.create).toHaveBeenCalledTimes(2);
-      const calls = (prisma.unit.create as jest.Mock).mock.calls;
+      const calls = prisma.unit.create.mock.calls;
       expect(calls[0][0].data).toMatchObject({
         number: '101',
         status: UnitStatus.AVAILABLE,
@@ -336,7 +336,7 @@ describe('UnitsService', () => {
       const { service, prisma } = build({
         unit: { id: 'unit-1', blockId: 'block-1' },
       });
-      await service.update(adminUser, 'unit-1', { price: 999 } as any);
+      await service.update(adminUser, 'unit-1', { price: 999 });
 
       expect(prisma.unit.findFirst).toHaveBeenCalledTimes(1); // the initial ownership lookup only
     });
@@ -356,7 +356,7 @@ describe('UnitsService', () => {
       await service.update(adminUser, 'unit-1', {
         price: 999,
         status: UnitStatus.RESERVED,
-      } as any);
+      });
 
       expect(prisma.deal.findFirst).not.toHaveBeenCalled();
       expect(prisma.unit.update).toHaveBeenCalledWith({
@@ -380,7 +380,7 @@ describe('UnitsService', () => {
         await service.update(adminUser, 'unit-1', {
           price: 56000,
           rooms: 3,
-        } as any);
+        });
 
         expect(priceRequests.handlePriceChange).not.toHaveBeenCalled();
         expect(prisma.unit.update.mock.calls[0][0].data.price).toBeUndefined();
@@ -390,7 +390,7 @@ describe('UnitsService', () => {
         const { service, prisma, priceRequests } = build({ unit });
         const result = await service.update(adminUser, 'unit-1', {
           price: 52000,
-        } as any);
+        });
 
         expect(priceRequests.handlePriceChange).toHaveBeenCalledWith(
           adminUser,
@@ -411,7 +411,7 @@ describe('UnitsService', () => {
         const result = await service.update(adminUser, 'unit-1', {
           price: 28000,
           rooms: 3,
-        } as any);
+        });
 
         const data = prisma.unit.update.mock.calls[0][0].data;
         expect(data.price).toBeUndefined();
@@ -470,7 +470,7 @@ describe('UnitsService', () => {
       await service.update(adminUser, 'unit-1', {
         status: UnitStatus.UNAVAILABLE,
         price: 5,
-      } as any);
+      });
 
       expect(prisma.unit.updateMany).toHaveBeenCalledWith({
         where: { id: 'unit-1', status: UnitStatus.AVAILABLE },

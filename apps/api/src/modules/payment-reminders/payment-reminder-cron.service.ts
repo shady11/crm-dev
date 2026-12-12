@@ -256,7 +256,7 @@ export class PaymentReminderCronService implements OnApplicationBootstrap {
       select: { taskId: true },
     });
     await this.tasks.closeAutomatedTasks({
-      taskIds: earlier.map((m) => m.taskId!),
+      taskIds: earlier.map((m) => m.taskId),
       status: TaskStatus.CANCELLED,
       outcome: 'Replaced by a later payment reminder',
     });

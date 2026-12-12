@@ -140,7 +140,7 @@ export class DocumentsService {
     const client = await this.prisma.client.findFirst({
       where: {
         id: clientId,
-        companyId: user.companyId!,
+        companyId: user.companyId,
         deletedAt: null,
         ...(user.isBranchScoped ? { branchId: user.branchId } : {}),
       },

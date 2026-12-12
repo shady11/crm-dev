@@ -77,7 +77,7 @@ export class PaymentRemindersController {
     );
     if (taskId) {
       await this.tasks.closeAutomatedTasks({
-        companyId: user.companyId!,
+        companyId: user.companyId,
         taskIds: [taskId],
         status: TaskStatus.DONE,
         outcome: OUTCOME[dto.channel],

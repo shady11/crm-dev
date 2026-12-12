@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { UnitStatus } from '@/generated/prisma/client';
 import { AuthUser } from '@/common/types/auth-user.type';
 import { BlocksService } from './blocks.service';
@@ -109,7 +105,7 @@ describe('BlocksService', () => {
 
     it('auto-increments order from the highest existing block order', async () => {
       const { service, prisma } = build({ lastBlock: { order: 3 } });
-      await service.create(user, 'project-1', { name: 'B' } as any);
+      await service.create(user, 'project-1', { name: 'B' });
 
       expect(prisma.block.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -120,7 +116,7 @@ describe('BlocksService', () => {
 
     it('starts at order 1 for the first block in a project', async () => {
       const { service, prisma } = build({ lastBlock: null });
-      await service.create(user, 'project-1', { name: 'A' } as any);
+      await service.create(user, 'project-1', { name: 'A' });
 
       expect(prisma.block.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -131,7 +127,7 @@ describe('BlocksService', () => {
 
     it('honors an explicit order override', async () => {
       const { service, prisma } = build({ lastBlock: { order: 3 } });
-      await service.create(user, 'project-1', { name: 'A', order: 99 } as any);
+      await service.create(user, 'project-1', { name: 'A', order: 99 });
 
       expect(prisma.block.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -189,7 +185,7 @@ describe('BlocksService', () => {
         },
       });
 
-      await service.update(user, 'block-1', { completionDate: null } as any);
+      await service.update(user, 'block-1', { completionDate: null });
       expect(
         prisma.block.update.mock.calls[0][0].data.completionDate,
       ).toBeNull();
@@ -332,8 +328,7 @@ describe('BlocksService', () => {
       const { service, prisma } = build({ block: sourceBlock() });
       await service.duplicate(user, 'block-1');
 
-      const created = (prisma.unit.createMany as jest.Mock).mock.calls[0][0]
-        .data;
+      const created = prisma.unit.createMany.mock.calls[0][0].data;
       expect(created.map((u: any) => u.number)).toEqual(['1', '2']);
       expect(created.every((u: any) => u.status === UnitStatus.AVAILABLE)).toBe(
         true,
@@ -373,8 +368,8 @@ describe('BlocksService', () => {
 
       await service.duplicate(user, 'block-1');
 
-      const allNumbers = (prisma.unit.createMany as jest.Mock).mock.calls.map(
-        (call) => call[0].data.map((u: any) => u.number),
+      const allNumbers = prisma.unit.createMany.mock.calls.map((call) =>
+        call[0].data.map((u: any) => u.number),
       );
       expect(allNumbers).toEqual([['1'], ['2']]);
     });

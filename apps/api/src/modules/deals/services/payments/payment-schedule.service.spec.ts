@@ -45,13 +45,11 @@ describe('PaymentScheduleService.generate', () => {
         createMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
       payment: {
-        aggregate: jest
-          .fn()
-          .mockResolvedValue({
-            _sum: {
-              amount: totalPaid === null ? null : new Prisma.Decimal(totalPaid),
-            },
-          }),
+        aggregate: jest.fn().mockResolvedValue({
+          _sum: {
+            amount: totalPaid === null ? null : new Prisma.Decimal(totalPaid),
+          },
+        }),
       },
       $transaction: jest.fn(async (fn: any) => fn(prisma)),
     };
@@ -70,7 +68,7 @@ describe('PaymentScheduleService.generate', () => {
       .mockResolvedValue({});
 
     const service = new PaymentScheduleService(
-      prisma as any,
+      prisma,
       mapper as any,
       domain,
       activityService as any,

@@ -35,7 +35,7 @@ export class CreateRoleDto {
   // Own discretionary discount ceiling, in percent. Omitted/null means
   // unlimited — see Role.discountLimit and DealDomainService.
   @IsOptional()
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     value === null || value === undefined ? value : Number(value),
   )
   @ValidateIf((_, value) => value !== null)

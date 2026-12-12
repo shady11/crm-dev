@@ -25,14 +25,14 @@ export class SocketAuthService {
   }
 
   private extractToken(client: Socket): string {
-    const token =
-      client.handshake.auth?.token ||
-      (client.handshake.headers?.authorization as string | undefined)?.replace(
-        'Bearer ',
-        '',
-      );
+    const { token } = (client.handshake.auth ?? {}) as { token?: unknown };
+    const header = client.handshake.headers?.authorization;
+    const bearer = header?.startsWith('Bearer ')
+      ? header.slice('Bearer '.length)
+      : undefined;
 
-    if (!token) throw new UnauthorizedException('No token provided');
-    return token;
+    if (typeof token === 'string' && token) return token;
+    if (bearer) return bearer;
+    throw new UnauthorizedException('No token provided');
   }
 }

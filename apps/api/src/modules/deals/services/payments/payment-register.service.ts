@@ -4,7 +4,6 @@ import {
   DealStatus,
   PaymentMethod,
   PaymentScheduleStatus,
-  PaymentType,
   Prisma,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';

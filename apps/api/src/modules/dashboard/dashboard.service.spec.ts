@@ -72,21 +72,17 @@ describe('DashboardService', () => {
         count: jest.fn().mockResolvedValue(0),
         findMany: jest.fn().mockResolvedValue([]),
         groupBy: jest.fn().mockResolvedValue([]),
-        aggregate: jest
-          .fn()
-          .mockResolvedValue({
-            _sum: { salePrice: null },
-            _count: { _all: 0 },
-          }),
+        aggregate: jest.fn().mockResolvedValue({
+          _sum: { salePrice: null },
+          _count: { _all: 0 },
+        }),
       },
       unit: { groupBy: jest.fn().mockResolvedValue([]) },
       paymentSchedule: {
-        aggregate: jest
-          .fn()
-          .mockResolvedValue({
-            _sum: { amount: null, paidAmount: null },
-            _count: { _all: 0 },
-          }),
+        aggregate: jest.fn().mockResolvedValue({
+          _sum: { amount: null, paidAmount: null },
+          _count: { _all: 0 },
+        }),
         groupBy: jest.fn().mockResolvedValue([]),
       },
       task: {
@@ -147,7 +143,7 @@ describe('DashboardService', () => {
       const { service, prisma } = build();
       await service.getKpis(branchUser);
 
-      const where = (prisma.unit.groupBy as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.unit.groupBy.mock.calls[0][0].where;
       expect(where.branchId).toBeUndefined();
     });
   });
@@ -180,7 +176,7 @@ describe('DashboardService', () => {
       const { service, prisma } = build();
       await service.getKpis(selfScopedUser);
 
-      const where = (prisma.unit.groupBy as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.unit.groupBy.mock.calls[0][0].where;
       expect(where.managerId).toBeUndefined();
     });
 
@@ -233,8 +229,7 @@ describe('DashboardService', () => {
           where: expect.objectContaining({ userId: 'self-1' }),
         }),
       );
-      const where = (prisma.activity.findMany as jest.Mock).mock.calls[0][0]
-        .where;
+      const where = prisma.activity.findMany.mock.calls[0][0].where;
       expect(where.OR).toBeUndefined();
     });
 
@@ -413,8 +408,7 @@ describe('DashboardService', () => {
       await service.getKpis(adminUser);
 
       const now = new Date();
-      const paidAt = (prisma.payment.aggregate as jest.Mock).mock.calls[0][0]
-        .where.paidAt;
+      const paidAt = prisma.payment.aggregate.mock.calls[0][0].where.paidAt;
       expect(paidAt).toEqual({
         gte: new Date(now.getFullYear(), now.getMonth(), 1),
         lt: new Date(now.getFullYear(), now.getMonth() + 1, 1),
@@ -1007,7 +1001,7 @@ describe('DashboardService', () => {
 
     it('reports each schedule bucket as amount minus paidAmount', async () => {
       const { service, prisma } = build();
-      (prisma.paymentSchedule.aggregate as jest.Mock)
+      prisma.paymentSchedule.aggregate
         .mockResolvedValueOnce({
           _sum: { amount: 5000, paidAmount: 2000 },
           _count: { _all: 3 },
@@ -1031,7 +1025,7 @@ describe('DashboardService', () => {
     // E2E-4: an activated deal with no schedule yet used to count as 0.
     it("counts an active deal's unpaid balance as outstanding before it has a schedule", async () => {
       const { service, prisma } = build();
-      (prisma.paymentSchedule.aggregate as jest.Mock)
+      prisma.paymentSchedule.aggregate
         .mockResolvedValueOnce({
           _sum: { amount: null, paidAmount: null },
           _count: { _all: 0 },
@@ -1100,14 +1094,12 @@ describe('DashboardService', () => {
       const { service, prisma } = build();
       await service.getFinanceOverview(adminUser);
 
-      const upcomingWhere = (prisma.paymentSchedule.aggregate as jest.Mock).mock
-        .calls[1][0].where;
+      const upcomingWhere =
+        prisma.paymentSchedule.aggregate.mock.calls[1][0].where;
       expect(upcomingWhere.status).toEqual({ in: ['PENDING', 'PARTIAL'] });
 
-      const collectedWhere = (prisma.payment.aggregate as jest.Mock).mock
-        .calls[0][0].where;
-      const byMethodWhere = (prisma.payment.groupBy as jest.Mock).mock
-        .calls[0][0].where;
+      const collectedWhere = prisma.payment.aggregate.mock.calls[0][0].where;
+      const byMethodWhere = prisma.payment.groupBy.mock.calls[0][0].where;
       expect(byMethodWhere.paidAt).toEqual(collectedWhere.paidAt);
     });
 

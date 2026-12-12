@@ -130,11 +130,11 @@ describe('inventory permission matrix', () => {
         (handlerName, expectedPermissions) => {
           const actualPermissions = Reflect.getMetadata(
             PERMISSIONS_KEY,
-            prototype[handlerName] as object,
+            prototype[handlerName],
           ) as string[] | undefined;
 
           expect(actualPermissions).toBeDefined();
-          expect(sortStrings(actualPermissions!)).toEqual(
+          expect(sortStrings(actualPermissions)).toEqual(
             sortStrings(expectedPermissions),
           );
         },

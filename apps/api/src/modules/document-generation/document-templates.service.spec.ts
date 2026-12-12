@@ -50,7 +50,7 @@ describe('DocumentTemplatesService', () => {
       $transaction: jest.fn(async (fn: any) => fn(prisma)),
     };
 
-    const service = new DocumentTemplatesService(prisma as any);
+    const service = new DocumentTemplatesService(prisma);
     return { service, prisma };
   }
 

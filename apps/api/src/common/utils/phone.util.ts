@@ -35,6 +35,6 @@ export function normalizePhone(raw: string): string {
 
 /** Normalizes a phone field on an incoming DTO; leaves non-strings to validation. */
 export const NormalizePhone = () =>
-  Transform(({ value }) =>
+  Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? normalizePhone(value) : value,
   );

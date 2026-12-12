@@ -60,7 +60,7 @@ import {
 } from '@/common/constants/password-policy.constants';
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }),
+  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
 function fail(message: string): never {
@@ -256,7 +256,7 @@ async function seedDemo() {
   // catalog, default roles) — run it here too, before creating the demo
   // admin below, so there's a real "Company Admin" Role row to point
   // roleId at even on a database that has never booted the app.
-  const rbacService = new RbacService(prisma as never, undefined as never);
+  const rbacService = new RbacService(prisma as never, undefined);
   await rbacService.syncCatalog();
   await rbacService.seedDefaultRolesIfMissing();
   await ensureDefaultRolePermissions(prisma);
@@ -595,7 +595,7 @@ async function seedDemoTenantData(args: {
       const hasDiscount = dealSeed % 8 === 0;
       const discountPercent = hasDiscount ? 8 : undefined;
       const salePrice = hasDiscount
-        ? Math.round(listPrice * (1 - discountPercent! / 100))
+        ? Math.round(listPrice * (1 - discountPercent / 100))
         : listPrice;
       // Some reservations are seeded already past their expiry, for the
       // "Reservations expiring" list; the expiry job turns them EXPIRED.
@@ -937,13 +937,13 @@ async function provisionTenant(flags: Map<string, string>) {
     );
   }
 
-  const adminEmail = flags.get('admin-email')!.trim().toLowerCase();
+  const adminEmail = flags.get('admin-email').trim().toLowerCase();
   assertEmailLike(adminEmail, 'admin-email');
 
   const args = {
-    company: flags.get('company')!.trim(),
+    company: flags.get('company').trim(),
     adminEmail,
-    adminName: flags.get('admin-name')!.trim(),
+    adminName: flags.get('admin-name').trim(),
     // Defaults chosen for the pilot market rather than left blank: a null
     // currency would fall back to a dollar sign in the UI.
     currency: flags.get('currency')?.trim() || 'KGS',
@@ -1007,7 +1007,7 @@ async function provisionTenant(flags: Map<string, string>) {
   // the same seeding RbacService runs on every boot, then look the role
   // up by its isDefaultCompanyAdmin marker rather than by name, since a
   // platform administrator may have renamed it.
-  const rbacService = new RbacService(prisma as never, undefined as never);
+  const rbacService = new RbacService(prisma as never, undefined);
   await rbacService.syncCatalog();
   await rbacService.seedDefaultRolesIfMissing();
   await ensureDefaultRolePermissions(prisma);
@@ -1080,7 +1080,7 @@ async function provisionSuperAdmin(flags: Map<string, string>) {
   // the same seeding RbacService runs on every boot, then look the role
   // up by its isPlatformRole marker rather than by name, since a
   // platform administrator may have renamed it.
-  const rbacService = new RbacService(prisma as never, undefined as never);
+  const rbacService = new RbacService(prisma as never, undefined);
   await rbacService.syncCatalog();
   await rbacService.seedDefaultRolesIfMissing();
   await ensureDefaultRolePermissions(prisma);

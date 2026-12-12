@@ -29,7 +29,7 @@ export class UpdateRoleDto {
   // that would coerce an explicit null into 0 (zero discretion), the
   // opposite of what it means here.
   @IsOptional()
-  @Transform(({ value }) =>
+  @Transform(({ value }: { value: unknown }) =>
     value === null || value === undefined ? value : Number(value),
   )
   @ValidateIf((_, value) => value !== null)

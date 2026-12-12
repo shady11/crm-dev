@@ -304,7 +304,7 @@ describe('PaymentReminderCronService', () => {
   it('makes no task for a deal without a manager; the reminder still waits in the list', async () => {
     const row = scheduleRow();
     const { service, tasks, outboundMessages } = build([
-      { ...row, deal: { ...row.deal, managerId: null } } as any,
+      { ...row, deal: { ...row.deal, managerId: null } },
     ]);
 
     await service.runDailyReminders();

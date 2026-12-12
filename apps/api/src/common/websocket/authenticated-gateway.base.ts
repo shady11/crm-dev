@@ -5,6 +5,9 @@ import { AuthUser } from '@/common/types/auth-user.type';
 import { SocketAuthService } from '@/common/websocket/socket-auth.service';
 import { SocketPresenceRegistry } from '@/common/websocket/socket-presence.registry';
 
+/** What a gateway keeps on each authenticated socket. */
+type SocketData = { user?: AuthUser };
+
 // Base class for every JWT-authenticated gateway (notifications today, chat
 // later). Holds the parts that must not diverge between them: reject the
 // connection unless the handshake carries a valid session, put the socket in
@@ -29,7 +32,7 @@ export abstract class AuthenticatedGatewayBase
     try {
       const user = await this.socketAuth.authenticate(client);
 
-      client.data.user = user;
+      (client.data as SocketData).user = user;
       await client.join(AuthenticatedGatewayBase.userRoom(user.id));
       this.presence.add(user.id, client.id);
 
@@ -42,7 +45,7 @@ export abstract class AuthenticatedGatewayBase
   }
 
   handleDisconnect(client: Socket): void {
-    const user = client.data.user as AuthUser | undefined;
+    const { user } = client.data as SocketData;
     if (!user) return;
 
     this.presence.remove(user.id, client.id);

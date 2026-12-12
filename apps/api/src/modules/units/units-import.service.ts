@@ -178,11 +178,11 @@ export class UnitsImportService {
         previewSeen.set(key, rowNumber);
         if (
           !cache.blocks.has(row.block.toLowerCase()) &&
-          !result.newBlocks!.some(
+          !result.newBlocks.some(
             (b) => b.toLowerCase() === row.block.toLowerCase(),
           )
         ) {
-          result.newBlocks!.push(row.block);
+          result.newBlocks.push(row.block);
         }
         result.created++;
         continue;
@@ -227,7 +227,7 @@ export class UnitsImportService {
             ]),
           );
         } else if (preview) {
-          result.priceChanges!.push({
+          result.priceChanges.push({
             row: rowNumber,
             block: row.block,
             number: row.number,
@@ -560,7 +560,7 @@ export class UnitsImportService {
       if (!cache.unitNumbersByBlock.has(unit.blockId)) {
         cache.unitNumbersByBlock.set(unit.blockId, new Set());
       }
-      cache.unitNumbersByBlock.get(unit.blockId)!.add(unit.number);
+      cache.unitNumbersByBlock.get(unit.blockId).add(unit.number);
       cache.existingUnits.set(`${unit.blockId}::${unit.number}`, {
         id: unit.id,
         number: unit.number,
@@ -769,7 +769,13 @@ export class UnitsImportService {
   }
 
   private asString(value: unknown): string | undefined {
-    if (value === undefined || value === null) return undefined;
+    if (
+      typeof value !== 'string' &&
+      typeof value !== 'number' &&
+      typeof value !== 'boolean'
+    ) {
+      return undefined;
+    }
     const trimmed = String(value).trim();
     return trimmed.length > 0 ? trimmed : undefined;
   }
@@ -780,9 +786,8 @@ export class UnitsImportService {
    */
   private asNumber(value: unknown): number {
     if (typeof value === 'number') return value;
-    let text = String(value)
-      .trim()
-      .replace(/[\s\u00a0\u202f]/g, '');
+    if (typeof value !== 'string') return NaN;
+    let text = value.trim().replace(/[\s\u00a0\u202f]/g, '');
     if (text.includes(',') && !text.includes('.')) {
       // One comma with 1–2 digits after it is a decimal comma;
       // otherwise commas group thousands ("5,200,000").

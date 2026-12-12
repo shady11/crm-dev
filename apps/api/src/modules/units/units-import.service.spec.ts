@@ -105,16 +105,14 @@ function build(
     entrance: { findMany: jest.fn().mockResolvedValue(seed.entrances ?? []) },
     floor: { findMany: jest.fn().mockResolvedValue(seed.floors ?? []) },
     unit: {
-      findMany: jest
-        .fn()
-        .mockResolvedValue(
-          (seed.units ?? []).map((u, i) => ({
-            id: u.id ?? `unit-${i}`,
-            price: 50000,
-            status: 'AVAILABLE',
-            ...u,
-          })),
-        ),
+      findMany: jest.fn().mockResolvedValue(
+        (seed.units ?? []).map((u, i) => ({
+          id: u.id ?? `unit-${i}`,
+          price: 50000,
+          status: 'AVAILABLE',
+          ...u,
+        })),
+      ),
       update: jest.fn().mockResolvedValue({}),
     },
     $transaction: jest
@@ -376,9 +374,7 @@ describe('UnitsImportService (CA-C1)', () => {
 
     await service.importFromFile(actor, 'project-1', file);
 
-    const orders = (tx.block.create as jest.Mock).mock.calls.map(
-      (call) => call[0].data.order,
-    );
+    const orders = tx.block.create.mock.calls.map((call) => call[0].data.order);
     expect(orders).toEqual([1, 2]);
   });
 

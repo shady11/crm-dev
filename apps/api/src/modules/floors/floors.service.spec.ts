@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { UnitStatus } from '@/generated/prisma/client';
 import { AuthUser } from '@/common/types/auth-user.type';
 import { FloorsService } from './floors.service';
@@ -96,7 +92,7 @@ describe('FloorsService', () => {
 
     it('auto-increments order from the highest existing floor order', async () => {
       const { service, prisma } = build({ lastFloor: { order: 4 } });
-      await service.create(user, 'entrance-1', { number: 5 } as any);
+      await service.create(user, 'entrance-1', { number: 5 });
 
       expect(prisma.floor.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -113,7 +109,7 @@ describe('FloorsService', () => {
           blockId: 'block-9',
         },
       });
-      await service.create(user, 'entrance-1', { number: 1 } as any);
+      await service.create(user, 'entrance-1', { number: 1 });
 
       expect(prisma.floor.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -140,7 +136,7 @@ describe('FloorsService', () => {
       const { service, prisma } = build();
       await service.createBulk(user, 'entrance-1', {
         floors: [{ number: 5 }],
-      } as any);
+      });
 
       expect(prisma.floor.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -153,7 +149,7 @@ describe('FloorsService', () => {
       const { service, prisma } = build();
       await service.createBulk(user, 'entrance-1', {
         floors: [{ number: 5, order: 99 }],
-      } as any);
+      });
 
       expect(prisma.floor.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -232,8 +228,7 @@ describe('FloorsService', () => {
       });
       await service.duplicate(user, 'floor-1');
 
-      const created = (prisma.unit.createMany as jest.Mock).mock.calls[0][0]
-        .data;
+      const created = prisma.unit.createMany.mock.calls[0][0].data;
       expect(created.map((u: any) => u.number)).toEqual(['21']);
       expect(created[0].status).toBe(UnitStatus.AVAILABLE);
     });

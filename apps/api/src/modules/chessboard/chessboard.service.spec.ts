@@ -265,7 +265,7 @@ describe('ChessboardService.getProjectChessboard', () => {
       blockId: 'block-1',
       type: UnitType.APARTMENT,
       status: UnitStatus.AVAILABLE,
-    } as any);
+    });
 
     expect(result.filters).toEqual({
       blockId: 'block-1',
@@ -288,7 +288,7 @@ describe('ChessboardService.getProjectChessboard', () => {
       areaMax: 80,
       priceMin: 40000,
       priceMax: 90000,
-    } as any);
+    });
 
     expect(prisma.unit.findMany).toHaveBeenCalledWith(
       expect.objectContaining({

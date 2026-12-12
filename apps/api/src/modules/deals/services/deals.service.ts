@@ -35,7 +35,6 @@ import {
   DiscountNotPendingException,
   InvalidDealStateException,
   ReservationExpiredException,
-  ReservationExtensionLimitException,
   SalePriceMismatchException,
   UnitNotAvailableException,
   UnitNotFoundException,
@@ -1154,7 +1153,7 @@ export class DealsService {
       }
 
       // E2E-21: the approver may grant less than was asked.
-      const requestedPercent = deal.requestedDiscountPercent!;
+      const requestedPercent = deal.requestedDiscountPercent;
       const approvedPercent =
         dto.discountPercent != null
           ? new Prisma.Decimal(dto.discountPercent)
@@ -1170,7 +1169,7 @@ export class DealsService {
             .times(approvedPercent)
             .dividedBy(100)
             .toDecimalPlaces(2)
-        : deal.requestedDiscountAmount!;
+        : deal.requestedDiscountAmount;
 
       // Payments are accepted before the decision (FIN-9), against the list
       // price; the discount can't leave the client paid beyond the new price.
@@ -1873,8 +1872,6 @@ export class DealsService {
       throw new ForbiddenException('User does not belong to a company');
     }
 
-    const companyId = user.companyId;
-
     const result = await this.prisma.$transaction(async (db) => {
       await this.tryCompleteWithinTransaction(db, user, id, true);
       return db.deal.findUniqueOrThrow({
@@ -1994,8 +1991,8 @@ export class DealsService {
   // Helpers
   // --------------------------------------------------------------------------
   private async findOneOrThrow<T>(
-    model: { findFirst(args: any): Promise<T | null> },
-    where: any,
+    model: { findFirst(args: { where: unknown }): Promise<T | null> },
+    where: unknown,
     exception: Error,
   ): Promise<T> {
     const entity = await model.findFirst({ where });

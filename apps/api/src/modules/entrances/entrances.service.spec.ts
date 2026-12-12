@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { UnitStatus } from '@/generated/prisma/client';
 import { AuthUser } from '@/common/types/auth-user.type';
 import { EntrancesService } from './entrances.service';
@@ -103,7 +99,7 @@ describe('EntrancesService', () => {
 
     it('auto-increments order from the highest existing entrance order', async () => {
       const { service, prisma } = build({ lastEntrance: { order: 2 } });
-      await service.create(user, 'block-1', { name: '2' } as any);
+      await service.create(user, 'block-1', { name: '2' });
 
       expect(prisma.entrance.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -116,7 +112,7 @@ describe('EntrancesService', () => {
       const { service, prisma } = build({
         block: { id: 'block-1', projectId: 'project-9' },
       });
-      await service.create(user, 'block-1', { name: '1' } as any);
+      await service.create(user, 'block-1', { name: '1' });
 
       expect(prisma.entrance.create).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -177,8 +173,7 @@ describe('EntrancesService', () => {
 
       await service.duplicate(user, 'entrance-1');
 
-      const created = (prisma.unit.createMany as jest.Mock).mock.calls[0][0]
-        .data;
+      const created = prisma.unit.createMany.mock.calls[0][0].data;
       expect(created.map((u: any) => u.number)).toEqual(['16']);
       expect(created[0].status).toBe(UnitStatus.AVAILABLE);
     });
@@ -190,8 +185,7 @@ describe('EntrancesService', () => {
       });
       await service.duplicate(user, 'entrance-1');
 
-      const created = (prisma.unit.createMany as jest.Mock).mock.calls[0][0]
-        .data;
+      const created = prisma.unit.createMany.mock.calls[0][0].data;
       expect(created.map((u: any) => u.number)).toEqual(['1']);
     });
 

@@ -197,7 +197,7 @@ describe('CompaniesService', () => {
     expect(typeof password).toBe('string');
     expect(created.user.passwordHash).not.toBe(password);
     await expect(
-      bcrypt.compare(password as string, created.user.passwordHash),
+      bcrypt.compare(password, created.user.passwordHash),
     ).resolves.toBe(true);
   });
 
@@ -699,13 +699,11 @@ describe('CompaniesService.setupProgress (SA-8)', () => {
   ) => {
     const prisma = {
       company: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({
-            id: 'company-1',
-            name: 'Bishkek Dev',
-            ...company,
-          }),
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'company-1',
+          name: 'Bishkek Dev',
+          ...company,
+        }),
       },
       branch: { count: jest.fn().mockResolvedValue(counts.branches) },
       project: { count: jest.fn().mockResolvedValue(counts.projects) },
@@ -829,7 +827,7 @@ describe("CompaniesService: deactivating a company's user from the platform (SA-
         count: jest.fn().mockResolvedValue(opts.otherAdmins ?? 1),
       },
     } as unknown as PrismaService;
-    (handover.handOver as jest.Mock).mockClear();
+    handover.handOver.mockClear();
     return {
       service: new CompaniesService(
         prisma,

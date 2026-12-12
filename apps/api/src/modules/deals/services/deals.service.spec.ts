@@ -195,13 +195,13 @@ describe('DealsService', () => {
       domain,
       activityService as any,
       notifications as any,
-      dealNumberService as any,
+      dealNumberService,
       documentGeneration as any,
       rbacService as any,
       tasksService as any,
       moneyHeld as any,
       scheduleNeeded as any,
-      receiptNumbers as any,
+      receiptNumbers,
     );
 
     return {
@@ -658,9 +658,7 @@ describe('DealsService', () => {
         managerId: 'manager-1',
         dealNumber: 'D-2026-0001',
       });
-      (tasksService.createAutomated as jest.Mock).mockRejectedValue(
-        new Error('boom'),
-      );
+      tasksService.createAutomated.mockRejectedValue(new Error('boom'));
 
       await expect(
         service.reserveUnit(managerUser, reserveDto({ salePrice: 100000 })),
@@ -1100,7 +1098,7 @@ describe('DealsService', () => {
       await service.signContract(managerUser, 'deal-1', {
         contractNumber: 'C1',
         contractDate: new Date().toISOString(),
-      } as any);
+      });
 
       expect(prisma.deal.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1130,7 +1128,7 @@ describe('DealsService', () => {
       await service.signContract(managerUser, 'deal-1', {
         contractNumber: 'C1',
         contractDate: new Date().toISOString(),
-      } as any);
+      });
 
       expect(prisma.unit.updateMany).toHaveBeenCalledWith({
         where: { id: 'unit-1', status: { not: UnitStatus.SOLD } },
@@ -1165,7 +1163,7 @@ describe('DealsService', () => {
       await service.signContract(managerUser, 'deal-1', {
         contractNumber: 'C1',
         contractDate: new Date().toISOString(),
-      } as any);
+      });
 
       expect(tasksService.completeAutomatedTasks).toHaveBeenCalledWith(
         prisma,
@@ -1436,7 +1434,6 @@ describe('DealsService', () => {
     });
 
     it('approveDiscount: a SALES_HEAD may approve a request within their own band', async () => {
-      const { service } = buildBase();
       const b = buildBase();
       b.prisma.deal.findFirst.mockResolvedValue(pendingDeal());
       await expect(
@@ -1524,7 +1521,7 @@ describe('DealsService', () => {
 
       await service.rejectDiscount(adminUser, 'deal-1', {
         reason: 'too high',
-      } as any);
+      });
 
       expect(notifications.resolveForEntity).toHaveBeenCalledWith(
         expect.objectContaining({ templateKey: 'discountRequestRejected' }),
@@ -1558,7 +1555,7 @@ describe('DealsService', () => {
 
       await service.rejectDiscount(adminUser, 'deal-1', {
         reason: 'too high',
-      } as any);
+      });
 
       expect(documentGeneration.generateForDeal).not.toHaveBeenCalled();
     });
@@ -1583,7 +1580,7 @@ describe('DealsService', () => {
 
       await service.rejectDiscount(adminUser, 'deal-1', {
         reason: 'too high',
-      } as any);
+      });
 
       const data = prisma.deal.update.mock.calls[0][0].data;
       expect(data.discountApprovalStatus).toBe(DiscountApprovalStatus.REJECTED);
@@ -1633,7 +1630,7 @@ describe('DealsService', () => {
 
       await service.reassignManager(salesHeadUser, 'deal-1', {
         managerId: 'head-1',
-      } as any);
+      });
 
       // Every role that works deals, with no team-lead exclusion.
       expect(rbacService.findRoleIdsWithPermission).toHaveBeenCalledWith(
@@ -1662,7 +1659,7 @@ describe('DealsService', () => {
 
       await service.reassignManager(salesHeadUser, 'deal-1', {
         managerId: 'new-manager',
-      } as any);
+      });
 
       expect(prisma.deal.update).toHaveBeenCalledWith({
         where: { id: 'deal-1' },
@@ -1699,7 +1696,7 @@ describe('DealsService', () => {
 
       await service.reassignManager(salesHeadUser, 'deal-1', {
         managerId: 'new-manager',
-      } as any);
+      });
 
       expect(tasksService.handOverOpenTasks).toHaveBeenCalledWith(
         prisma,
@@ -1736,7 +1733,7 @@ describe('DealsService', () => {
 
       await service.reassignManager(salesHeadUser, 'deal-1', {
         managerId: 'new-manager',
-      } as any);
+      });
 
       expect(notifications.create).not.toHaveBeenCalled();
     });
@@ -1846,7 +1843,7 @@ describe('DealsService', () => {
         discountApprovalStatus: DiscountApprovalStatus.PENDING,
       });
 
-      await service.cancelDeal(managerUser, 'deal-1', {} as any);
+      await service.cancelDeal(managerUser, 'deal-1', {});
 
       expect(notifications.resolveForEntity).toHaveBeenCalledWith(
         expect.objectContaining({ templateKey: 'discountRequestWithdrawn' }),
@@ -1864,7 +1861,7 @@ describe('DealsService', () => {
         dealNumber: '2026-0001',
       });
 
-      await service.cancelDeal(managerUser, 'deal-1', {} as any);
+      await service.cancelDeal(managerUser, 'deal-1', {});
 
       expect(notifications.resolveForEntity).not.toHaveBeenCalled();
     });
@@ -1884,7 +1881,7 @@ describe('DealsService', () => {
 
       await service.cancelDeal(salesHeadUser, 'deal-1', {
         reason: 'client backed out',
-      } as any);
+      });
 
       expect(tasksService.cancelOpenTasksForDeal).toHaveBeenCalledWith(prisma, {
         companyId: 'company-1',
@@ -1911,7 +1908,7 @@ describe('DealsService', () => {
 
       await service.cancelDeal(managerUser, 'deal-1', {
         reason: 'client backed out',
-      } as any);
+      });
 
       expect(prisma.unit.update).toHaveBeenCalledWith({
         where: { id: 'unit-1' },
@@ -1930,7 +1927,7 @@ describe('DealsService', () => {
         dealNumber: '2026-0001',
       });
 
-      await service.cancelDeal(managerUser, 'deal-1', {} as any);
+      await service.cancelDeal(managerUser, 'deal-1', {});
 
       expect(prisma.paymentSchedule.updateMany).toHaveBeenCalledWith({
         where: {
@@ -1961,7 +1958,7 @@ describe('DealsService', () => {
 
       await service.cancelDeal(managerUser, 'deal-1', {
         reason: 'client backed out',
-      } as any);
+      });
 
       expect(prisma.deal.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1984,7 +1981,7 @@ describe('DealsService', () => {
         dealNumber: '2026-0001',
       });
 
-      await service.cancelDeal(managerUser, 'deal-1', {} as any);
+      await service.cancelDeal(managerUser, 'deal-1', {});
 
       expect(moneyHeld.notifyIfHeld).toHaveBeenCalledWith(
         expect.objectContaining({ id: 'deal-1' }),

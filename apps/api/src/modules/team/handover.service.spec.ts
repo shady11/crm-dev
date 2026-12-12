@@ -24,13 +24,11 @@ describe('HandoverService (SH-5)', () => {
   function build() {
     const prisma: any = {
       user: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({
-            id: 'm-old',
-            fullName: 'Cholpon Isaev',
-            branchId: 'branch-1',
-          }),
+        findFirst: jest.fn().mockResolvedValue({
+          id: 'm-old',
+          fullName: 'Cholpon Isaev',
+          branchId: 'branch-1',
+        }),
       },
       lead: {
         findMany: jest.fn().mockResolvedValue([{ id: 'l1' }, { id: 'l2' }]),

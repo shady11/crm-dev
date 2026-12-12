@@ -68,7 +68,7 @@ describe('DealExpiryService.expireOverdueReservations', () => {
     };
 
     const service = new DealExpiryService(
-      prisma as any,
+      prisma,
       notifications as any,
       activityService as any,
       moneyHeld as any,

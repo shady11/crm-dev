@@ -38,6 +38,10 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      # Errors fail the job (formatting included); warnings stay visible.
+      - name: Lint
+        run: npm run lint:check
+
       - name: Test
         run: npm test
 

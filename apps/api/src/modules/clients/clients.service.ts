@@ -104,7 +104,7 @@ export class ClientsService {
 
     return this.prisma.activity.findMany({
       where: {
-        companyId: user.companyId!,
+        companyId: user.companyId,
         OR: [
           { clientId: id },
           ...(leadIds.length ? [{ leadId: { in: leadIds } }] : []),

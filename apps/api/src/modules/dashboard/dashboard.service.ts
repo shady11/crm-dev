@@ -632,14 +632,14 @@ export class DashboardService {
     const companyWide = !user.isBranchScoped;
     if (!companyWide && !user.branchId)
       throw new ForbiddenException('User is not assigned to a branch');
-    const branchId = companyWide ? requestedBranchId : user.branchId!;
+    const branchId = companyWide ? requestedBranchId : user.branchId;
 
     const managers = companyWide
       ? (await this.findTeamManagers(companyId, branchId)).map((m) => ({
           ...m,
           isViewer: false,
         }))
-      : await this.findTeamPeople(companyId, branchId!, user);
+      : await this.findTeamPeople(companyId, branchId, user);
 
     const now = new Date();
 
@@ -1432,14 +1432,14 @@ export class DashboardService {
     const companyWide = !user.isBranchScoped;
     if (!companyWide && !user.branchId)
       throw new ForbiddenException('User is not assigned to a branch');
-    const effectiveBranchId = companyWide ? branchId : user.branchId!;
+    const effectiveBranchId = companyWide ? branchId : user.branchId;
     const { start, now } = periodBounds(period);
 
     const people = companyWide
       ? (await this.findTeamManagers(companyId, effectiveBranchId)).map(
           (m) => ({ ...m, isViewer: false }),
         )
-      : await this.findTeamPeople(companyId, effectiveBranchId!, user);
+      : await this.findTeamPeople(companyId, effectiveBranchId, user);
     const ids = people.map((p) => p.id);
     if (ids.length === 0) return { period, managers: [] };
 

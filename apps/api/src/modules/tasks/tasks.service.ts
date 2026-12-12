@@ -220,7 +220,7 @@ export class TasksService {
 
     if (task.assignedToId !== user.id) {
       await this.notifications.create({
-        companyId: user.companyId!,
+        companyId: user.companyId,
         userId: task.assignedToId,
         type: NotificationType.TASK_ASSIGNED,
         title: 'New task assigned to you',
@@ -304,7 +304,7 @@ export class TasksService {
 
     if (task.assignedToId !== user.id) {
       await this.notifications.create({
-        companyId: user.companyId!,
+        companyId: user.companyId,
         userId: task.assignedToId,
         type: NotificationType.TASK_ASSIGNED,
         title: 'New task assigned to you',
@@ -742,7 +742,6 @@ export class TasksService {
 
     await db.activity.createMany({
       data: tasks.map((task) => {
-        const text = taskActivityText('taskAutoCompleted', task);
         return {
           companyId: params.companyId,
           userId: params.actorId,

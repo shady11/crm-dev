@@ -66,16 +66,14 @@ describe('PaymentService.create', () => {
         findUniqueOrThrow: jest.fn().mockResolvedValue(deal),
       },
       payment: {
-        aggregate: jest
-          .fn()
-          .mockResolvedValue({
-            _sum: {
-              amount:
-                opts.totalPaid !== undefined
-                  ? new Prisma.Decimal(opts.totalPaid)
-                  : null,
-            },
-          }),
+        aggregate: jest.fn().mockResolvedValue({
+          _sum: {
+            amount:
+              opts.totalPaid !== undefined
+                ? new Prisma.Decimal(opts.totalPaid)
+                : null,
+          },
+        }),
         create: jest.fn().mockResolvedValue({}),
       },
       paymentSchedule: {
@@ -99,13 +97,13 @@ describe('PaymentService.create', () => {
     const receiptNumbers = { next: jest.fn().mockResolvedValue('R-2026-0042') };
 
     const service = new PaymentService(
-      prisma as any,
+      prisma,
       mapper as any,
       domain,
       activityService as any,
       dealsService as any,
       notifications as any,
-      receiptNumbers as any,
+      receiptNumbers,
     );
     return {
       service,
@@ -280,9 +278,9 @@ describe('PaymentService.create', () => {
       paymentDto({ amount: 50, paymentType: PaymentType.REFUND }),
     );
 
-    const [payment, refund] = (
-      notifications.create as jest.Mock
-    ).mock.calls.map((call) => call[0]);
+    const [payment, refund] = notifications.create.mock.calls.map(
+      (call) => call[0],
+    );
     expect(payment).toMatchObject({
       templateKey: 'paymentReceived',
       params: { amount: 200, currency: 'KGS' },

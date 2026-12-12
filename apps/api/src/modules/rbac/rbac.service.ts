@@ -358,6 +358,9 @@ export class RbacService implements OnModuleInit {
   ) {
     if (!role.companyId) return;
     await this.prisma.activity.create({
+      // activityText()'s params are generic over the template key, which the
+      // linter can only see as any here; the shape is checked there.
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
       data: {
         companyId: role.companyId,
         userId: actor.id,

@@ -156,7 +156,7 @@ export class PlatformNotificationsService {
     });
 
     for (const subscription of subscriptions) {
-      const end = subscription.currentPeriodEnd!;
+      const end = subscription.currentPeriodEnd;
       const date = end.toISOString().slice(0, 10);
       const expired = end.getTime() < now.getTime();
       const companyName = subscription.company.name;

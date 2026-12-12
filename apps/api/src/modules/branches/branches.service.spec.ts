@@ -85,10 +85,9 @@ describe('BranchesService', () => {
 
     it('includes deactivated branches when explicitly requested', async () => {
       const { service, prisma } = build();
-      await service.findAll(user, { includeDeactivated: true } as any);
+      await service.findAll(user, { includeDeactivated: true });
 
-      const where = (prisma.branch.findMany as jest.Mock).mock.calls[0][0]
-        .where;
+      const where = prisma.branch.findMany.mock.calls[0][0].where;
       expect(where.deactivatedAt).toBeUndefined();
     });
   });
@@ -159,7 +158,7 @@ describe('BranchesService', () => {
 
     it('excludes the branch itself from its own uniqueness check', async () => {
       const { service, prisma } = build({ branch: { id: 'branch-1' } });
-      await service.update(user, 'branch-1', { name: 'New Name' } as any);
+      await service.update(user, 'branch-1', { name: 'New Name' });
 
       expect(prisma.branch.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -170,7 +169,7 @@ describe('BranchesService', () => {
 
     it('skips the uniqueness check when name is unchanged', async () => {
       const { service, prisma } = build({ branch: { id: 'branch-1' } });
-      await service.update(user, 'branch-1', { city: 'Osh' } as any);
+      await service.update(user, 'branch-1', { city: 'Osh' });
 
       expect(prisma.branch.findFirst).toHaveBeenCalledTimes(1); // findOne only
     });

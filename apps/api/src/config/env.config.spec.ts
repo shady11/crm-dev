@@ -45,12 +45,7 @@ describe('CORS configuration', () => {
 
   const allows = (requestOrigin: string | undefined): boolean | undefined => {
     let allowed: boolean | undefined;
-    (
-      corsOptions().origin as (
-        origin: string | undefined,
-        cb: (err: Error | null, allow?: boolean) => void,
-      ) => void
-    )(requestOrigin, (_err, ok) => {
+    corsOptions().origin(requestOrigin, (_err, ok) => {
       allowed = ok;
     });
     return allowed;

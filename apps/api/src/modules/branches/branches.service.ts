@@ -194,7 +194,7 @@ export class BranchesService {
     const existing = await this.findOne(user, id);
 
     if (dto.name) {
-      await this.ensureNameIsUnique(user.companyId as string, dto.name, id);
+      await this.ensureNameIsUnique(user.companyId, dto.name, id);
     }
 
     const updated = await this.prisma.branch.update({
@@ -217,7 +217,7 @@ export class BranchesService {
 
     if (changes) {
       await this.logBranchActivity({
-        companyId: user.companyId as string,
+        companyId: user.companyId,
         actorId: user.id,
         branchId: id,
         action: ActivityAction.UPDATED_BRANCH,
@@ -259,7 +259,7 @@ export class BranchesService {
     });
 
     await this.logBranchActivity({
-      companyId: user.companyId as string,
+      companyId: user.companyId,
       actorId: user.id,
       branchId: id,
       action: ActivityAction.DEACTIVATED_BRANCH,
@@ -284,7 +284,7 @@ export class BranchesService {
     });
 
     await this.logBranchActivity({
-      companyId: user.companyId as string,
+      companyId: user.companyId,
       actorId: user.id,
       branchId: id,
       action: ActivityAction.REACTIVATED_BRANCH,

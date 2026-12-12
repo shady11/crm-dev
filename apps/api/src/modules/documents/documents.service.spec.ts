@@ -69,7 +69,7 @@ describe('DocumentsService', () => {
     const service = new DocumentsService(
       prisma as any,
       notifications as any,
-      storage as any,
+      storage,
     );
     return { service, prisma, notifications, storage };
   }
@@ -114,7 +114,7 @@ describe('DocumentsService', () => {
 
     it('builds a case-insensitive search on originalName', async () => {
       const { service, prisma } = build();
-      await service.findAll(user, { search: 'contract' } as any);
+      await service.findAll(user, { search: 'contract' });
 
       expect(prisma.document.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -131,9 +131,12 @@ describe('DocumentsService', () => {
       const { service, prisma } = build({
         owner: { deals: [{ id: 'deal-1' }, { id: 'deal-2' }] },
       });
-      await service.findAll({ ...user, isBranchScoped: true }, {
-        clientId: 'client-1',
-      } as any);
+      await service.findAll(
+        { ...user, isBranchScoped: true },
+        {
+          clientId: 'client-1',
+        },
+      );
 
       expect(prisma.client.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({

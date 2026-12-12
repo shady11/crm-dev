@@ -76,7 +76,7 @@ describe('ProjectsService', () => {
 
     it('scopes to the caller company and applies an optional status filter', async () => {
       const { service, prisma } = build();
-      await service.findAll(user, { status: ProjectStatus.ACTIVE } as any);
+      await service.findAll(user, { status: ProjectStatus.ACTIVE });
 
       expect(prisma.project.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -87,10 +87,9 @@ describe('ProjectsService', () => {
 
     it('builds a case-insensitive search across name and address', async () => {
       const { service, prisma } = build();
-      await service.findAll(user, { search: 'skyline' } as any);
+      await service.findAll(user, { search: 'skyline' });
 
-      const where = (prisma.project.findMany as jest.Mock).mock.calls[0][0]
-        .where;
+      const where = prisma.project.findMany.mock.calls[0][0].where;
       expect(where.OR).toEqual([
         { name: { contains: 'skyline', mode: 'insensitive' } },
         { address: { contains: 'skyline', mode: 'insensitive' } },
@@ -169,7 +168,7 @@ describe('ProjectsService', () => {
 
     it('excludes the project itself from its own uniqueness check', async () => {
       const { service, prisma } = build({ project: { id: 'project-1' } });
-      await service.update(user, 'project-1', { name: 'New Name' } as any);
+      await service.update(user, 'project-1', { name: 'New Name' });
 
       expect(prisma.project.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -182,7 +181,7 @@ describe('ProjectsService', () => {
       const { service, prisma } = build({ project: { id: 'project-1' } });
       await service.update(user, 'project-1', {
         address: 'New address',
-      } as any);
+      });
 
       expect(prisma.project.findFirst).toHaveBeenCalledTimes(1); // findOne only
     });

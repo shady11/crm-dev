@@ -98,9 +98,9 @@ describe('TasksService', () => {
 
     it('filters overdue tasks by a past due date and excludes DONE/CANCELLED', async () => {
       const { service, prisma } = build();
-      await service.findAll(adminUser, { overdue: true } as any);
+      await service.findAll(adminUser, { overdue: true });
 
-      const where = (prisma.task.findMany as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.task.findMany.mock.calls[0][0].where;
       expect(where.dueDate).toEqual({ lt: expect.any(Date) });
       expect(where.status).toEqual({
         notIn: [TaskStatus.DONE, TaskStatus.CANCELLED],
@@ -109,9 +109,9 @@ describe('TasksService', () => {
 
     it('builds a case-insensitive title search', async () => {
       const { service, prisma } = build();
-      await service.findAll(adminUser, { search: 'contract' } as any);
+      await service.findAll(adminUser, { search: 'contract' });
 
-      const where = (prisma.task.findMany as jest.Mock).mock.calls[0][0].where;
+      const where = prisma.task.findMany.mock.calls[0][0].where;
       expect(where.title).toEqual({
         contains: 'contract',
         mode: 'insensitive',
@@ -249,7 +249,7 @@ describe('TasksService', () => {
 
       await service.update(adminUser, 'task-1', {
         assignedToId: 'assignee-2',
-      } as any);
+      });
 
       expect(prisma.task.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -260,9 +260,9 @@ describe('TasksService', () => {
 
     it('leaves branchId untouched when the assignee is not being changed', async () => {
       const { service, prisma } = build({ task: { id: 'task-1' } });
-      await service.update(adminUser, 'task-1', { title: 'New title' } as any);
+      await service.update(adminUser, 'task-1', { title: 'New title' });
 
-      const data = (prisma.task.update as jest.Mock).mock.calls[0][0].data;
+      const data = prisma.task.update.mock.calls[0][0].data;
       expect(data.branchId).toBeUndefined();
     });
     it('keeps working on a task whose unchanged assignee has since been deactivated', async () => {
@@ -274,7 +274,7 @@ describe('TasksService', () => {
       await service.update(adminUser, 'task-1', {
         assignedToId: 'gone-1',
         title: 'New title',
-      } as any);
+      });
 
       expect(prisma.user.findFirst).not.toHaveBeenCalled();
       expect(prisma.task.update).toHaveBeenCalled();
@@ -347,7 +347,7 @@ describe('TasksService', () => {
       await service.updateStatus(adminUser, 'task-1', {
         status: TaskStatus.DONE,
         outcome: 'Called — qualified',
-      } as any);
+      });
 
       expect(prisma.task.update).toHaveBeenCalledWith({
         where: { id: 'task-1' },
@@ -373,7 +373,7 @@ describe('TasksService', () => {
       });
       await service.updateStatus(adminUser, 'task-1', {
         status: TaskStatus.IN_PROGRESS,
-      } as any);
+      });
 
       expect(prisma.task.update).toHaveBeenCalledWith({
         where: { id: 'task-1' },
@@ -398,7 +398,7 @@ describe('TasksService', () => {
         });
         await service.updateStatus(manager, 'task-1', {
           status: TaskStatus.IN_PROGRESS,
-        } as any);
+        });
 
         expect(prisma.task.update).toHaveBeenCalled();
       });

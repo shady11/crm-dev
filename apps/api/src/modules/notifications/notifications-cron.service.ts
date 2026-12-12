@@ -46,17 +46,17 @@ export class NotificationsCronService {
 
     for (const deal of deals) {
       await this.notifyOnce({
-        userId: deal.managerId!,
+        userId: deal.managerId,
         companyId: deal.companyId,
         type: NotificationType.RESERVATION_EXPIRING,
         entityType: NotificationEntityType.DEAL,
         entityId: deal.id,
         title: `Reservation for ${deal.dealNumber} expires soon`,
-        message: `Expires ${deal.reservationExpiresAt!.toLocaleDateString()}`,
+        message: `Expires ${deal.reservationExpiresAt.toLocaleDateString()}`,
         templateKey: 'reservationExpiring',
         params: {
           dealNumber: deal.dealNumber,
-          date: deal.reservationExpiresAt!.toISOString(),
+          date: deal.reservationExpiresAt.toISOString(),
         },
       });
     }
@@ -163,7 +163,7 @@ export class NotificationsCronService {
       const teamLeads = await this.prisma.user.findMany({
         where: {
           companyId: task.companyId,
-          branchId: task.branchId!,
+          branchId: task.branchId,
           roleId: { in: teamLeadRoleIds },
           isActive: true,
         },

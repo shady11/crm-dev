@@ -91,7 +91,7 @@ describe('ActivitiesService', () => {
       permissions: ['activities.view_own'],
     };
 
-    await service.findAll(manager, { userId: 'someone-else' } as any);
+    await service.findAll(manager, { userId: 'someone-else' });
 
     const where = findMany.mock.calls[0][0].where;
     expect(where.userId).toBe('manager-1');
@@ -101,7 +101,7 @@ describe('ActivitiesService', () => {
   it('lets activities.view filter by any user', async () => {
     const { service, findMany } = build();
 
-    await service.findAll(baseUser, { userId: 'user-2' } as any);
+    await service.findAll(baseUser, { userId: 'user-2' });
 
     expect(findMany.mock.calls[0][0].where.userId).toBe('user-2');
   });
@@ -116,7 +116,7 @@ describe('ActivitiesService', () => {
       branchId: 'branch-1',
     };
 
-    await service.findAll(head, { userId: 'other-branch-user' } as any);
+    await service.findAll(head, { userId: 'other-branch-user' });
 
     const where = findMany.mock.calls[0][0].where;
     expect(where.userId).toBe('other-branch-user');
@@ -126,7 +126,7 @@ describe('ActivitiesService', () => {
   it('lets COMPANY_ADMIN narrow to one branch via the query param', async () => {
     const { service, findMany } = build();
 
-    await service.findAll(baseUser, { branchId: 'branch-2' } as any);
+    await service.findAll(baseUser, { branchId: 'branch-2' });
 
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -148,7 +148,7 @@ describe('ActivitiesService', () => {
 
       await service.findAll(branchUser, {
         branchId: 'someone-elses-branch',
-      } as any);
+      });
 
       expect(findMany).toHaveBeenCalledWith(
         expect.objectContaining({

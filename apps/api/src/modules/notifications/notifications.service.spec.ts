@@ -130,7 +130,7 @@ describe('NotificationsService', () => {
 
     it('filters by isRead when given', async () => {
       const { service, prisma } = build();
-      await service.findAll(user, { isRead: true } as any);
+      await service.findAll(user, { isRead: true });
 
       expect(prisma.notification.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -143,7 +143,7 @@ describe('NotificationsService', () => {
       const { service, prisma } = build();
       prisma.notification.count.mockResolvedValue(41);
 
-      const result = await service.findAll(user, { page: 1, limit: 20 } as any);
+      const result = await service.findAll(user, { page: 1, limit: 20 });
 
       expect(result.meta).toEqual({ page: 1, limit: 20, total: 41, pages: 3 });
     });

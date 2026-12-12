@@ -76,7 +76,7 @@ export class AuthController {
 
   @UseGuards(JwtAuthGuard)
   @Get('me')
-  async me(@CurrentUser() user: AuthUser) {
+  me(@CurrentUser() user: AuthUser) {
     return user;
   }
 

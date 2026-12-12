@@ -113,7 +113,7 @@ export class AuditLogService {
       ...new Set(
         items
           .filter((item) => item.targetType === type && item.targetId)
-          .map((item) => item.targetId!),
+          .map((item) => item.targetId),
       ),
     ];
     const userIds = idsOf('User');
@@ -121,32 +121,37 @@ export class AuditLogService {
     const roleIds = idsOf('Role');
     const optionIds = idsOf('SettingOption');
 
-    const [users, companies, roles, options] = await Promise.all([
+    const [users, companies, roles, options] = (await Promise.all([
       userIds.length
         ? this.prisma.user.findMany({
             where: { id: { in: userIds } },
             select: { id: true, fullName: true },
           })
-        : [],
+        : Promise.resolve([]),
       companyIds.length
         ? this.prisma.company.findMany({
             where: { id: { in: companyIds } },
             select: { id: true, name: true },
           })
-        : [],
+        : Promise.resolve([]),
       roleIds.length
         ? this.prisma.role.findMany({
             where: { id: { in: roleIds } },
             select: { id: true, name: true },
           })
-        : [],
+        : Promise.resolve([]),
       optionIds.length
         ? this.prisma.settingOption.findMany({
             where: { id: { in: optionIds } },
             select: { id: true, code: true },
           })
-        : [],
-    ]);
+        : Promise.resolve([]),
+    ])) as [
+      { id: string; fullName: string }[],
+      { id: string; name: string }[],
+      { id: string; name: string }[],
+      { id: string; code: string }[],
+    ];
 
     return new Map<string, string>([
       ...users.map((u) => [`User:${u.id}`, u.fullName] as [string, string]),

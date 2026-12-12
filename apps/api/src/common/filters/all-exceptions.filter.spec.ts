@@ -34,7 +34,7 @@ describe('AllExceptionsFilter', () => {
     });
 
   beforeEach(() => {
-    sent = undefined as any;
+    sent = undefined;
     // The filter logs 5xx deliberately; keep the test output readable.
     jest.spyOn(console, 'error').mockImplementation(() => undefined);
   });

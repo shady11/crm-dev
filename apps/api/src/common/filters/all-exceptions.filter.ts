@@ -39,17 +39,20 @@ export class AllExceptionsFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
     const { httpAdapter } = this.httpAdapterHost;
     const ctx = host.switchToHttp();
-    const request = ctx.getRequest();
-    const path = httpAdapter.getRequestUrl(request) ?? '';
+    const path: string =
+      (httpAdapter.getRequestUrl(ctx.getRequest<unknown>()) as
+        string | undefined) ?? '';
 
     const body = this.toErrorBody(exception, path);
 
     // 5xx means we did not anticipate this — log the whole thing, including
     // the stack, so it exists somewhere other than the user's browser.
-    if (body.statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
+    if (body.statusCode >= (HttpStatus.INTERNAL_SERVER_ERROR as number)) {
       this.logger.error(
         `${body.statusCode} ${path}`,
-        exception instanceof Error ? exception.stack : String(exception),
+        exception instanceof Error
+          ? exception.stack
+          : JSON.stringify(exception),
       );
     }
 

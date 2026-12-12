@@ -82,7 +82,7 @@ export class CreatePlanDto {
   @IsOptional()
   @IsArray()
   @ArrayUnique()
-  @IsIn(PLAN_FEATURES as unknown as string[], { each: true })
+  @IsIn(PLAN_FEATURES, { each: true })
   features?: string[];
 
   @IsOptional()
