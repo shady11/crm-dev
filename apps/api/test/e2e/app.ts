@@ -106,6 +106,9 @@ export type Deal = {
     amount: number;
     paymentType: string;
     receiptNumber: string | null;
+    receivedAmount?: number | null;
+    receivedCurrency?: string | null;
+    exchangeRate?: number | null;
     deletedAt: string | null;
   }[];
   paymentSchedules: {

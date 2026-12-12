@@ -40,7 +40,9 @@
       "received": "Түштү",
       "refunded": "Кайтарылды",
       "net": "Жыйынтык",
-      "count": "Төлөмдөр"
+      "count": "Төлөмдөр",
+      "receivedInCurrency": "Башка валюталарда:",
+      "receivedInCurrencyItem": "{{received}} ({{credited}} эсепке алынды)"
     },
     "table": {
       "date": "Күнү",

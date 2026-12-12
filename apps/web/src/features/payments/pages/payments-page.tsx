@@ -30,9 +30,12 @@ import {
     downloadReceivablesExport,
     getPaymentRegister,
     type PaymentRegisterFilters,
+    type PaymentRegisterItem,
 } from "@/features/payments/api/payments.api.ts";
 import {FilterPopover} from "@/components/shared/filter-popover.tsx";
 import {formatDay} from "@/utils/date-formatter.ts";
+import {rateLabel} from "@/features/payments/utils/fx.ts";
+import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
 
 type Period = "thisMonth" | "lastMonth" | "last30Days" | "custom";
 const PERIODS: Period[] = ["thisMonth", "lastMonth", "last30Days", "custom"];
@@ -69,6 +72,7 @@ export function PaymentsPage() {
     const [period, setPeriod] = useState<Period>("thisMonth");
     const {user} = useAuth();
     const timeZone = user?.company?.timezone;
+    const ownCurrency = user?.company?.currency ?? "KGS";
     const [custom, setCustom] = useState(() => periodRange("thisMonth", timeZone));
     const [branchId, setBranchId] = useState<string | undefined>();
     const [projectId, setProjectId] = useState<string | undefined>();
@@ -214,6 +218,16 @@ export function PaymentsPage() {
                         <KpiCard icon={WalletIcon} accent="bg-blue-500" label={t("page.totals.net")} value={formatCurrency(totals.net)} />
                         <KpiCard icon={ReceiptIcon} accent="bg-violet-500" label={t("page.totals.count")} value={String(totals.count)} />
                     </div>
+                    {/* FX: what is physically in the till in other currencies. */}
+                    {totals.byReceivedCurrency.length > 0 && (
+                        <p className="text-sm text-muted-foreground">
+                            {t("page.totals.receivedInCurrency")}{" "}
+                            {totals.byReceivedCurrency.map((c) => t("page.totals.receivedInCurrencyItem", {
+                                received: formatMoneyIn(c.receivedAmount, c.currency),
+                                credited: formatCurrency(c.amount),
+                            })).join("; ")}
+                        </p>
+                    )}
                 </>
             )}
 
@@ -231,7 +245,10 @@ export function PaymentsPage() {
                                 <p className="truncate text-xs text-muted-foreground">{p.client.fullName}</p>
                             </div>
                             <div className="flex shrink-0 items-center gap-1">
-                                <p className={`font-medium tabular-nums ${amountClass(p.amount)}`}>{formatCurrency(p.amount)}</p>
+                                <div className="text-right">
+                                    <p className={`font-medium tabular-nums ${amountClass(p.amount)}`}>{formatCurrency(p.amount)}</p>
+                                    <ReceivedLine payment={p} own={ownCurrency} />
+                                </div>
                                 {p.receiptNumber && <ReceiptButton dealId={p.deal.id} paymentId={p.id} receiptNumber={p.receiptNumber} />}
                             </div>
                         </div>
@@ -278,7 +295,10 @@ export function PaymentsPage() {
                                 {p.reference && <p className="text-xs text-muted-foreground">{p.reference}</p>}
                             </TableCell>
                             <TableCell>{p.recordedBy?.fullName ?? "—"}</TableCell>
-                            <TableCell className={`text-right font-medium tabular-nums ${amountClass(p.amount)}`}>{formatCurrency(p.amount)}</TableCell>
+                            <TableCell className={`text-right font-medium tabular-nums ${amountClass(p.amount)}`}>
+                                {formatCurrency(p.amount)}
+                                <ReceivedLine payment={p} own={ownCurrency} />
+                            </TableCell>
                             <TableCell className="pr-4">
                                 {p.receiptNumber && <ReceiptButton dealId={p.deal.id} paymentId={p.id} receiptNumber={p.receiptNumber} />}
                             </TableCell>
@@ -295,5 +315,16 @@ export function PaymentsPage() {
                 onLimitChange={update(setLimit)}
             />
         </div>
+    );
+}
+
+/** FX: what the client actually handed over, under the credited amount. */
+function ReceivedLine({payment, own}: {payment: PaymentRegisterItem; own: string}) {
+    if (!payment.receivedCurrency || payment.receivedAmount == null) return null;
+    return (
+        <p className="text-xs font-normal text-muted-foreground">
+            {formatMoneyIn(Math.abs(payment.receivedAmount), payment.receivedCurrency)}
+            {payment.exchangeRate ? ` · ${rateLabel(payment.exchangeRate, own, payment.receivedCurrency)}` : ""}
+        </p>
     );
 }

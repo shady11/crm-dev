@@ -1,3 +1,4 @@
+import { rateLabel } from './template-context.builder';
 import * as Handlebars from 'handlebars';
 import { DocumentType, Prisma } from '@/generated/prisma/client';
 import { documentFormatter, documentLanguage } from './document-language';
@@ -352,5 +353,13 @@ describe('the payment schedule annex (E2E-5)', () => {
       { strict: true },
     )(context);
     expect(html).not.toContain('Оплачено до составления графика');
+  });
+});
+
+describe('rateLabel', () => {
+  it('quotes one unit of the stronger currency', () => {
+    expect(rateLabel(87.5, 'USD', 'KGS')).toBe('1 USD = 87.5 KGS');
+    expect(rateLabel(1 / 87.5, 'KGS', 'USD')).toBe('1 USD = 87.5 KGS');
+    expect(rateLabel(0.92, 'USD', 'EUR')).toBe('1 EUR = 1.087 USD');
   });
 });

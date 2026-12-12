@@ -40,7 +40,9 @@
       "received": "Поступило",
       "refunded": "Возвращено",
       "net": "Итого",
-      "count": "Платежей"
+      "count": "Платежей",
+      "receivedInCurrency": "В других валютах:",
+      "receivedInCurrencyItem": "{{received}} (зачтено {{credited}})"
     },
     "table": {
       "date": "Дата",

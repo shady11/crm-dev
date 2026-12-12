@@ -25,6 +25,11 @@ export type PaymentRegisterItem = {
     note: string | null;
     /** R-YYYY-NNNN; null for a refund. */
     receiptNumber: string | null;
+    /** FX: what was handed over in another currency; null for a plain payment. */
+    receivedAmount: number | null;
+    receivedCurrency: string | null;
+    /** receivedCurrency units per one company-currency unit. */
+    exchangeRate: number | null;
     recordedBy: {id: string; fullName: string} | null;
     deal: {id: string; dealNumber: string; status: DealStatus};
     client: {id: string; fullName: string};
@@ -40,7 +45,19 @@ export type PaymentRegisterTotals = {
     refunded: number;
     net: number;
     byMethod: {method: PaymentMethod; amount: number}[];
+    /** FX: per currency, what was physically received and what it was credited as. */
+    byReceivedCurrency: {currency: string; receivedAmount: number; amount: number}[];
 };
+
+export type ExchangeRates = {
+    companyCurrency: string;
+    currencies: {code: string; label: string; lastRate: number | null; lastRateAt: string | null}[];
+};
+
+export async function getExchangeRates() {
+    const response = await api.get<ExchangeRates>("/payments/exchange-rates");
+    return response.data;
+}
 
 export type PaymentRegisterResponse = {
     items: PaymentRegisterItem[];

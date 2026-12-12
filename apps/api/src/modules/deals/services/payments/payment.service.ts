@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from '@nestjs/common';
 import {
   NotificationEntityType,
   NotificationType,
@@ -49,6 +53,8 @@ export class PaymentService {
       throw new PaymentDateInFutureException();
     }
 
+    const fx = foreignCurrency(dto, user.company?.currency);
+
     const result = await this.prisma.$transaction(async (db) => {
       const deal = await db.deal.findFirst({
         where: {
@@ -80,6 +86,11 @@ export class PaymentService {
           dealId,
           userId: user.id,
           amount: signedAmount,
+          ...(fx && {
+            receivedCurrency: fx.currency,
+            receivedAmount: isRefund ? fx.amount.negated() : fx.amount,
+            exchangeRate: fx.amount.dividedBy(magnitude).toDecimalPlaces(8),
+          }),
           paymentMethod: dto.paymentMethod,
           paymentType: dto.paymentType,
           paidAt,
@@ -172,6 +183,7 @@ export class PaymentService {
           metadata: {
             amount: magnitude.toNumber(),
             paymentMethod: dto.paymentMethod,
+            ...fxMetadata(fx),
           },
         });
       } else {
@@ -185,6 +197,7 @@ export class PaymentService {
             amount: magnitude.toNumber(),
             paymentMethod: dto.paymentMethod,
             paymentType: dto.paymentType,
+            ...fxMetadata(fx),
           },
         });
 
@@ -201,4 +214,48 @@ export class PaymentService {
 
     return this.mapper.toDetails(result);
   }
+}
+
+type ForeignAmount = { currency: string; amount: Prisma.Decimal };
+
+/**
+ * The foreign-currency side of a payment, or null for a plain one. Both
+ * fields or neither, a real ISO code, and not the company's own currency
+ * (that is just a normal payment).
+ */
+export function foreignCurrency(
+  dto: Pick<CreatePaymentDto, 'receivedCurrency' | 'receivedAmount'>,
+  companyCurrency: string | null | undefined,
+): ForeignAmount | null {
+  const { receivedCurrency, receivedAmount } = dto;
+  if (receivedCurrency == null && receivedAmount == null) return null;
+  if (receivedCurrency == null || receivedAmount == null) {
+    throw new BadRequestException(
+      'Give both the received currency and the received amount, or neither.',
+    );
+  }
+  const own = (companyCurrency ?? 'KGS').toUpperCase();
+  if (receivedCurrency === own) {
+    throw new BadRequestException(
+      `${own} is the company currency: record it as a normal payment.`,
+    );
+  }
+  try {
+    new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: receivedCurrency,
+    });
+  } catch {
+    throw new BadRequestException(`Unknown currency ${receivedCurrency}.`);
+  }
+  return {
+    currency: receivedCurrency,
+    amount: new Prisma.Decimal(receivedAmount),
+  };
+}
+
+function fxMetadata(fx: ForeignAmount | null) {
+  return fx
+    ? { receivedCurrency: fx.currency, receivedAmount: fx.amount.toNumber() }
+    : {};
 }

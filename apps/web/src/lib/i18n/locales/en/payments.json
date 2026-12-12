@@ -40,7 +40,9 @@
       "received": "Received",
       "refunded": "Refunded",
       "net": "Net",
-      "count": "Payments"
+      "count": "Payments",
+      "receivedInCurrency": "In other currencies:",
+      "receivedInCurrencyItem": "{{received}} (credited {{credited}})"
     },
     "table": {
       "date": "Date",

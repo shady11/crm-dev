@@ -190,4 +190,63 @@ describe('Payments and refunds (e2e)', () => {
     expect(body.status).toBe('CANCELLED');
     expect(net(body)).toBe(0);
   });
+
+  it('takes money in another currency at a rate and credits the company currency', async () => {
+    // unitB is free again: its deal above was cancelled.
+    const deal = await activeDeal(
+      admin,
+      unitB,
+      ALPHA.clients.complete.id,
+      price,
+    );
+
+    // Alpha keeps its books in KGS; the client hands over 100 USD,
+    // credited as 8 750 KGS.
+    const res = await finance
+      .post(`/api/deals/${deal.id}/payments`)
+      .send({ ...pay(8_750), receivedCurrency: 'USD', receivedAmount: 100 })
+      .expect(201);
+    const [payment] = livePayments(res.body as Deal);
+    expect(payment).toMatchObject({
+      amount: 8_750,
+      receivedCurrency: 'USD',
+      receivedAmount: 100,
+    });
+    expect(payment.exchangeRate).toBeCloseTo(100 / 8_750, 8);
+    expect(net(res.body as Deal)).toBe(8_750);
+
+    // The company's own currency, or half a pair, is refused.
+    await finance
+      .post(`/api/deals/${deal.id}/payments`)
+      .send({ ...pay(100), receivedCurrency: 'KGS', receivedAmount: 100 })
+      .expect(400);
+    await finance
+      .post(`/api/deals/${deal.id}/payments`)
+      .send({ ...pay(100), receivedCurrency: 'USD' })
+      .expect(400);
+
+    // The form suggests the rate used last.
+    const rates = await finance.get('/api/payments/exchange-rates').expect(200);
+    expect(rates.body.companyCurrency).toBe('KGS');
+    const usd = rates.body.currencies.find(
+      (c: { code: string }) => c.code === 'USD',
+    );
+    expect(usd.lastRate).toBeCloseTo(100 / 8_750, 8);
+    expect(
+      rates.body.currencies.map((c: { code: string }) => c.code),
+    ).not.toContain('KGS');
+
+    // The register totals what is physically in the till per currency.
+    const register = await finance
+      .get('/api/payments')
+      .query({ search: deal.dealNumber })
+      .expect(200);
+    expect(register.body.items[0]).toMatchObject({
+      receivedCurrency: 'USD',
+      receivedAmount: 100,
+    });
+    expect(register.body.totals.byReceivedCurrency).toEqual([
+      { currency: 'USD', receivedAmount: 100, amount: 8_750 },
+    ]);
+  });
 });

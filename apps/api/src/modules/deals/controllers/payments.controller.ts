@@ -42,6 +42,11 @@ export class PaymentsController {
     return this.register.findAll(user, query);
   }
 
+  @Get('exchange-rates')
+  exchangeRates(@CurrentUser() user: AuthUser) {
+    return this.register.exchangeRates(user);
+  }
+
   @RequireFeature('excel_export')
   @Get('export')
   async export(

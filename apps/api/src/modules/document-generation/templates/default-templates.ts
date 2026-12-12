@@ -128,6 +128,8 @@ type Words = {
     contractLine: string;
     reference: string;
     paidToDate: string;
+    receivedInCurrency: string;
+    atRate: string;
     remaining: string;
     receivedFor: string;
     paidBy: string;
@@ -237,6 +239,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
         ', contract No. {{deal.contractNumber}} of {{deal.contractDate}}',
       reference: 'Reference',
       paidToDate: 'Paid to date, including this payment',
+      receivedInCurrency: 'Actually received',
+      atRate: 'rate',
       remaining: 'Remaining',
       receivedFor: 'Received by, for {{company.legalName}}',
       paidBy: 'Paid by',
@@ -345,6 +349,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
         ', договор № {{deal.contractNumber}} от {{deal.contractDate}}',
       reference: 'Референс',
       paidToDate: 'Оплачено, включая этот платёж',
+      receivedInCurrency: 'Фактически получено',
+      atRate: 'курс',
       remaining: 'Остаток к оплате',
       receivedFor: 'принял(а) от имени {{company.legalName}}',
       paidBy: 'плательщик',
@@ -453,6 +459,8 @@ const WORDS: Record<DocumentLanguage, Words> = {
         ', келишим № {{deal.contractNumber}}, {{deal.contractDate}}',
       reference: 'Шилтеме',
       paidToDate: 'Ушул төлөмдү кошо алганда төлөндү',
+      receivedInCurrency: 'Иш жүзүндө алынды',
+      atRate: 'курс',
       remaining: 'Калдыгы',
       receivedFor: '{{company.legalName}} атынан кабыл алды',
       paidBy: 'Төлөөчү',
@@ -682,6 +690,8 @@ function receiptTemplate(w: Words): string {
       </tr>
     </tbody>
   </table>
+
+  {{#if payment.received}}<p class="clause">${r.receivedInCurrency}: {{payment.received}} (${r.atRate}: {{payment.exchangeRate}})</p>{{/if}}
 
   <div class="totals">
     <div class="row"><span>${w.salePrice}</span><span>{{deal.salePrice}}</span></div>
