@@ -1,4 +1,5 @@
 import {api} from "@/lib/api";
+import {downloadImportSample} from "@/components/shared/import/download-import-sample.ts";
 
 export type ClientImportErrorCode =
     | "fullNameRequired"
@@ -20,9 +21,6 @@ export type ImportClientsResult = {
     errors: {row: number; codes: {code: ClientImportErrorCode; params?: Record<string, string | number>}[]}[];
 };
 
-/** A file whose required columns weren't found; nothing in it was read. */
-export type ColumnsMissing = {code: "columnsMissing"; missing: string[]; found: string[]};
-
 export async function importClients(file: File, preview: boolean) {
     const formData = new FormData();
     formData.append("file", file);
@@ -30,14 +28,6 @@ export async function importClients(file: File, preview: boolean) {
     return response.data;
 }
 
-export async function downloadClientsSample(lang: string) {
-    const response = await api.get<Blob>("/clients/import-sample", {params: {lang}, responseType: "blob"});
-    const url = URL.createObjectURL(response.data);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "clients-import-sample.xlsx";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
+export function downloadClientsSample(lang: string) {
+    return downloadImportSample("/clients/import-sample", lang, "clients-import-sample.xlsx");
 }

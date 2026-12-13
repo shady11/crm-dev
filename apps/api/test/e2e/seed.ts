@@ -142,7 +142,7 @@ async function main() {
   await seedInventory(
     ALPHA,
     'Alpha',
-    Array.from({ length: 11 }, (_, i) => ({
+    Array.from({ length: 14 }, (_, i) => ({
       id: alphaUnit(i + 1),
       number: String(101 + i),
       price: ALPHA.unitPrice,

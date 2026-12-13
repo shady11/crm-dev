@@ -11,6 +11,7 @@ import { DocumentType } from '@/generated/prisma/client';
 const ACTIVITY_TEMPLATES = {
   // Deals
   unitReserved: () => 'Unit reserved',
+  dealImported: () => 'Deal imported from a file',
   reservationExtended: () => 'Reservation extended',
   reservationExtendedPastLimit: () => 'Reservation extended past the limit',
   reservationExtensionRequested: () =>
