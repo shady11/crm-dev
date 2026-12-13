@@ -44,6 +44,8 @@
   "templates": {
     "unitReserved": "Объект брондолду",
     "dealImported": "Келишим файлдан жүктөлдү",
+    "dealRemeasured": "Өлчөө: {{area}} м², баа {{amount}} өзгөрдү",
+    "dealHandedOver": "Ачкычтар сатып алуучуга берилди",
     "reservationExtended": "Брондоо узартылды",
     "reservationCancelled": "Брондоо жокко чыгарылды",
     "reservationExpired": "Брондоонун мөөнөтү бүттү",

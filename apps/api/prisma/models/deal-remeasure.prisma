@@ -1,0 +1,28 @@
+// Remeasurement (обмер): once the building is finished, the cadastral survey
+// gives the unit's real area, which seldom matches the design area the
+// contract was priced on. The difference is settled at the contract's price
+// per m²: the client pays extra for more area, or is owed back for less.
+// One per deal; applying it moves the deal's sale price by `amount`.
+model DealRemeasure {
+  id String @id @default(uuid())
+
+  dealId String @unique
+  deal   Deal   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  // The area the contract was priced on (the unit's area before this).
+  contractArea Decimal @db.Decimal(10, 2)
+  actualArea   Decimal @db.Decimal(10, 2)
+  pricePerSqm  Decimal @db.Decimal(14, 2)
+  // (actualArea - contractArea) * pricePerSqm: positive is a surcharge,
+  // negative is owed back to the client.
+  amount Decimal @db.Decimal(14, 2)
+
+  // The day of the survey (БТИ / cadastral act).
+  measuredAt DateTime
+  note       String?
+
+  recordedById String?
+  recordedBy   User?   @relation("DealRemeasuredBy", fields: [recordedById], references: [id])
+
+  createdAt DateTime @default(now())
+}

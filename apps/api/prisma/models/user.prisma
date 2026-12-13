@@ -51,6 +51,8 @@ model User {
   deals                  Deal[]
   reservedDeals          Deal[]             @relation("ReservedBy")
   discountApprovals      Deal[]             @relation("DiscountApprovedBy")
+  handedOverDeals        Deal[]             @relation("DealHandedOverBy")
+  remeasures             DealRemeasure[]    @relation("DealRemeasuredBy")
   payments               Payment[]          @relation("PaymentRecordedBy")
   voidedPayments         Payment[]          @relation("PaymentVoidedBy")
   activities             Activity[]

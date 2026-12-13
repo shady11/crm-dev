@@ -228,6 +228,33 @@ describe('PaymentService.create', () => {
     ).rejects.toThrow();
   });
 
+  it('refunds what a completed deal holds beyond its price, and no more', async () => {
+    const { service, prisma } = build({
+      deal: { status: DealStatus.COMPLETED },
+      totalPaid: 1200,
+    });
+    await service.create(
+      user,
+      'deal-1',
+      paymentDto({ amount: 200, paymentType: PaymentType.REFUND }),
+    );
+    expect(Number(prisma.payment.create.mock.calls[0][0].data.amount)).toBe(
+      -200,
+    );
+
+    const again = build({
+      deal: { status: DealStatus.COMPLETED },
+      totalPaid: 1200,
+    });
+    await expect(
+      again.service.create(
+        user,
+        'deal-1',
+        paymentDto({ amount: 300, paymentType: PaymentType.REFUND }),
+      ),
+    ).rejects.toThrow();
+  });
+
   it('rejects a payment that would overpay the deal balance', async () => {
     const { service } = build({ totalPaid: 900 });
     await expect(

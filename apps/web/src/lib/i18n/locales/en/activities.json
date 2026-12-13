@@ -44,6 +44,8 @@
   "templates": {
     "unitReserved": "Unit reserved",
     "dealImported": "Deal imported from a file",
+    "dealRemeasured": "Unit remeasured: {{area}} m², price changed by {{amount}}",
+    "dealHandedOver": "Keys handed over to the buyer",
     "reservationExtended": "Reservation extended",
     "reservationCancelled": "Reservation cancelled",
     "reservationExpired": "Reservation expired",

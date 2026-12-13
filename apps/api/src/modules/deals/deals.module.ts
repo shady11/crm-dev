@@ -16,6 +16,7 @@ import { PaymentReceiptService } from './services/payments/payment-receipt.servi
 import { PaymentVoidService } from './services/payments/payment-void.service';
 import { DealBuyersService } from './services/deal-buyers.service';
 import { DealsImportService } from './import/deals-import.service';
+import { DealHandoverService } from './services/deal-handover.service';
 import { DealMapper } from '@/modules/deals/mappers/deal.mapper';
 import { DealDomainService } from '@/modules/deals/services/deal-domain.service';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
@@ -49,6 +50,7 @@ import { TasksModule } from '@/modules/tasks/tasks.module';
     PaymentVoidService,
     DealBuyersService,
     DealsImportService,
+    DealHandoverService,
     DealMapper,
     DealExpiryService,
     DiscountApprovalReminderService,

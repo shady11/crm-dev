@@ -42,6 +42,15 @@ describe("dealMoney", () => {
         expect(dealMoney(deal({ status: "CANCELLED" })).refundable).toBe(false);
         expect(dealMoney(deal({ status: "ACTIVE", payments: [payment(50)] })).refundable).toBe(false);
     });
+
+    it("lets a completed deal refund only what was paid beyond a remeasured price", () => {
+        const paidOff = dealMoney(deal({ status: "COMPLETED", salePrice: 1000, payments: [payment(1000)] }));
+        expect(paidOff.overpaid).toBe(0);
+        expect(paidOff.refundable).toBe(false);
+        const shrunk = dealMoney(deal({ status: "COMPLETED", salePrice: 970, payments: [payment(1000)] }));
+        expect(shrunk.overpaid).toBe(30);
+        expect(shrunk.refundable).toBe(true);
+    });
 });
 
 describe("suggestedPayment", () => {

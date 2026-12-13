@@ -16,6 +16,10 @@ import {
     type GeneratableDocumentType,
     generatePaymentSchedule,
     type GeneratePaymentSchedulePayload,
+    handOverDeal,
+    type HandOverDealPayload,
+    remeasureDeal,
+    type RemeasureDealPayload,
     reassignDealManager,
     setCoBuyers,
     type SetCoBuyersPayload,
@@ -95,6 +99,24 @@ export function useDealActions(dealId: string) {
             toast.success({ title: t("toasts.coBuyersSaved") });
         },
         onError: () => toast.error({ title: t("toasts.coBuyersError") }),
+    });
+
+    const remeasure = useMutation({
+        mutationFn: (payload: RemeasureDealPayload) => remeasureDeal(dealId, payload),
+        onSuccess: async () => {
+            await invalidate();
+            toast.success({ title: t("toasts.remeasured") });
+        },
+        onError: () => toast.error({ title: t("toasts.remeasureError") }),
+    });
+
+    const handOver = useMutation({
+        mutationFn: (payload: HandOverDealPayload) => handOverDeal(dealId, payload),
+        onSuccess: async () => {
+            await invalidate();
+            toast.success({ title: t("toasts.handedOver") });
+        },
+        onError: () => toast.error({ title: t("toasts.handOverError") }),
     });
 
     const activate = useMutation({
@@ -231,6 +253,8 @@ export function useDealActions(dealId: string) {
         extend, requestExtension, sign, activate, cancel, generateSchedule, recordPayment, complete, reassign, generateDocument,
         voidPayment: voidPaymentAction,
         saveCoBuyers,
+        remeasure,
+        handOver,
         approveDiscount: approveDiscountRequest,
         rejectDiscount: rejectDiscountRequest,
     };

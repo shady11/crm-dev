@@ -37,6 +37,7 @@ import {DealStageTracker} from "@/features/deals/components/deal-details/deal-st
 import {DealKeyFigures} from "@/features/deals/components/deal-details/deal-key-figures.tsx";
 import {DealDetailsSidebar} from "@/features/deals/components/deal-details/deal-details-sidebar.tsx";
 import {CoBuyersDialog} from "@/features/deals/components/deal-details/deal-co-buyers.tsx";
+import {DealHandoverCard, HandOverDialog, RemeasureDialog} from "@/features/deals/components/deal-details/deal-handover.tsx";
 import {useTranslation} from "react-i18next";
 import {DealRemindersCard} from "@/features/payment-reminders/components/deal-reminders-card.tsx";
 import {blockLabel} from "@/features/units/utils/block-label.ts";
@@ -91,6 +92,11 @@ export function DealDetailsPage() {
     // Counts openings, so the co-buyers dialog starts from the deal each time.
     const [coBuyersOpening, setCoBuyersOpening] = useState(0);
     const [coBuyersOpen, setCoBuyersOpen] = useState(false);
+    // Remeasure and handover dialogs, keyed by opening like co-buyers.
+    const [remeasureOpening, setRemeasureOpening] = useState(0);
+    const [remeasureOpen, setRemeasureOpen] = useState(false);
+    const [handOverOpening, setHandOverOpening] = useState(0);
+    const [handOverOpen, setHandOverOpen] = useState(false);
     // Bumped on each opening, so these dialogs start from fresh fields.
     const [extendOpen, setExtendOpen] = useState(false);
     const [extendSession, setExtendSession] = useState(0);
@@ -109,7 +115,9 @@ export function DealDetailsPage() {
     const visual = DEAL_STATUS_VISUALS[deal.status];
     const money = dealMoney(deal);
     const canRecordRefund = canManagePayments && money.refundable;
-    const openRefundDialog = () => paymentForm.openWith({ amount: money.totalPaid, type: "REFUND" });
+    // A completed deal can only give back what it holds beyond the price.
+    const openRefundDialog = () =>
+        paymentForm.openWith({ amount: money.overpaid > 0 ? money.overpaid : money.totalPaid, type: "REFUND" });
     const openPaymentDialog = () => paymentForm.openWith(suggestedPayment(deal.status, money));
     const openVoidDialog = (payment: DealDetails["payments"][number]) => {
         setVoidSession((n) => n + 1);
@@ -252,6 +260,28 @@ export function DealDetailsPage() {
                                           }
                                         : undefined
                                 }
+                                handover={
+                                    <DealHandoverCard
+                                        deal={deal}
+                                        onRemeasure={
+                                            canManagePayments
+                                                ? () => {
+                                                      setRemeasureOpening((n) => n + 1);
+                                                      setRemeasureOpen(true);
+                                                  }
+                                                : undefined
+                                        }
+                                        onHandOver={
+                                            canManage
+                                                ? () => {
+                                                      setHandOverOpening((n) => n + 1);
+                                                      setHandOverOpen(true);
+                                                  }
+                                                : undefined
+                                        }
+                                        onRefundOverpaid={canRecordRefund ? openRefundDialog : undefined}
+                                    />
+                                }
                             />
                         </TabsContent>
 
@@ -324,6 +354,21 @@ export function DealDetailsPage() {
                 open={coBuyersOpen}
                 onOpenChange={setCoBuyersOpen}
                 saveCoBuyers={actions.saveCoBuyers}
+            />
+
+            <RemeasureDialog
+                key={`remeasure-${remeasureOpening}`}
+                deal={deal}
+                open={remeasureOpen}
+                onOpenChange={setRemeasureOpen}
+                remeasure={actions.remeasure}
+            />
+            <HandOverDialog
+                key={`handover-${handOverOpening}`}
+                deal={deal}
+                open={handOverOpen}
+                onOpenChange={setHandOverOpen}
+                handOver={actions.handOver}
             />
 
             <ReassignManagerDialog

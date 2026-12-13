@@ -86,11 +86,20 @@ model Deal {
   cancelledAt  DateTime?
   cancelReason String?
 
+  // Keys handed over to the buyer (акт приёма-передачи). Possible once the
+  // contract is signed, debt or not: many developers hand over during
+  // installments.
+  handedOverAt   DateTime?
+  handoverNote   String?
+  handedOverById String?
+  handedOverBy   User?     @relation("DealHandedOverBy", fields: [handedOverById], references: [id])
+
   note String? @db.Text
 
   paymentSchedules PaymentSchedule[]
   payments         Payment[]
   coBuyers         DealBuyer[]
+  remeasure        DealRemeasure?
 
   activities Activity[]
   tasks      Task[]

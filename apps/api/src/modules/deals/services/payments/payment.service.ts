@@ -4,6 +4,7 @@ import {
   Injectable,
 } from '@nestjs/common';
 import {
+  DealStatus,
   NotificationEntityType,
   NotificationType,
   PaymentScheduleStatus,
@@ -74,8 +75,6 @@ export class PaymentService {
       });
       if (!deal) throw new DealNotFoundException(dealId);
 
-      this.domain.ensureCanRecordPayment(deal, isRefund);
-
       const paidAgg = await db.payment.aggregate({
         where: { dealId, deletedAt: null },
         _sum: { amount: true },
@@ -86,6 +85,15 @@ export class PaymentService {
       // negated here so the stored amount is signed and SUM(payments.amount)
       // is always the correct net figure with no special-casing downstream.
       const magnitude = new Prisma.Decimal(dto.amount);
+
+      // A completed sale takes no more money, but a remeasure that made the
+      // unit smaller can leave it paid beyond its price: that excess, and
+      // no more, can be refunded.
+      const refundsExcess =
+        isRefund &&
+        deal.status === DealStatus.COMPLETED &&
+        totalPaid.minus(magnitude).greaterThanOrEqualTo(deal.salePrice);
+      if (!refundsExcess) this.domain.ensureCanRecordPayment(deal, isRefund);
       const signedAmount = isRefund ? magnitude.negated() : magnitude;
 
       this.domain.ensurePaymentWithinBalance(deal, totalPaid, signedAmount);

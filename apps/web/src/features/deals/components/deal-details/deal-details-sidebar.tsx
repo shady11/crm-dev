@@ -24,6 +24,8 @@ interface DealDetailsSidebarProps {
     onReassign(): void;
     /** Set while co-buyers can still change. */
     onEditCoBuyers?: () => void;
+    /** Shown under the deal's terms: handover and remeasure. */
+    handover?: ReactNode;
 }
 
 function InfoCard({icon: Icon, title, action, children}: {icon: LucideIcon; title: string; action?: ReactNode; children: ReactNode}) {
@@ -58,7 +60,7 @@ function Row({label, children}: {label: string; children: ReactNode}) {
  * and the deal's own facts. Replaces separate client, manager, unit, financials and timeline
  * cards that repeated the price and dates several times.
  */
-export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyers}: DealDetailsSidebarProps) {
+export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyers, handover}: DealDetailsSidebarProps) {
     const {t, i18n} = useTranslation(["deals", "common", "units"]);
     const {formatCurrency, formatPricePerSqm, formatArea} = useCompanyFormatters();
     const {user} = useAuth();
@@ -208,6 +210,8 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
                         </div>
                     )}
                 </InfoCard>
+
+                {handover}
             </div>
         </div>
     );
