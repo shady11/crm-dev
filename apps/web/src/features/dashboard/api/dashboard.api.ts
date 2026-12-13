@@ -226,6 +226,8 @@ export type FinanceOverview = {
     overdue: FinanceBucket;
     upcoming: FinanceBucket;
     cashFlowByMethod: CashFlowByMethod[];
+    /** Paid this month in goods, work or property (set-off), not in money. */
+    offsetThisMonth?: number;
 };
 
 export async function getFinanceOverview(branchId?: string, projectId?: string) {

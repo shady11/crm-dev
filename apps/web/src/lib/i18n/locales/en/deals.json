@@ -197,6 +197,11 @@
       "received": "Received, {{currency}}",
       "rate": "Rate: 1 {{base}} = ? {{quote}}",
       "credited": "Credited, {{currency}}"
+    },
+    "offset": {
+      "noteLabel": "What was taken instead of money",
+      "notePlaceholder": "E.g. windows for block B under act No. 7, or the client's flat on Akhunbaev St, 45 m²",
+      "hint": "A set-off pays the client's debt down but is not money received: it stays out of cash figures and gets no receipt."
     }
   },
   "toasts": {

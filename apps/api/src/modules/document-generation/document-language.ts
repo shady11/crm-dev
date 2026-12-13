@@ -53,6 +53,7 @@ const LABELS: Record<
       OPTIMA: 'Optima',
       ELKART: 'Elkart',
       OTHER: 'Other',
+      OFFSET: 'Set-off (barter)',
     },
     paymentType: {
       DEPOSIT: 'Deposit',
@@ -102,6 +103,7 @@ const LABELS: Record<
       OPTIMA: 'Optima',
       ELKART: 'Элкарт',
       OTHER: 'Другое',
+      OFFSET: 'Взаимозачёт (бартер)',
     },
     paymentType: {
       DEPOSIT: 'Задаток',
@@ -151,6 +153,7 @@ const LABELS: Record<
       OPTIMA: 'Optima',
       ELKART: 'Элкарт',
       OTHER: 'Башка',
+      OFFSET: 'Өз ара эсептешүү (бартер)',
     },
     paymentType: {
       DEPOSIT: 'Күрөө акы',

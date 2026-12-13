@@ -33,6 +33,11 @@ export function FinanceOverviewCard({data}: {data: FinanceOverview}) {
                     <div>
                         <p className="text-xs text-muted-foreground">{t("financeOverview.collectedThisMonth")}</p>
                         <p className="text-xl font-semibold">{formatCurrency(data.collectedThisMonth)}</p>
+                        {Number(data.offsetThisMonth ?? 0) > 0 ? (
+                            <p className="text-xs text-muted-foreground">
+                                {t("financeOverview.offsetThisMonth", {amount: formatCurrency(Number(data.offsetThisMonth))})}
+                            </p>
+                        ) : null}
                     </div>
                     <div>
                         <p className="text-xs text-muted-foreground">{t("financeOverview.outstandingBalance")}</p>

@@ -6,6 +6,7 @@ import {
   PaymentScheduleStatus,
   Prisma,
 } from '@/generated/prisma/client';
+import { isOffset, MONEY_PAYMENTS } from './offset';
 import { PrismaService } from '@/database/prisma.service';
 import { AuthUser } from '@/common/types/auth-user.type';
 import {
@@ -62,7 +63,7 @@ export class PaymentRegisterService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
 
-    const [rows, total, received, refunded, byMethod, byCurrency] =
+    const [rows, total, received, refunded, offset, byMethod, byCurrency] =
       await Promise.all([
         this.prisma.payment.findMany({
           where,
@@ -72,12 +73,17 @@ export class PaymentRegisterService {
           take: limit,
         }),
         this.prisma.payment.count({ where }),
+        // Money in; set-offs are counted on their own below.
         this.prisma.payment.aggregate({
-          where: { AND: [where, { amount: { gt: 0 } }] },
+          where: { AND: [where, { amount: { gt: 0 } }, MONEY_PAYMENTS] },
           _sum: { amount: true },
         }),
         this.prisma.payment.aggregate({
-          where: { AND: [where, { amount: { lt: 0 } }] },
+          where: { AND: [where, { amount: { lt: 0 } }, MONEY_PAYMENTS] },
+          _sum: { amount: true },
+        }),
+        this.prisma.payment.aggregate({
+          where: { AND: [where, { paymentMethod: PaymentMethod.OFFSET }] },
           _sum: { amount: true },
         }),
         this.prisma.payment.groupBy({
@@ -105,6 +111,8 @@ export class PaymentRegisterService {
         received: receivedTotal,
         refunded: refundedTotal,
         net: receivedTotal - refundedTotal,
+        // Paid in goods, work or property: off the debt, not in the till.
+        offset: Number(offset._sum.amount ?? 0),
         byMethod: Object.values(PaymentMethod).map((method) => ({
           method,
           amount: Number(
@@ -160,11 +168,15 @@ export class PaymentRegisterService {
       })),
     );
 
-    const received = rows
+    const money = rows.filter((r) => !isOffset(r.paymentMethod));
+    const received = money
       .filter((r) => Number(r.amount) > 0)
       .reduce((sum, r) => sum + Number(r.amount), 0);
-    const refunded = -rows
+    const refunded = -money
       .filter((r) => Number(r.amount) < 0)
+      .reduce((sum, r) => sum + Number(r.amount), 0);
+    const offset = rows
+      .filter((r) => isOffset(r.paymentMethod))
       .reduce((sum, r) => sum + Number(r.amount), 0);
     const summary = objectsToRows([
       {
@@ -175,6 +187,7 @@ export class PaymentRegisterService {
       { [L.item]: L.received, [L.value]: received },
       { [L.item]: L.refunded, [L.value]: refunded },
       { [L.item]: L.net, [L.value]: received - refunded },
+      { [L.item]: L.offset, [L.value]: offset },
       ...Object.values(PaymentMethod).map((method) => ({
         [L.item]: L.netBy(f.paymentMethod(method)),
         [L.value]: rows

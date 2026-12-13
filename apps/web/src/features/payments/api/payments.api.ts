@@ -44,6 +44,8 @@ export type PaymentRegisterTotals = {
     received: number;
     refunded: number;
     net: number;
+    /** Set-offs in the filter: paid in goods, work or property, so not in received or net. */
+    offset?: number;
     byMethod: {method: PaymentMethod; amount: number}[];
     /** FX: per currency, what was physically received and what it was credited as. */
     byReceivedCurrency: {currency: string; receivedAmount: number; amount: number}[];

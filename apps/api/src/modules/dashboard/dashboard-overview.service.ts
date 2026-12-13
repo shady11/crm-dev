@@ -19,6 +19,7 @@ import { overdueFollowUpWhere } from '@/modules/leads/lead.constants';
 import { canDecideDiscount } from '@/modules/deals/services/discount-approval';
 import { resolveBranchId, isSelfScoped } from './dashboard-scope';
 import { currentMonthBounds } from './dashboard-period';
+import { MONEY_PAYMENTS } from '@/modules/deals/services/payments/offset';
 
 /** Headline numbers, the attention list and recent activity: the widgets every dashboard role sees. */
 @Injectable()
@@ -51,6 +52,7 @@ export class DashboardOverviewService {
             },
             paidAt: { gte: startOfMonth, lt: startOfNextMonth },
             deletedAt: null,
+            ...MONEY_PAYMENTS,
           },
           _sum: { amount: true },
         }),
@@ -118,6 +120,7 @@ export class DashboardOverviewService {
           },
           paidAt: { gte: sixMonthsAgo },
           deletedAt: null,
+          ...MONEY_PAYMENTS,
         },
         select: { amount: true, paidAt: true },
       }),

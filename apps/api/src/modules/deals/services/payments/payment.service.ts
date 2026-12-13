@@ -19,12 +19,14 @@ import { DealMapper } from '../../mappers/deal.mapper';
 import { DEAL_DETAILS_INCLUDE, formatMoney } from '../../deal.constants';
 import {
   DealNotFoundException,
+  OffsetPaymentInvalidException,
   PaymentDateInFutureException,
 } from '../../exceptions';
 import { CreatePaymentDto } from '../../dto/payments/create-payment.dto';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { endOfToday } from '@/common/utils/day-bounds.util';
 import { ReceiptNumberService } from './receipt-number.service';
+import { isOffset } from './offset';
 
 @Injectable()
 export class PaymentService {
@@ -54,6 +56,13 @@ export class PaymentService {
     }
 
     const fx = foreignCurrency(dto, user.company?.currency);
+    const offset = isOffset(dto.paymentMethod);
+    if (offset && fx) {
+      throw new OffsetPaymentInvalidException('noForeignCurrency');
+    }
+    if (offset && (dto.note?.trim().length ?? 0) < 3) {
+      throw new OffsetPaymentInvalidException('noteRequired');
+    }
 
     const result = await this.prisma.$transaction(async (db) => {
       const deal = await db.deal.findFirst({
@@ -96,10 +105,12 @@ export class PaymentService {
           paidAt,
           reference: dto.reference,
           note: dto.note,
-          // Money in gets a receipt number; a refund isn't a receipt.
-          receiptNumber: isRefund
-            ? null
-            : await this.receiptNumbers.next(db, companyId),
+          // Money in gets a receipt number; a refund isn't a receipt, and
+          // a set-off brought no money in to give one for.
+          receiptNumber:
+            isRefund || offset
+              ? null
+              : await this.receiptNumbers.next(db, companyId),
         },
       });
 

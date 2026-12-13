@@ -196,12 +196,14 @@
       "MBANK": "MBank",
       "OPTIMA": "Optima",
       "ELKART": "Элкарт",
-      "OTHER": "Башка"
+      "OTHER": "Башка",
+      "OFFSET": "Өз ара эсептешүү (бартер)"
     },
     "outstandingUnscheduled_one": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
     "outstandingUnscheduled_few": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
     "outstandingUnscheduled_many": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
-    "outstandingUnscheduled_other": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}"
+    "outstandingUnscheduled_other": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
+    "offsetThisMonth": "Дагы өз ара эсептешүү менен: {{amount}}"
   },
   "gettingStarted": {
     "title": "Эмнеден баштоо керек",
