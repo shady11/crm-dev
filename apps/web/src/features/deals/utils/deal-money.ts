@@ -17,6 +17,8 @@ const REFUNDABLE = ["RESERVED", "CONTRACT_SIGNED", "CANCELLED", "EXPIRED"];
 export function dealMoney(deal: MoneyDeal) {
     const totalPaid = deal.payments.reduce((sum, payment) => sum + payment.amount, 0);
     const remaining = Math.max(deal.salePrice - totalPaid, 0);
+    // Paid beyond the price: a remeasure that made the unit smaller on a paid-off deal.
+    const overpaid = deal.status === "COMPLETED" ? Math.max(totalPaid - deal.salePrice, 0) : 0;
     const nextInstallment = deal.paymentSchedules.find((s) => s.status !== "PAID");
     const nextInstallmentDue = nextInstallment ? Math.max(nextInstallment.amount - nextInstallment.paidAmount, 0) : 0;
     // Once the deal is cancelled or expired only a refund can be recorded.
@@ -25,10 +27,11 @@ export function dealMoney(deal: MoneyDeal) {
     return {
         totalPaid,
         remaining,
+        overpaid,
         nextInstallment,
         nextInstallmentDue,
         takesPayments,
-        refundable: totalPaid > 0 && REFUNDABLE.includes(deal.status),
+        refundable: (totalPaid > 0 && REFUNDABLE.includes(deal.status)) || overpaid > 0,
     };
 }
 

@@ -150,6 +150,12 @@ export const DEAL_DETAILS_INCLUDE = {
   },
 
   tasks: true,
+
+  // Handover and remeasurement, with who recorded them.
+  handedOverBy: { select: { id: true, fullName: true } },
+  remeasure: {
+    include: { recordedBy: { select: { id: true, fullName: true } } },
+  },
 } satisfies Prisma.DealInclude;
 
 export const DEAL_LIST_INCLUDE = {

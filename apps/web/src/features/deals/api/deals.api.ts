@@ -77,6 +77,9 @@ export type Deal = {
     contractDate: string | null;
     cancelledAt: string | null;
     cancelReason: string | null;
+    /** Keys handed to the buyer; null until then. */
+    handedOverAt?: string | null;
+    handoverNote?: string | null;
     note: string | null;
     createdAt: string;
     updatedAt: string;
@@ -155,7 +158,33 @@ export type DealDetails = Deal & {
      * the viewer may decide it (within their own limit), and who is asked.
      */
     discountDecision?: DiscountDecision | null;
+    remeasure?: DealRemeasure | null;
+    handedOverBy?: { id: string; fullName: string } | null;
 };
+
+/** The one remeasure of a signed deal: the price moved by `amount` (signed). */
+export type DealRemeasure = {
+    id: string;
+    contractArea: number;
+    actualArea: number;
+    pricePerSqm: number;
+    amount: number;
+    measuredAt: string;
+    note: string | null;
+    createdAt: string;
+    recordedBy: { id: string; fullName: string } | null;
+};
+
+export type RemeasureDealPayload = {
+    actualArea: number;
+    pricePerSqm?: number;
+    measuredAt: string;
+    /** Needed when the price goes up on a deal with a schedule. */
+    surchargeDueDate?: string;
+    note?: string;
+};
+
+export type HandOverDealPayload = { handedOverAt: string; note?: string };
 
 export type DiscountDecision = {
     canDecide: boolean;
@@ -310,6 +339,16 @@ export async function generateDealDocument(dealId: string, type: GeneratableDocu
 
 export async function setCoBuyers(id: string, payload: SetCoBuyersPayload) {
     const response = await api.put<DealDetails>(`/deals/${id}/co-buyers`, payload);
+    return response.data;
+}
+
+export async function remeasureDeal(id: string, payload: RemeasureDealPayload) {
+    const response = await api.post<DealDetails>(`/deals/${id}/remeasure`, payload);
+    return response.data;
+}
+
+export async function handOverDeal(id: string, payload: HandOverDealPayload) {
+    const response = await api.post<DealDetails>(`/deals/${id}/handover`, payload);
     return response.data;
 }
 

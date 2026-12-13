@@ -46,6 +46,9 @@ import { SetCoBuyersDto } from '@/modules/deals/dto/set-co-buyers.dto';
 import { DealBuyersService } from '@/modules/deals/services/deal-buyers.service';
 import { ReassignManagerDto } from '@/common/dto/reassign-manager.dto';
 import { DealsImportService } from '@/modules/deals/import/deals-import.service';
+import { DealHandoverService } from '@/modules/deals/services/deal-handover.service';
+import { RemeasureDealDto } from '@/modules/deals/dto/remeasure-deal.dto';
+import { HandOverDealDto } from '@/modules/deals/dto/hand-over-deal.dto';
 
 @UseGuards(JwtAuthGuard, CompanyGuard, BranchGuard, PermissionsGuard)
 @Controller('deals')
@@ -58,6 +61,7 @@ export class DealsController {
     private readonly paymentVoids: PaymentVoidService,
     private readonly dealBuyers: DealBuyersService,
     private readonly dealsImport: DealsImportService,
+    private readonly dealHandover: DealHandoverService,
   ) {}
 
   @RequirePermissions('deals.view')
@@ -169,6 +173,28 @@ export class DealsController {
     @Body() dto: SignContractDto,
   ) {
     return this.dealsService.signContract(user, id, dto);
+  }
+
+  // The survey's real area settles the price: it moves money, so it is
+  // Finance's (or whoever takes payments).
+  @RequirePermissions('deals.manage_payments')
+  @Post(':id/remeasure')
+  remeasure(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: RemeasureDealDto,
+  ) {
+    return this.dealHandover.remeasure(user, id, dto);
+  }
+
+  @RequirePermissions('deals.manage')
+  @Post(':id/handover')
+  handOver(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: HandOverDealDto,
+  ) {
+    return this.dealHandover.handOver(user, id, dto);
   }
 
   @RequirePermissions('deals.manage')

@@ -44,6 +44,8 @@
   "templates": {
     "unitReserved": "Объект забронирован",
     "dealImported": "Сделка загружена из файла",
+    "dealRemeasured": "Обмер: {{area}} м², цена изменена на {{amount}}",
+    "dealHandedOver": "Ключи переданы покупателю",
     "reservationExtended": "Бронь продлена",
     "reservationCancelled": "Бронь отменена",
     "reservationExpired": "Срок брони истёк",

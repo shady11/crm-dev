@@ -248,7 +248,11 @@
     "discountRequestError": "Couldn't change the discount",
     "coBuyersSaved": "Buyers saved",
     "coBuyersError": "Couldn't save the buyers",
-    "signMissingCoBuyerDetails": "Add co-buyer {{name}}'s {{fields}} on their card first."
+    "signMissingCoBuyerDetails": "Add co-buyer {{name}}'s {{fields}} on their card first.",
+    "remeasured": "Remeasure recorded, price updated",
+    "remeasureError": "Could not record the remeasure",
+    "handedOver": "Key handover recorded",
+    "handOverError": "Could not record the key handover"
   },
   "booking": {
     "rooms": "{{count}} rooms",
@@ -550,5 +554,42 @@
       "fullyPaidCompleted": "Paid in full; the deal will be completed.",
       "noSchedule": "No payment schedule given; make it on the deal."
     }
+  },
+  "handover": {
+    "title": "Remeasure and handover",
+    "remeasure": "Remeasure",
+    "recordRemeasure": "Record remeasure",
+    "area": "Area",
+    "pricePerSqm": "Price per m²",
+    "priceChange": "Price change",
+    "noRemeasure": "No remeasure yet. Once recorded, the price is recalculated from the actual area.",
+    "keys": "Keys",
+    "handOver": "Hand over keys",
+    "handedOverOn": "Handed over on {{date}}",
+    "notHandedOver": "Keys not handed over yet.",
+    "overpaid": "Overpaid by {{amount}}: refund it to the buyer.",
+    "remeasureTitle": "Remeasure the unit",
+    "remeasureDescription": "The actual area from the technical passport or survey. The deal price changes by the area difference times the price per m². A deal is remeasured once.",
+    "actualArea": "Actual area, m²",
+    "contractArea": "Per contract: {{area}}",
+    "pricePerSqmHint": "Defaults to the deal price divided by the contract area.",
+    "measuredAt": "Survey date",
+    "newPrice": "New deal price",
+    "surchargeScheduled": "The surcharge is added to the schedule as a separate installment.",
+    "surchargeDebt": "The surcharge adds to the balance due.",
+    "reductionScheduled": "The amount comes off the unpaid installments, last first.",
+    "reductionDebt": "The balance due goes down.",
+    "noChange": "The area matches; the price stays the same.",
+    "surchargeDueDate": "Surcharge due date",
+    "note": "Comment",
+    "remeasureNotePlaceholder": "E.g. technical passport number",
+    "priceTooLow": "The price after remeasure must be above zero.",
+    "saveRemeasure": "Record remeasure",
+    "handOverTitle": "Key handover",
+    "handOverDescription": "Mark the day the buyer got the keys and signed the handover act.",
+    "debtWarning": "{{amount}} is still due on this deal. Keys can be handed over with a balance due.",
+    "handedOverAt": "Handover date",
+    "handOverNotePlaceholder": "E.g. meter readings",
+    "confirmHandOver": "Hand over keys"
   }
 }

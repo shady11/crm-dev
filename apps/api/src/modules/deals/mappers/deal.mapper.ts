@@ -73,6 +73,14 @@ export class DealMapper {
 
         paidAmount: Number(schedule.paidAmount),
       })),
+
+      remeasure: deal.remeasure && {
+        ...deal.remeasure,
+        contractArea: Number(deal.remeasure.contractArea),
+        actualArea: Number(deal.remeasure.actualArea),
+        pricePerSqm: Number(deal.remeasure.pricePerSqm),
+        amount: Number(deal.remeasure.amount),
+      },
     };
   }
 

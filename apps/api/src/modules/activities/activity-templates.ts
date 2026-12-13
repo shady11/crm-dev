@@ -12,6 +12,9 @@ const ACTIVITY_TEMPLATES = {
   // Deals
   unitReserved: () => 'Unit reserved',
   dealImported: () => 'Deal imported from a file',
+  dealRemeasured: (p: { area: string; amount: string }) =>
+    `Unit remeasured: ${p.area} m², price changed by ${p.amount}`,
+  dealHandedOver: () => 'Keys handed over to the buyer',
   reservationExtended: () => 'Reservation extended',
   reservationExtendedPastLimit: () => 'Reservation extended past the limit',
   reservationExtensionRequested: () =>
