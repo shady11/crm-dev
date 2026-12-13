@@ -74,6 +74,7 @@
     "leadReassigned": "Лид башка менеджерге өткөрүлдү",
     "contactLogged": "Байланыш аракети жазылды",
     "clientCreated": "«{{name}}» кардары түзүлдү",
+    "clientImported": "«{{name}}» кардары файлдан жүктөлдү",
     "clientUpdated": "«{{name}}» кардары жаңыртылды",
     "clientMovedBranch": "Кардар башка филиалга которулду",
     "taskCreated": "«{{task}}» тапшырмасы түзүлдү",

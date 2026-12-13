@@ -63,6 +63,8 @@ const ACTIVITY_TEMPLATES = {
   leadReassigned: () => 'Lead reassigned to another manager',
   contactLogged: () => 'Contact attempt logged',
   clientCreated: (p: { name: string }) => `Client "${p.name}" created`,
+  clientImported: (p: { name: string }) =>
+    `Client "${p.name}" imported from a file`,
   clientUpdated: (p: { name: string }) => `Client "${p.name}" updated`,
   clientMovedBranch: () => 'Client moved to another branch',
 
