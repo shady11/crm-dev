@@ -9,8 +9,15 @@ import {
   Post,
   Put,
   Query,
+  Res,
+  StreamableFile,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { unitsImportMulterOptions as importMulterOptions } from '@/modules/units/units-import.constants';
 import { DocumentType } from '@/generated/prisma/client';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { CompanyGuard } from '@/common/guards/company.guard';
@@ -38,6 +45,7 @@ import { VoidPaymentDto } from '@/modules/deals/dto/payments/void-payment.dto';
 import { SetCoBuyersDto } from '@/modules/deals/dto/set-co-buyers.dto';
 import { DealBuyersService } from '@/modules/deals/services/deal-buyers.service';
 import { ReassignManagerDto } from '@/common/dto/reassign-manager.dto';
+import { DealsImportService } from '@/modules/deals/import/deals-import.service';
 
 @UseGuards(JwtAuthGuard, CompanyGuard, BranchGuard, PermissionsGuard)
 @Controller('deals')
@@ -49,6 +57,7 @@ export class DealsController {
     private readonly paymentReceipts: PaymentReceiptService,
     private readonly paymentVoids: PaymentVoidService,
     private readonly dealBuyers: DealBuyersService,
+    private readonly dealsImport: DealsImportService,
   ) {}
 
   @RequirePermissions('deals.view')
@@ -61,6 +70,34 @@ export class DealsController {
   @Post('reserve')
   reserve(@CurrentUser() user: AuthUser, @Body() dto: ReserveUnitDto) {
     return this.dealsService.reserveUnit(user, dto);
+  }
+
+  // Sales made before the CRM, with what was paid and the installments
+  // left. The service also checks deals.manage, deals.manage_payments and
+  // deals.approve_discount. ?preview=true saves nothing.
+  @RequirePermissions('deals.create')
+  @Post('import')
+  @UseInterceptors(FileInterceptor('file', importMulterOptions))
+  importDeals(
+    @CurrentUser() user: AuthUser,
+    @UploadedFile() file: Express.Multer.File,
+    @Query('preview') preview?: string,
+  ) {
+    return this.dealsImport.importFromFile(user, file, preview === 'true');
+  }
+
+  @RequirePermissions('deals.create')
+  @Get('import-sample')
+  async importSample(
+    @Query('lang') lang: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    res.set({
+      'Content-Type':
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': 'attachment; filename="deals-import-sample.xlsx"',
+    });
+    return new StreamableFile(await this.dealsImport.buildSample(lang));
   }
 
   @RequirePermissions('deals.view')

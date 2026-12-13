@@ -9,7 +9,6 @@ import {
   ActivityType,
   DealStatus,
   DocumentType,
-  PaymentScheduleStatus,
   Prisma,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';
@@ -27,6 +26,7 @@ import { activityText } from '@/modules/activities/activity-templates';
 import { ScheduleNeededNotifier } from '../schedule-needed-notifier.service';
 import { DocumentGenerationService } from '@/modules/document-generation/document-generation.service';
 import { startOfToday } from './overdue-installments';
+import { buildScheduleRows } from './schedule-rows';
 
 @Injectable()
 export class PaymentScheduleService {
@@ -83,40 +83,14 @@ export class PaymentScheduleService {
       }
 
       const installments = dto.installments;
-      const intervalMonths = dto.intervalMonths ?? 1;
       const firstDate = new Date(dto.firstPaymentDate);
-      const today = startOfToday();
-
-      const baseAmount = new Prisma.Decimal(
-        Math.floor((remaining.toNumber() / installments) * 100) / 100,
-      );
-
-      const rows: Prisma.PaymentScheduleCreateManyInput[] = [];
-      let allocated = new Prisma.Decimal(0);
-
-      for (let i = 0; i < installments; i++) {
-        const isLast = i === installments - 1;
-        const amount = isLast ? remaining.minus(allocated) : baseAmount;
-        allocated = allocated.plus(amount);
-
-        const dueDate = new Date(firstDate);
-        dueDate.setMonth(dueDate.getMonth() + i * intervalMonths);
-
-        rows.push({
-          dealId,
-          dueDate,
-          amount,
-          paidAmount: 0,
-          // A schedule entered with past dates (an existing
-          // contract brought into the CRM) is overdue at once,
-          // not from the next reminder run.
-          status:
-            dueDate < today
-              ? PaymentScheduleStatus.OVERDUE
-              : PaymentScheduleStatus.PENDING,
-          order: i + 1,
-        });
-      }
+      const rows = buildScheduleRows(dealId, {
+        remaining,
+        installments,
+        firstDate,
+        intervalMonths: dto.intervalMonths ?? 1,
+        today: startOfToday(),
+      });
 
       await db.paymentSchedule.createMany({ data: rows });
 

@@ -40,7 +40,7 @@ export const ALPHA = {
   unitPrice: 50_000,
 };
 
-/** Alpha's units, 11 in all, numbered 101..111. */
+/** Alpha's units, 14 in all, numbered 101..114. */
 export const alphaUnit = (n: number) => id(1300 + n);
 
 export const UNITS = {
@@ -52,6 +52,8 @@ export const UNITS = {
   // Only its card details change, which nothing else here reads.
   card: [10],
   coBuyers: [11],
+  // Booked by a file, not a form.
+  dealsImport: [12, 13, 14],
 } as const;
 
 export const BETA = {

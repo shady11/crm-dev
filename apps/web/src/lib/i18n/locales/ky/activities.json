@@ -43,6 +43,7 @@
   },
   "templates": {
     "unitReserved": "Объект брондолду",
+    "dealImported": "Келишим файлдан жүктөлдү",
     "reservationExtended": "Брондоо узартылды",
     "reservationCancelled": "Брондоо жокко чыгарылды",
     "reservationExpired": "Брондоонун мөөнөтү бүттү",

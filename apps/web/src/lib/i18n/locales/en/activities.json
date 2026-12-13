@@ -43,6 +43,7 @@
   },
   "templates": {
     "unitReserved": "Unit reserved",
+    "dealImported": "Deal imported from a file",
     "reservationExtended": "Reservation extended",
     "reservationCancelled": "Reservation cancelled",
     "reservationExpired": "Reservation expired",
