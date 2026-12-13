@@ -481,7 +481,11 @@ export class DealsImportService {
               ? PaymentType.DEPOSIT
               : PaymentType.INSTALLMENT,
           paidAt: asDate(row.paidAt),
-          receiptNumber: await this.receiptNumbers.next(db, companyId),
+          // A set-off brought no money in, so it gets no receipt.
+          receiptNumber:
+            row.paymentMethod === PaymentMethod.OFFSET
+              ? null
+              : await this.receiptNumbers.next(db, companyId),
         },
       });
     }

@@ -11,7 +11,8 @@
     "mbank": "MBank",
     "optima": "Optima",
     "elkart": "Элкарт",
-    "other": "Башка"
+    "other": "Башка",
+    "offset": "Өз ара эсептешүү (бартер)"
   },
   "schedule": {
     "status": {
@@ -42,7 +43,8 @@
       "net": "Жыйынтык",
       "count": "Төлөмдөр",
       "receivedInCurrency": "Башка валюталарда:",
-      "receivedInCurrencyItem": "{{received}} ({{credited}} эсепке алынды)"
+      "receivedInCurrencyItem": "{{received}} ({{credited}} эсепке алынды)",
+      "offset": "Дагы өз ара эсептешүү менен төлөндү (акча эмес): {{amount}}"
     },
     "table": {
       "date": "Күнү",

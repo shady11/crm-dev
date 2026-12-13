@@ -218,6 +218,11 @@ export function PaymentsPage() {
                         <KpiCard icon={WalletIcon} accent="bg-blue-500" label={t("page.totals.net")} value={formatCurrency(totals.net)} />
                         <KpiCard icon={ReceiptIcon} accent="bg-violet-500" label={t("page.totals.count")} value={String(totals.count)} />
                     </div>
+                    {Number(totals.offset ?? 0) > 0 && (
+                        <p className="text-sm text-muted-foreground">
+                            {t("page.totals.offset", {amount: formatCurrency(Number(totals.offset))})}
+                        </p>
+                    )}
                     {/* FX: what is physically in the till in other currencies. */}
                     {totals.byReceivedCurrency.length > 0 && (
                         <p className="text-sm text-muted-foreground">

@@ -196,12 +196,14 @@
       "MBANK": "MBank",
       "OPTIMA": "Optima",
       "ELKART": "Элкарт",
-      "OTHER": "Другое"
+      "OTHER": "Другое",
+      "OFFSET": "Взаимозачёт (бартер)"
     },
     "outstandingUnscheduled_one": "в т. ч. {{amount}} по {{count}} сделке без графика",
     "outstandingUnscheduled_few": "в т. ч. {{amount}} по {{count}} сделкам без графика",
     "outstandingUnscheduled_many": "в т. ч. {{amount}} по {{count}} сделкам без графика",
-    "outstandingUnscheduled_other": "в т. ч. {{amount}} по {{count}} сделкам без графика"
+    "outstandingUnscheduled_other": "в т. ч. {{amount}} по {{count}} сделкам без графика",
+    "offsetThisMonth": "Ещё взаимозачётом: {{amount}}"
   },
   "gettingStarted": {
     "title": "С чего начать",

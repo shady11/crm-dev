@@ -15,6 +15,7 @@ import {
 import { RbacService } from '@/modules/rbac/rbac.service';
 import { periodBounds } from './dashboard-period';
 import type { DashboardPeriod } from './dashboard-period';
+import { MONEY_PAYMENTS } from '@/modules/deals/services/payments/offset';
 
 /** How branches, sales heads and managers compare: the views for people who lead a team. */
 @Injectable()
@@ -52,7 +53,11 @@ export class DashboardTeamService {
     const revenueByBranch = await Promise.all(
       branches.map(async (branch) => {
         const agg = await this.prisma.payment.aggregate({
-          where: { deal: { companyId, branchId: branch.id }, deletedAt: null },
+          where: {
+            deal: { companyId, branchId: branch.id },
+            deletedAt: null,
+            ...MONEY_PAYMENTS,
+          },
           _sum: { amount: true },
         });
         return { branchId: branch.id, revenue: agg._sum.amount ?? 0 };
@@ -295,6 +300,7 @@ export class DashboardTeamService {
                 deal: { companyId, branchId, managerId },
                 paidAt: { gte: since },
                 deletedAt: null,
+                ...MONEY_PAYMENTS,
               },
               _sum: { amount: true },
             }),
@@ -430,6 +436,7 @@ export class DashboardTeamService {
               deal: { ...dealScope, managerId },
               paidAt: { gte: start, lt: now },
               deletedAt: null,
+              ...MONEY_PAYMENTS,
             },
             _sum: { amount: true },
           }),

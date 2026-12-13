@@ -11,7 +11,8 @@
     "mbank": "MBank",
     "optima": "Optima",
     "elkart": "Элкарт",
-    "other": "Другое"
+    "other": "Другое",
+    "offset": "Взаимозачёт (бартер)"
   },
   "schedule": {
     "status": {
@@ -42,7 +43,8 @@
       "net": "Итого",
       "count": "Платежей",
       "receivedInCurrency": "В других валютах:",
-      "receivedInCurrencyItem": "{{received}} (зачтено {{credited}})"
+      "receivedInCurrencyItem": "{{received}} (зачтено {{credited}})",
+      "offset": "Ещё погашено взаимозачётом (не деньги): {{amount}}"
     },
     "table": {
       "date": "Дата",

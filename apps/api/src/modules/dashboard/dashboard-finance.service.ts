@@ -15,6 +15,7 @@ import {
 import { resolveBranchId, isSelfScoped } from './dashboard-scope';
 import { currentMonthBounds, periodBounds } from './dashboard-period';
 import type { DashboardPeriod } from './dashboard-period';
+import { MONEY_PAYMENTS } from '@/modules/deals/services/payments/offset';
 
 /** Money and inventory: collections, sales by period, stock by project. */
 @Injectable()
@@ -72,6 +73,7 @@ export class DashboardFinanceService {
           deal: dealScope,
           paidAt: { gte: startOfMonth, lt: startOfNextMonth },
           deletedAt: null,
+          ...MONEY_PAYMENTS,
         },
         _sum: { amount: true },
       }),
@@ -113,7 +115,8 @@ export class DashboardFinanceService {
       }),
       this.prisma.payment.groupBy({
         by: ['paymentMethod'],
-        // The same month as "collected", so the bars add up to it.
+        // The same month as "collected", so the money bars add up to it;
+        // set-offs come out of the same query as their own figure.
         where: {
           deal: dealScope,
           paidAt: { gte: startOfMonth, lt: startOfNextMonth },
@@ -151,12 +154,18 @@ export class DashboardFinanceService {
       unscheduled,
       overdue: { amount: remaining(overdue), count: overdue._count._all },
       upcoming: { amount: remaining(upcoming), count: upcoming._count._all },
-      cashFlowByMethod: Object.values(PaymentMethod).map((method) => ({
-        method,
-        amount:
-          cashFlowByMethod.find((c) => c.paymentMethod === method)?._sum
-            .amount ?? 0,
-      })),
+      cashFlowByMethod: Object.values(PaymentMethod)
+        .filter((method) => method !== PaymentMethod.OFFSET)
+        .map((method) => ({
+          method,
+          amount:
+            cashFlowByMethod.find((c) => c.paymentMethod === method)?._sum
+              .amount ?? 0,
+        })),
+      // Paid this month in goods, work or property instead of money.
+      offsetThisMonth:
+        cashFlowByMethod.find((c) => c.paymentMethod === PaymentMethod.OFFSET)
+          ?._sum.amount ?? 0,
     };
   }
 
@@ -214,6 +223,7 @@ export class DashboardFinanceService {
             deal: dealScope,
             paidAt: { gte: from, lt: to },
             deletedAt: null,
+            ...MONEY_PAYMENTS,
           },
           _sum: { amount: true },
         }),

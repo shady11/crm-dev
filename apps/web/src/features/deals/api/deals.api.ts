@@ -4,7 +4,7 @@ import type {PaginatedResponse} from "@/lib/api-types.ts";
 
 export type FinancingType = "CASH" | "INSTALLMENT" | "MORTGAGE";
 
-export type PaymentMethod = "CASH" | "BANK_TRANSFER" | "MBANK" | "OPTIMA" | "ELKART" | "OTHER";
+export type PaymentMethod = "CASH" | "BANK_TRANSFER" | "MBANK" | "OPTIMA" | "ELKART" | "OTHER" | "OFFSET";
 export type PaymentType = "DEPOSIT" | "INSTALLMENT" | "FINAL" | "REFUND";
 export type PaymentScheduleStatus = "PENDING" | "PARTIAL" | "PAID" | "OVERDUE";
 

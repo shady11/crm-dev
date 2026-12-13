@@ -73,6 +73,9 @@ describe('PaymentRegisterService', () => {
           .mockResolvedValueOnce({ _sum: { amount: new Prisma.Decimal(1500) } })
           .mockResolvedValueOnce({
             _sum: { amount: new Prisma.Decimal(-500) },
+          })
+          .mockResolvedValueOnce({
+            _sum: { amount: new Prisma.Decimal(700) },
           }),
         groupBy: jest.fn().mockResolvedValue([
           {
@@ -149,7 +152,12 @@ describe('PaymentRegisterService', () => {
     const result = await service.findAll(financeUser, {});
 
     expect(result.totals).toEqual(
-      expect.objectContaining({ received: 1500, refunded: 500, net: 1000 }),
+      expect.objectContaining({
+        received: 1500,
+        refunded: 500,
+        net: 1000,
+        offset: 700,
+      }),
     );
     expect(result.totals.byMethod).toHaveLength(
       Object.values(PaymentMethod).length,

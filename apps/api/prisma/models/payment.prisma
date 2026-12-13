@@ -5,6 +5,12 @@ enum PaymentMethod {
   OPTIMA
   ELKART
   OTHER
+  // Barter / set-off: the debt paid with goods, work or other property
+  // (a contractor's work, materials, the buyer's old flat) at an agreed
+  // value. It reduces what the client owes like money does, but no money
+  // came in: cash figures leave it out and it gets no receipt. The note
+  // says what was taken.
+  OFFSET
 }
 
 enum PaymentType {

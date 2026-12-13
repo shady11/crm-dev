@@ -40,7 +40,7 @@ export const ALPHA = {
   unitPrice: 50_000,
 };
 
-/** Alpha's units, 14 in all, numbered 101..114. */
+/** Alpha's units, 15 in all, numbered 101..115. */
 export const alphaUnit = (n: number) => id(1300 + n);
 
 export const UNITS = {
@@ -54,6 +54,7 @@ export const UNITS = {
   coBuyers: [11],
   // Booked by a file, not a form.
   dealsImport: [12, 13, 14],
+  offset: [15],
 } as const;
 
 export const BETA = {

@@ -11,6 +11,7 @@ import { BadRequestException } from '@nestjs/common';
 import { DealDomainService } from '../deal-domain.service';
 import {
   DealNotFoundException,
+  OffsetPaymentInvalidException,
   PaymentDateInFutureException,
   PaymentExceedsBalanceException,
   RefundExceedsPaidException,
@@ -553,6 +554,57 @@ describe('PaymentService.create', () => {
 
     expect(prisma.deal.findFirst).toHaveBeenCalledWith({
       where: { id: 'deal-1', companyId: 'company-1', branchId: 'branch-9' },
+    });
+  });
+
+  describe('as a set-off (barter)', () => {
+    const offset = (extra: Record<string, unknown> = {}) =>
+      paymentDto({
+        paymentMethod: PaymentMethod.OFFSET,
+        paymentType: PaymentType.INSTALLMENT,
+        note: 'Plastering of block B, act No. 14',
+        ...extra,
+      });
+
+    it('pays the debt down and the schedule with it, but gets no receipt', async () => {
+      const { service, prisma, receiptNumbers } = build({
+        totalPaid: 0,
+        schedules: [schedule()],
+      });
+      await service.create(user, 'deal-1', offset({ amount: 300 }));
+      expect(receiptNumbers.next).not.toHaveBeenCalled();
+      const data = prisma.payment.create.mock.calls[0][0].data;
+      expect(data).toMatchObject({
+        paymentMethod: PaymentMethod.OFFSET,
+        receiptNumber: null,
+      });
+      expect(Number(data.amount)).toBe(300);
+      expect(prisma.paymentSchedule.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            status: PaymentScheduleStatus.PAID,
+          }),
+        }),
+      );
+    });
+
+    it('needs a note saying what was taken', async () => {
+      const { service, prisma } = build({ totalPaid: 0 });
+      await expect(
+        service.create(user, 'deal-1', offset({ note: '  ' })),
+      ).rejects.toBeInstanceOf(OffsetPaymentInvalidException);
+      expect(prisma.payment.create).not.toHaveBeenCalled();
+    });
+
+    it('has no foreign amount', async () => {
+      const { service } = build({ totalPaid: 0 });
+      await expect(
+        service.create(
+          { ...user, company: { currency: 'USD' } },
+          'deal-1',
+          offset({ receivedCurrency: 'KGS', receivedAmount: 17500 }),
+        ),
+      ).rejects.toBeInstanceOf(OffsetPaymentInvalidException);
     });
   });
 

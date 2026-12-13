@@ -13,4 +13,5 @@ export const PAYMENT_METHOD_LABEL_KEYS: Record<string, string> = {
     OPTIMA: "payments:method.optima",
     ELKART: "payments:method.elkart",
     OTHER: "payments:method.other",
+    OFFSET: "payments:method.offset",
 };

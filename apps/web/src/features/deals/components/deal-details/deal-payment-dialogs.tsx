@@ -155,6 +155,10 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
     const own = rates.data?.companyCurrency ?? user?.company?.currency ?? "KGS";
     const foreign = rates.data?.currencies ?? [];
     const quote = form.currency ? rateQuote(own, form.currency) : null;
+    // A set-off: paid in goods, work or property at an agreed value, in the
+    // company currency, with a note saying what was taken.
+    const offset = form.method === "OFFSET";
+    const offsetNoteMissing = offset && form.note.trim().length < 3;
     const currencyCollection = createListCollection({
         items: [{ label: own, value: "" }, ...foreign.map((c) => ({ label: c.code, value: c.code }))],
     });
@@ -173,7 +177,7 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
             <DialogContent size="sm">
                 <DialogHeader title={t(form.type === "REFUND" ? "detailsPage.refundDialogTitle" : "detailsPage.paymentDialogTitle")}/>
                 <DialogBody className="flex flex-col gap-3">
-                    {foreign.length > 0 && (
+                    {foreign.length > 0 && !offset && (
                         <Field>
                             <FieldLabel>{t("detailsPage.fx.currency")}</FieldLabel>
                             <Select
@@ -250,7 +254,11 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
                         <Select
                             collection={methodCollection}
                             value={form.method ? [form.method] : []}
-                            onValueChange={({ value }) => form.setMethod((value[0] as PaymentMethod) ?? "")}
+                            onValueChange={({ value }) => {
+                                const method = (value[0] as PaymentMethod) ?? "";
+                                form.setMethod(method);
+                                if (method === "OFFSET" && form.currency) form.setCurrency("", own, null);
+                            }}
                         >
                             <SelectTrigger className="w-full"><SelectValue placeholder={t("detailsPage.selectMethod")} /></SelectTrigger>
                             <SelectContent>
@@ -288,21 +296,22 @@ export function RecordPaymentDialog({ form, money, refundOnly, recordPayment }: 
                         <FieldLabel>{t("detailsPage.reference")}</FieldLabel>
                         <Input placeholder={t("detailsPage.referencePlaceholder")} value={form.reference} onChange={(e) => form.setReference(e.target.value)} />
                     </Field>
-                    <Field>
-                        <FieldLabel>{t("detailsPage.paymentNote")}</FieldLabel>
+                    <Field required={offset}>
+                        <FieldLabel>{t(offset ? "detailsPage.offset.noteLabel" : "detailsPage.paymentNote")}</FieldLabel>
                         <Textarea
                             rows={2}
                             maxLength={2000}
-                            placeholder={t("detailsPage.paymentNotePlaceholder")}
+                            placeholder={t(offset ? "detailsPage.offset.notePlaceholder" : "detailsPage.paymentNotePlaceholder")}
                             value={form.note}
                             onChange={(e) => form.setNote(e.target.value)}
                         />
+                        {offset && <FieldDescription>{t("detailsPage.offset.hint")}</FieldDescription>}
                     </Field>
                 </DialogBody>
                 <DialogFooter>
                     <Button variant="secondary" onClick={() => form.setOpen(false)}>{t("detailsPage.back")}</Button>
                     <Button
-                        disabled={!form.amount || (quote !== null && (!form.received || !form.rate)) || !form.method || !form.type || !form.paidAt || recordPayment.isPending}
+                        disabled={!form.amount || (quote !== null && (!form.received || !form.rate)) || !form.method || !form.type || !form.paidAt || offsetNoteMissing || recordPayment.isPending}
                         isLoading={recordPayment.isPending}
                         onClick={() =>
                             recordPayment.mutate(

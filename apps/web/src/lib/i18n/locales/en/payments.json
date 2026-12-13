@@ -11,7 +11,8 @@
     "mbank": "MBank",
     "optima": "Optima",
     "elkart": "Elkart",
-    "other": "Other"
+    "other": "Other",
+    "offset": "Set-off (barter)"
   },
   "schedule": {
     "status": {
@@ -42,7 +43,8 @@
       "net": "Net",
       "count": "Payments",
       "receivedInCurrency": "In other currencies:",
-      "receivedInCurrencyItem": "{{received}} (credited {{credited}})"
+      "receivedInCurrencyItem": "{{received}} (credited {{credited}})",
+      "offset": "Also paid by set-off (not money): {{amount}}"
     },
     "table": {
       "date": "Date",
