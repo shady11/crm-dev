@@ -7,6 +7,7 @@ import {
   Param,
   ParseEnumPipe,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -34,6 +35,8 @@ import { PaymentService } from '@/modules/deals/services/payments/payment.servic
 import { PaymentReceiptService } from '@/modules/deals/services/payments/payment-receipt.service';
 import { PaymentVoidService } from '@/modules/deals/services/payments/payment-void.service';
 import { VoidPaymentDto } from '@/modules/deals/dto/payments/void-payment.dto';
+import { SetCoBuyersDto } from '@/modules/deals/dto/set-co-buyers.dto';
+import { DealBuyersService } from '@/modules/deals/services/deal-buyers.service';
 import { ReassignManagerDto } from '@/common/dto/reassign-manager.dto';
 
 @UseGuards(JwtAuthGuard, CompanyGuard, BranchGuard, PermissionsGuard)
@@ -45,6 +48,7 @@ export class DealsController {
     private readonly paymentService: PaymentService,
     private readonly paymentReceipts: PaymentReceiptService,
     private readonly paymentVoids: PaymentVoidService,
+    private readonly dealBuyers: DealBuyersService,
   ) {}
 
   @RequirePermissions('deals.view')
@@ -128,6 +132,16 @@ export class DealsController {
     @Body() dto: SignContractDto,
   ) {
     return this.dealsService.signContract(user, id, dto);
+  }
+
+  @RequirePermissions('deals.manage')
+  @Put(':id/co-buyers')
+  setCoBuyers(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: SetCoBuyersDto,
+  ) {
+    return this.dealBuyers.set(user, id, dto);
   }
 
   @RequirePermissions('deals.manage')

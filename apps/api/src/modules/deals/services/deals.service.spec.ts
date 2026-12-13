@@ -114,6 +114,7 @@ describe('DealsService', () => {
           .fn()
           .mockResolvedValue({ passport: 'AN1234567', pin: '21234567890123' }),
       },
+      dealBuyer: { findMany: jest.fn().mockResolvedValue([]) },
       user: {
         findFirstOrThrow: jest.fn(),
         findFirst: jest.fn(),

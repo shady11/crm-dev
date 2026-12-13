@@ -90,6 +90,7 @@ model Deal {
 
   paymentSchedules PaymentSchedule[]
   payments         Payment[]
+  coBuyers         DealBuyer[]
 
   activities Activity[]
   tasks      Task[]

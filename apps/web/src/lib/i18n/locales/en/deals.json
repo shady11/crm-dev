@@ -240,7 +240,10 @@
     "discountSentForApproval": "Discount sent for approval",
     "discountSentForApprovalHint": "The deal stays at list price until it is decided.",
     "discountApplied": "Discount applied",
-    "discountRequestError": "Couldn't change the discount"
+    "discountRequestError": "Couldn't change the discount",
+    "coBuyersSaved": "Buyers saved",
+    "coBuyersError": "Couldn't save the buyers",
+    "signMissingCoBuyerDetails": "Add co-buyer {{name}}'s {{fields}} on their card first."
   },
   "booking": {
     "rooms": "{{count}} rooms",
@@ -411,5 +414,29 @@
     "submit": "Apply",
     "submitForApproval": "Send for approval",
     "menuItem": "Change discount"
+  },
+  "coBuyers": {
+    "title": "Co-buyers",
+    "add": "Add",
+    "edit": "Edit",
+    "empty": "One buyer. Add a spouse, relative or partner if they buy the unit together.",
+    "sharedSummary": "Shared ownership: {{name}} holds {{share}}%.",
+    "jointSummary": "Joint ownership, no shares.",
+    "idMissing": "No passport or PIN: the contract can't be signed without them",
+    "dialogTitle": "Buyers on the contract",
+    "dialogDescription": "Everyone here is named on the contract and signs it. Payments and the schedule stay with the main buyer.",
+    "mainBuyer": "Main buyer",
+    "share": "Share",
+    "remove": "Remove",
+    "sharedLabel": "Shared ownership",
+    "sharedHint": "Each holds a share; the main buyer holds the rest of 100%.",
+    "jointHint": "Without shares the unit is owned jointly.",
+    "addTitle": "Add a co-buyer",
+    "limit": "At most {{count}} co-buyers.",
+    "save": "Save",
+    "errors": {
+      "shareInvalid": "Give each a share between 0 and 100%.",
+      "sharesTooHigh": "Co-buyers' shares must add up to under 100%, leaving a share for the main buyer."
+    }
   }
 }

@@ -40,7 +40,7 @@ export const ALPHA = {
   unitPrice: 50_000,
 };
 
-/** Alpha's units, 10 in all, numbered 101..110. */
+/** Alpha's units, 11 in all, numbered 101..111. */
 export const alphaUnit = (n: number) => id(1300 + n);
 
 export const UNITS = {
@@ -51,6 +51,7 @@ export const UNITS = {
   repricing: [9, 10],
   // Only its card details change, which nothing else here reads.
   card: [10],
+  coBuyers: [11],
 } as const;
 
 export const BETA = {

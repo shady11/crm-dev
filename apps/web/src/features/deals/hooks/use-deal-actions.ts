@@ -17,6 +17,8 @@ import {
     generatePaymentSchedule,
     type GeneratePaymentSchedulePayload,
     reassignDealManager,
+    setCoBuyers,
+    type SetCoBuyersPayload,
     signContract,
     voidPayment
 } from "@/features/deals/api/deals.api";
@@ -70,17 +72,29 @@ export function useDealActions(dealId: string) {
             toast.success({ title: t("toasts.contractSigned") });
         },
         onError: (error) => {
-            // 422 from the API lists the client fields a contract still needs.
-            const missing = isAxiosError<{ missing?: string[] }>(error) ? error.response?.data?.missing : undefined;
+            // 422 from the API lists the client fields a contract still needs,
+            // and whose: a co-buyer's card is named.
+            const data = isAxiosError<{ missing?: string[]; clientName?: string }>(error) ? error.response?.data : undefined;
+            const missing = data?.missing;
+            const fields = missing?.map((field) => t(`toasts.clientField.${field}`)).join(", ");
             toast.error({
                 title: t("toasts.signError"),
                 description: missing?.length
-                    ? t("toasts.signMissingDetails", {
-                          fields: missing.map((field) => t(`toasts.clientField.${field}`)).join(", "),
-                      })
+                    ? data?.clientName
+                        ? t("toasts.signMissingCoBuyerDetails", { fields, name: data.clientName })
+                        : t("toasts.signMissingDetails", { fields })
                     : undefined,
             });
         },
+    });
+
+    const saveCoBuyers = useMutation({
+        mutationFn: (payload: SetCoBuyersPayload) => setCoBuyers(dealId, payload),
+        onSuccess: async () => {
+            await invalidate();
+            toast.success({ title: t("toasts.coBuyersSaved") });
+        },
+        onError: () => toast.error({ title: t("toasts.coBuyersError") }),
     });
 
     const activate = useMutation({
@@ -216,6 +230,7 @@ export function useDealActions(dealId: string) {
         requestDiscount: requestDiscountAction,
         extend, requestExtension, sign, activate, cancel, generateSchedule, recordPayment, complete, reassign, generateDocument,
         voidPayment: voidPaymentAction,
+        saveCoBuyers,
         approveDiscount: approveDiscountRequest,
         rejectDiscount: rejectDiscountRequest,
     };

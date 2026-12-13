@@ -185,6 +185,33 @@ export class ClientsService {
             },
           },
         },
+        // Deals this client buys into as a co-buyer. Their money stays
+        // with the main buyer's deal, so they are listed apart and left
+        // out of the card's money summary.
+        coBuyerOf: {
+          where: { deal: { deletedAt: null } },
+          orderBy: { createdAt: 'desc' },
+          select: {
+            sharePercent: true,
+            deal: {
+              select: {
+                id: true,
+                dealNumber: true,
+                status: true,
+                salePrice: true,
+                createdAt: true,
+                client: { select: { id: true, fullName: true } },
+                unit: {
+                  select: {
+                    number: true,
+                    block: { select: { name: true } },
+                    project: { select: { name: true } },
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
 
@@ -192,8 +219,13 @@ export class ClientsService {
       throw new NotFoundException('Client not found');
     }
 
+    const { coBuyerOf, ...rest } = client;
     return {
-      ...client,
+      ...rest,
+      coBuyerDeals: coBuyerOf.map(({ sharePercent, deal }) => ({
+        ...deal,
+        sharePercent: sharePercent == null ? null : Number(sharePercent),
+      })),
       deals: client.deals.map(({ payments, paymentSchedules, ...deal }) => ({
         ...deal,
         // Net of refunds, like everywhere else payments are summed.

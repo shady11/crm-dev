@@ -48,6 +48,7 @@ describe('ClientsService', () => {
         paymentSchedules: [],
         ...deal,
       })),
+      coBuyerOf: client.coBuyerOf ?? [],
     };
   }
 

@@ -179,6 +179,16 @@ export class DealsService {
           client: { fullName: { contains: query.search, mode: 'insensitive' } },
         },
         { client: { phone: { contains: query.search, mode: 'insensitive' } } },
+        // A co-buyer finds the deal by their own name too.
+        {
+          coBuyers: {
+            some: {
+              client: {
+                fullName: { contains: query.search, mode: 'insensitive' },
+              },
+            },
+          },
+        },
         { unit: { number: { contains: query.search, mode: 'insensitive' } } },
       ];
     }
@@ -954,7 +964,20 @@ export class DealsService {
         where: { id: deal.clientId },
         select: { passport: true, pin: true },
       });
-      this.domain.ensureCanSignContract(deal, client);
+      const coBuyers = await db.dealBuyer.findMany({
+        where: { dealId: deal.id },
+        orderBy: { order: 'asc' },
+        select: {
+          client: {
+            select: { id: true, fullName: true, passport: true, pin: true },
+          },
+        },
+      });
+      this.domain.ensureCanSignContract(
+        deal,
+        client,
+        coBuyers.map((b) => b.client),
+      );
 
       await db.deal.update({
         where: { id },

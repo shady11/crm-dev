@@ -16,11 +16,14 @@ import {paths} from "@/routes/paths.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {initials} from "@/features/deals/utils/format.ts";
 import {blockLabel} from "@/features/units/utils/block-label.ts";
+import {DealCoBuyersCard} from "./deal-co-buyers.tsx";
 
 interface DealDetailsSidebarProps {
     deal: DealDetails;
     canReassign: boolean;
     onReassign(): void;
+    /** Set while co-buyers can still change. */
+    onEditCoBuyers?: () => void;
 }
 
 function InfoCard({icon: Icon, title, action, children}: {icon: LucideIcon; title: string; action?: ReactNode; children: ReactNode}) {
@@ -55,7 +58,7 @@ function Row({label, children}: {label: string; children: ReactNode}) {
  * and the deal's own facts. Replaces separate client, manager, unit, financials and timeline
  * cards that repeated the price and dates several times.
  */
-export function DealDetailsSidebar({deal, canReassign, onReassign}: DealDetailsSidebarProps) {
+export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyers}: DealDetailsSidebarProps) {
     const {t, i18n} = useTranslation(["deals", "common", "units"]);
     const {formatCurrency, formatPricePerSqm, formatArea} = useCompanyFormatters();
     const {user} = useAuth();
@@ -132,6 +135,8 @@ export function DealDetailsSidebar({deal, canReassign, onReassign}: DealDetailsS
                         </p>
                     )}
                 </InfoCard>
+
+                <DealCoBuyersCard deal={deal} onEdit={onEditCoBuyers} />
             </div>
 
             <div className="flex min-w-0 flex-col gap-4">

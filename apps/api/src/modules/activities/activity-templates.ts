@@ -22,6 +22,7 @@ const ACTIVITY_TEMPLATES = {
   refundIssued: () => 'Refund issued',
   dealUpdated: () => 'Deal updated',
   dealReassigned: () => 'Deal reassigned to another manager',
+  dealBuyersChanged: () => 'Co-buyers changed',
   discountRequested: () => 'Discount requested approval',
   discountApproved: () => 'Discount approved',
   // E2E-21: approved at less than asked; set again on a reservation.
