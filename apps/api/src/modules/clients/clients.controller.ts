@@ -7,8 +7,16 @@ import {
   Patch,
   Post,
   Query,
+  Res,
+  StreamableFile,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import type { Response } from 'express';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { unitsImportMulterOptions as importMulterOptions } from '@/modules/units/units-import.constants';
+import { ClientsImportService } from '@/modules/clients/import/clients-import.service';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { CompanyGuard } from '@/common/guards/company.guard';
 import { PermissionsGuard } from '@/common/guards/permissions.guard';
@@ -25,12 +33,43 @@ import { ClientsService } from '@/modules/clients/clients.service';
 @UseGuards(JwtAuthGuard, CompanyGuard, BranchGuard, PermissionsGuard)
 @Controller('clients')
 export class ClientsController {
-  constructor(private readonly clientsService: ClientsService) {}
+  constructor(
+    private readonly clientsService: ClientsService,
+    private readonly clientsImport: ClientsImportService,
+  ) {}
 
   @RequirePermissions('clients.view')
   @Get()
   findAll(@CurrentUser() user: AuthUser, @Query() query: QueryClientsDto) {
     return this.clientsService.findAll(user, query);
+  }
+
+  // A client list from a spreadsheet: creates clients, and fills blanks on
+  // known ones for someone who may edit clients. ?preview=true saves nothing.
+  @RequirePermissions('clients.create')
+  @Post('import')
+  @UseInterceptors(FileInterceptor('file', importMulterOptions))
+  importClients(
+    @CurrentUser() user: AuthUser,
+    @UploadedFile() file: Express.Multer.File,
+    @Query('preview') preview?: string,
+  ) {
+    return this.clientsImport.importFromFile(user, file, preview === 'true');
+  }
+
+  @RequirePermissions('clients.create')
+  @Get('import-sample')
+  async importSample(
+    @Query('lang') lang: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    res.set({
+      'Content-Type':
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition':
+        'attachment; filename="clients-import-sample.xlsx"',
+    });
+    return new StreamableFile(await this.clientsImport.buildSample(lang));
   }
 
   @RequirePermissions('clients.view')

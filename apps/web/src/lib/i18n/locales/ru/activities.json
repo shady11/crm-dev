@@ -74,6 +74,7 @@
     "leadReassigned": "Лид передан другому менеджеру",
     "contactLogged": "Записана попытка связи",
     "clientCreated": "Создан клиент «{{name}}»",
+    "clientImported": "Клиент «{{name}}» загружен из файла",
     "clientUpdated": "Клиент «{{name}}» обновлён",
     "clientMovedBranch": "Клиент переведён в другой филиал",
     "taskCreated": "Создана задача «{{task}}»",

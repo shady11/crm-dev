@@ -74,6 +74,7 @@
     "leadReassigned": "Lead reassigned to another manager",
     "contactLogged": "Contact attempt logged",
     "clientCreated": "Client \"{{name}}\" created",
+    "clientImported": "Client \"{{name}}\" imported from a file",
     "clientUpdated": "Client \"{{name}}\" updated",
     "clientMovedBranch": "Client moved to another branch",
     "taskCreated": "Task \"{{task}}\" created",

@@ -3,6 +3,7 @@ import {ClientsTable} from "@/features/clients/components/clients-table.tsx";
 import {ClientsPagination} from "@/features/clients/components/clients-pagination.tsx";
 import {ClientsActionBar} from "@/features/clients/components/clients-action-bar.tsx";
 import {ClientFormSheet} from "@/features/clients/components/client-form-sheet.tsx";
+import {ImportClientsButton} from "@/features/clients/import/import-clients-button.tsx";
 import {DeleteClientDialog} from "@/features/clients/components/delete-client-dialog.tsx";
 import {DeleteClientsDialog} from "@/features/clients/components/delete-clients-dialog.tsx";
 import {useClientsList} from "@/features/clients/hooks/use-clients-list.ts";
@@ -20,6 +21,7 @@ export function ClientsPage() {
         <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">{t("page.title")}</h2>
+                {canCreate && <ImportClientsButton />}
             </div>
 
             <div className="space-y-4">
