@@ -78,7 +78,10 @@
       "overdue": "Overdue",
       "paidOnDeal": "Paid {{amount}}",
       "overdueOnDeal": "Overdue {{amount}}"
-    }
+    },
+    "coBuyerDeals": "Co-buyer on deals",
+    "withMainBuyer": "Main buyer: {{name}}",
+    "share": "Share {{share}}%"
   },
   "toasts": {
     "createSuccessTitle": "Successfully created",

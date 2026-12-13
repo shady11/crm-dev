@@ -68,9 +68,22 @@ export type ClientDealSummary = {
 
 // GET /clients/:id returns leads/deals as full (slim) arrays, unlike the list
 // endpoint which returns a `_count` — these are genuinely different shapes.
+/** A deal this client buys into as a co-buyer; its money sits on the main buyer's deal. */
+export type ClientCoBuyerDeal = {
+    id: string;
+    dealNumber: string;
+    status: DealStatus;
+    salePrice: number | string;
+    createdAt: string;
+    sharePercent: number | null;
+    client: {id: string; fullName: string};
+    unit: {number: string; block: {name: string} | null; project: {name: string} | null};
+};
+
 export type ClientDetails = Omit<Client, "_count"> & {
     leads: ClientLeadSummary[];
     deals: ClientDealSummary[];
+    coBuyerDeals?: ClientCoBuyerDeal[];
 };
 
 export async function getClient(id: string) {

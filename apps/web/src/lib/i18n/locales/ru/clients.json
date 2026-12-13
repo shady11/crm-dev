@@ -78,7 +78,10 @@
       "overdue": "Просрочено",
       "paidOnDeal": "Оплачено {{amount}}",
       "overdueOnDeal": "Просрочено {{amount}}"
-    }
+    },
+    "coBuyerDeals": "Сопокупатель в сделках",
+    "withMainBuyer": "Основной покупатель: {{name}}",
+    "share": "Доля {{share}}%"
   },
   "toasts": {
     "createSuccessTitle": "Успешно создано",

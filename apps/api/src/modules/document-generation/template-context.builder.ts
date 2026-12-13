@@ -51,13 +51,21 @@ export interface TemplateContext {
     contractDate: string;
     note: string;
   };
-  client: {
-    fullName: string;
-    phone: string;
-    email: string;
-    passport: string;
-    pin: string;
-    address: string;
+  client: TemplateBuyer;
+  /**
+   * Everyone buying, the client first then the co-buyers, for contracts
+   * that list them all. With one buyer it holds just the client.
+   */
+  buyers: TemplateBuyer[];
+  /** The co-buyers alone; empty for a deal with one buyer. */
+  coBuyers: TemplateBuyer[];
+  /**
+   * How the unit is owned once there is more than one buyer: "shared"
+   * (each holds a share, buyers[].share) or "joint"; '' with one buyer.
+   */
+  ownership: {
+    shared: string;
+    joint: string;
   };
   unit: {
     number: string;
@@ -89,6 +97,17 @@ export interface TemplateContext {
   today: string;
 }
 
+export type TemplateBuyer = {
+  fullName: string;
+  phone: string;
+  email: string;
+  passport: string;
+  pin: string;
+  address: string;
+  /** Ownership share, "50" (percent), when the buyers hold shares. */
+  share: string;
+};
+
 export function buildTemplateContext(
   deal: DealWithDetails,
   company: Company,
@@ -98,6 +117,31 @@ export function buildTemplateContext(
   const f = documentFormatter(documentLanguage(company.locale));
   const money = f.money;
   const date = f.date;
+
+  // Shares, when set, are on the co-buyers; the client holds the rest.
+  const shared = deal.coBuyers.some((b) => b.sharePercent != null);
+  const coBuyerShares = deal.coBuyers.reduce(
+    (sum, b) => sum + Number(b.sharePercent ?? 0),
+    0,
+  );
+  const buyerOf = (
+    c: DealWithDetails['client'],
+    share: number | null,
+  ): TemplateBuyer => ({
+    fullName: c.fullName,
+    phone: c.phone,
+    email: c.email ?? '',
+    passport: c.passport ?? '',
+    pin: c.pin ?? '',
+    address: c.address ?? '',
+    share: shared && share != null ? f.number(share) : '',
+  });
+  const buyers = [
+    buyerOf(deal.client, Math.round((100 - coBuyerShares) * 100) / 100),
+    ...deal.coBuyers.map((b) =>
+      buyerOf(b.client, b.sharePercent == null ? null : Number(b.sharePercent)),
+    ),
+  ];
 
   return {
     company: {
@@ -142,13 +186,12 @@ export function buildTemplateContext(
       contractDate: date(deal.contractDate),
       note: deal.note ?? '',
     },
-    client: {
-      fullName: deal.client.fullName,
-      phone: deal.client.phone,
-      email: deal.client.email ?? '',
-      passport: deal.client.passport ?? '',
-      pin: deal.client.pin ?? '',
-      address: deal.client.address ?? '',
+    client: buyers[0],
+    buyers,
+    coBuyers: buyers.slice(1),
+    ownership: {
+      shared: shared ? 'yes' : '',
+      joint: buyers.length > 1 && !shared ? 'yes' : '',
     },
     unit: {
       number: deal.unit.number,

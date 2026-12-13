@@ -51,6 +51,7 @@
     "refundIssued": "Возврат оформлен",
     "dealUpdated": "Сделка обновлена",
     "dealReassigned": "Сделка передана другому менеджеру",
+    "dealBuyersChanged": "Изменён состав покупателей",
     "discountRequested": "Скидка отправлена на согласование",
     "discountApproved": "Скидка согласована",
     "discountRejected": "Скидка отклонена",

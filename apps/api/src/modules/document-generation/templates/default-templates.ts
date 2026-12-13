@@ -40,11 +40,12 @@ const SHARED_STYLE = `
   .totals { margin-top: 8px; }
   .totals .row { display: flex; justify-content: space-between; padding: 3px 0; }
   .totals .row.grand { font-weight: bold; border-top: 1px solid #1a1a1a; margin-top: 4px; padding-top: 6px; }
-  .signatures { display: flex; justify-content: space-between; margin-top: 56px; }
+  .signatures { display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: 40px; margin-top: 56px; }
   .signature-block { width: 45%; }
   .signature-line { border-top: 1px solid #1a1a1a; margin-top: 40px; padding-top: 4px; font-size: 10px; color: #555; }
   .note { margin-top: 20px; font-size: 10px; color: #777; }
   .clause { margin: 6px 0; text-align: justify; }
+  .buyer + .buyer { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #ccc; }
 `;
 
 type Words = {
@@ -82,6 +83,10 @@ type Words = {
     number: string;
     seller: string;
     buyer: string;
+    buyers: string;
+    share: string;
+    sharedOwnership: string;
+    jointOwnership: string;
     subject: string;
     priceAndPayment: string;
     financing: string;
@@ -182,6 +187,11 @@ const WORDS: Record<DocumentLanguage, Words> = {
       number: 'Contract No.',
       seller: 'Seller',
       buyer: 'Buyer',
+      buyers: 'Buyers',
+      share: 'Share',
+      sharedOwnership:
+        'The unit passes into shared ownership of the buyers in these shares:',
+      jointOwnership: 'The unit passes into the joint ownership of the buyers.',
       subject: 'Subject of the contract',
       priceAndPayment: 'Price and payment',
       financing: 'Financing',
@@ -291,6 +301,12 @@ const WORDS: Record<DocumentLanguage, Words> = {
       number: 'Договор №',
       seller: 'Продавец',
       buyer: 'Покупатель',
+      buyers: 'Покупатели',
+      share: 'Доля',
+      sharedOwnership:
+        'Квартира передаётся в общую долевую собственность покупателей в долях:',
+      jointOwnership:
+        'Квартира передаётся в общую совместную собственность покупателей.',
       subject: 'Предмет договора',
       priceAndPayment: 'Цена и порядок оплаты',
       financing: 'Форма оплаты',
@@ -401,6 +417,12 @@ const WORDS: Record<DocumentLanguage, Words> = {
       number: 'Келишим №',
       seller: 'Сатуучу',
       buyer: 'Сатып алуучу',
+      buyers: 'Сатып алуучулар',
+      share: 'Үлүш',
+      sharedOwnership:
+        'Батир сатып алуучулардын жалпы үлүштүк менчигине төмөнкү үлүштөрдө өтөт:',
+      jointOwnership:
+        'Батир сатып алуучулардын жалпы биргелешкен менчигине өтөт.',
       subject: 'Келишимдин предмети',
       priceAndPayment: 'Баасы жана төлөө тартиби',
       financing: 'Төлөө түрү',
@@ -559,12 +581,16 @@ function contractTemplate(w: Words): string {
       {{#if company.phone}}<div>{{company.phone}}</div>{{/if}}
     </div>
     <div class="party">
-      <div class="label">${c.buyer}</div>
-      <div>{{client.fullName}}</div>
-      <div>{{client.phone}}</div>
-      {{#if client.address}}<div>{{client.address}}</div>{{/if}}
-      {{#if client.passport}}<div>${w.passport}: {{client.passport}}</div>{{/if}}
-      {{#if client.pin}}<div>${w.pin}: {{client.pin}}</div>{{/if}}
+      <div class="label">{{#if coBuyers.length}}${c.buyers}{{else}}${c.buyer}{{/if}}</div>
+      {{#each buyers}}
+      <div class="buyer">
+        <div>{{fullName}}</div>
+        <div>{{phone}}</div>
+        {{#if address}}<div>{{address}}</div>{{/if}}
+        {{#if passport}}<div>${w.passport}: {{passport}}</div>{{/if}}
+        {{#if pin}}<div>${w.pin}: {{pin}}</div>{{/if}}
+      </div>
+      {{/each}}
     </div>
   </div>
 
@@ -583,6 +609,8 @@ function contractTemplate(w: Words): string {
   </table>
   {{#if unit.finishing}}<p class="clause">${w.finishing}: {{unit.finishing}}</p>{{/if}}
   {{#if unit.cadastralNumber}}<p class="clause">${w.cadastralNumber}: {{unit.cadastralNumber}}</p>{{/if}}
+  {{#if ownership.shared}}<p class="clause">1.2. ${c.sharedOwnership} {{#each buyers}}{{fullName}} — {{share}}%{{#unless @last}}; {{/unless}}{{/each}}.</p>{{/if}}
+  {{#if ownership.joint}}<p class="clause">1.2. ${c.jointOwnership}</p>{{/if}}
 
   <h2>2. ${c.priceAndPayment}</h2>
   <div class="totals">
@@ -632,12 +660,16 @@ function contractTemplate(w: Words): string {
       {{#if company.bankBic}}<div>${c.bic}: {{company.bankBic}}</div>{{/if}}
     </div>
     <div class="party">
-      <div class="label">${c.buyer}</div>
-      <div>{{client.fullName}}</div>
-      {{#if client.passport}}<div>${w.passport}: {{client.passport}}</div>{{/if}}
-      {{#if client.pin}}<div>${w.pin}: {{client.pin}}</div>{{/if}}
-      {{#if client.address}}<div>{{client.address}}</div>{{/if}}
-      <div>{{client.phone}}</div>
+      <div class="label">{{#if coBuyers.length}}${c.buyers}{{else}}${c.buyer}{{/if}}</div>
+      {{#each buyers}}
+      <div class="buyer">
+        <div>{{fullName}}</div>
+        {{#if passport}}<div>${w.passport}: {{passport}}</div>{{/if}}
+        {{#if pin}}<div>${w.pin}: {{pin}}</div>{{/if}}
+        {{#if address}}<div>{{address}}</div>{{/if}}
+        <div>{{phone}}</div>
+      </div>
+      {{/each}}
     </div>
   </div>
 
@@ -645,9 +677,11 @@ function contractTemplate(w: Words): string {
     <div class="signature-block">
       <div class="signature-line">${signatory} — ${c.forSeller}</div>
     </div>
+    {{#each buyers}}
     <div class="signature-block">
-      <div class="signature-line">{{client.fullName}} — ${c.asBuyer}</div>
+      <div class="signature-line">{{fullName}} — ${c.asBuyer}</div>
     </div>
+    {{/each}}
   </div>`);
 }
 

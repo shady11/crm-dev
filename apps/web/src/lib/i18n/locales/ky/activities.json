@@ -51,6 +51,7 @@
     "refundIssued": "Акча кайтарылды",
     "dealUpdated": "Бүтүм жаңыртылды",
     "dealReassigned": "Бүтүм башка менеджерге өткөрүлдү",
+    "dealBuyersChanged": "Сатып алуучулардын курамы өзгөрдү",
     "discountRequested": "Арзандатуу макулдашууга жөнөтүлдү",
     "discountApproved": "Арзандатуу макулдашылды",
     "discountRejected": "Арзандатуу четке кагылды",

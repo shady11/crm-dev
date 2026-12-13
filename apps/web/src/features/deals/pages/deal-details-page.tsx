@@ -36,6 +36,7 @@ import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs.tsx
 import {DealStageTracker} from "@/features/deals/components/deal-details/deal-stage-tracker.tsx";
 import {DealKeyFigures} from "@/features/deals/components/deal-details/deal-key-figures.tsx";
 import {DealDetailsSidebar} from "@/features/deals/components/deal-details/deal-details-sidebar.tsx";
+import {CoBuyersDialog} from "@/features/deals/components/deal-details/deal-co-buyers.tsx";
 import {useTranslation} from "react-i18next";
 import {DealRemindersCard} from "@/features/payment-reminders/components/deal-reminders-card.tsx";
 import {blockLabel} from "@/features/units/utils/block-label.ts";
@@ -87,6 +88,9 @@ export function DealDetailsPage() {
     const [signOpen, setSignOpen] = useState(false);
     const [scheduleOpen, setScheduleOpen] = useState(false);
     const [reassignOpen, setReassignOpen] = useState(false);
+    // Counts openings, so the co-buyers dialog starts from the deal each time.
+    const [coBuyersOpening, setCoBuyersOpening] = useState(0);
+    const [coBuyersOpen, setCoBuyersOpen] = useState(false);
     // Bumped on each opening, so these dialogs start from fresh fields.
     const [extendOpen, setExtendOpen] = useState(false);
     const [extendSession, setExtendSession] = useState(0);
@@ -240,6 +244,14 @@ export function DealDetailsPage() {
                                 deal={deal}
                                 canReassign={canReassign}
                                 onReassign={() => setReassignOpen(true)}
+                                onEditCoBuyers={
+                                    canManage && deal.status === "RESERVED"
+                                        ? () => {
+                                              setCoBuyersOpening((n) => n + 1);
+                                              setCoBuyersOpen(true);
+                                          }
+                                        : undefined
+                                }
                             />
                         </TabsContent>
 
@@ -304,6 +316,14 @@ export function DealDetailsPage() {
                 money={money}
                 refundOnly={!money.takesPayments}
                 recordPayment={actions.recordPayment}
+            />
+
+            <CoBuyersDialog
+                key={coBuyersOpening}
+                deal={deal}
+                open={coBuyersOpen}
+                onOpenChange={setCoBuyersOpen}
+                saveCoBuyers={actions.saveCoBuyers}
             />
 
             <ReassignManagerDialog

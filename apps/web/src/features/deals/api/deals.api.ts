@@ -17,6 +17,19 @@ type DealClient = {
     passport: string | null;
     pin: string | null;
 };
+/** A co-buyer named on the contract next to the deal's client. */
+export type DealCoBuyer = {
+    id: string;
+    order: number;
+    /** Ownership share, %; null in joint ownership. */
+    sharePercent: number | null;
+    client: DealClient;
+};
+
+export type SetCoBuyersPayload = {
+    coBuyers: { clientId: string; sharePercent?: number | null }[];
+};
+
 type DealManager = {
     id: string;
     fullName: string;
@@ -131,6 +144,8 @@ export type VoidedPayment = {
 
 export type DealDetails = Deal & {
     activities: DealActivity[];
+    /** Co-buyers, in order; empty with one buyer. */
+    coBuyers: DealCoBuyer[];
     payments: DealPayment[];
     paymentSchedules: DealPaymentSchedule[];
     /** Only on GET /deals/:id; mutation responses leave it out. */
@@ -290,6 +305,11 @@ export type GeneratableDocumentType = "RESERVATION" | "CONTRACT" | "PAYMENT_SCHE
 /** Re-renders a deal's reservation agreement or contract PDF from its current data. */
 export async function generateDealDocument(dealId: string, type: GeneratableDocumentType) {
     const response = await api.post(`/deals/${dealId}/documents/${type}/generate`);
+    return response.data;
+}
+
+export async function setCoBuyers(id: string, payload: SetCoBuyersPayload) {
+    const response = await api.put<DealDetails>(`/deals/${id}/co-buyers`, payload);
     return response.data;
 }
 

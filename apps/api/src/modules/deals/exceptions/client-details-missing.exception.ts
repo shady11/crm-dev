@@ -13,10 +13,18 @@ const FIELD_LABELS: Record<ContractClientField, string> = {
  * the exact fields to fill in.
  */
 export class ClientDetailsMissingException extends UnprocessableEntityException {
-  constructor(missing: ContractClientField[]) {
+  /** `coBuyer` set: the gap is on a co-buyer's card, not the primary buyer's. */
+  constructor(
+    missing: ContractClientField[],
+    coBuyer?: { id: string; fullName: string },
+  ) {
+    const fields = missing.map((f) => FIELD_LABELS[f]).join(' and ');
     super({
-      message: `Add the client's ${missing.map((f) => FIELD_LABELS[f]).join(' and ')} before signing the contract.`,
+      message: coBuyer
+        ? `Add the ${fields} of co-buyer ${coBuyer.fullName} before signing the contract.`
+        : `Add the client's ${fields} before signing the contract.`,
       missing,
+      ...(coBuyer && { clientId: coBuyer.id, clientName: coBuyer.fullName }),
     });
   }
 }

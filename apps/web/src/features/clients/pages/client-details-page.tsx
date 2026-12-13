@@ -281,6 +281,40 @@ export function ClientDetailsPage() {
                         </CardContent>
                     </Card>
 
+                    {(client.coBuyerDeals?.length ?? 0) > 0 && (
+                        <Card className="border pt-0">
+                            <CardHeader className="border-b py-4">
+                                <CardTitle className="text-sm text-muted-foreground">{t("detail.coBuyerDeals")}</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="flex flex-col divide-y">
+                                    {client.coBuyerDeals?.map((deal) => (
+                                        <Link
+                                            key={deal.id}
+                                            to={paths.deals.detail(deal.id)}
+                                            className="-mx-2 flex items-start justify-between gap-4 rounded-md px-2 py-3 text-sm hover:bg-secondary/40"
+                                        >
+                                            <div className="min-w-0">
+                                                <p className="font-medium">{deal.dealNumber}</p>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {[deal.unit.project?.name, t("detail.unitFallback", { number: deal.unit.number })].filter(Boolean).join(" · ")}
+                                                </p>
+                                                <p className="text-xs text-muted-foreground">{t("detail.withMainBuyer", { name: deal.client.fullName })}</p>
+                                                <Badge className={`mt-1.5 ${DEAL_STATUS_VISUALS[deal.status]?.bg} text-white`}>{t(DEAL_STATUS_LABEL_KEYS[deal.status])}</Badge>
+                                            </div>
+                                            <div className="shrink-0 text-right">
+                                                <p className="text-base font-semibold tabular-nums">{formatCurrency(Number(deal.salePrice))}</p>
+                                                {deal.sharePercent != null && (
+                                                    <p className="text-xs text-muted-foreground">{t("detail.share", { share: deal.sharePercent })}</p>
+                                                )}
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+
                     <Card className="border pt-0">
                         <CardHeader className="border-b py-4">
                             <CardTitle className="text-sm text-muted-foreground">

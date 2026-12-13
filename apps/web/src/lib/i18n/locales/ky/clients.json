@@ -78,7 +78,10 @@
       "overdue": "Мөөнөтү өттү",
       "paidOnDeal": "Төлөндү {{amount}}",
       "overdueOnDeal": "Мөөнөтү өттү {{amount}}"
-    }
+    },
+    "coBuyerDeals": "Бүтүмдөрдө биргелешкен сатып алуучу",
+    "withMainBuyer": "Негизги сатып алуучу: {{name}}",
+    "share": "Үлүшү {{share}}%"
   },
   "toasts": {
     "createSuccessTitle": "Ийгиликтүү түзүлдү",

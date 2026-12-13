@@ -116,6 +116,8 @@ export const DEAL_MANAGER_SELECT = {
 
 export const DEAL_DETAILS_INCLUDE = {
   client: true,
+  // Co-buyers named on the contract next to the client, in order.
+  coBuyers: { orderBy: { order: 'asc' }, include: { client: true } },
   manager: { select: DEAL_MANAGER_SELECT },
   project: true,
 

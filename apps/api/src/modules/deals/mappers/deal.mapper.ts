@@ -46,6 +46,14 @@ export class DealMapper {
     return {
       ...this.toListItem(deal),
 
+      coBuyers: deal.coBuyers.map((buyer) => ({
+        id: buyer.id,
+        order: buyer.order,
+        sharePercent:
+          buyer.sharePercent == null ? null : Number(buyer.sharePercent),
+        client: buyer.client,
+      })),
+
       payments: deal.payments.map((payment) => ({
         ...payment,
 

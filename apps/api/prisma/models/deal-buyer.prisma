@@ -1,0 +1,23 @@
+// Co-buyers on a deal: spouses, relatives or partners buying the unit
+// together. Deal.clientId stays the primary buyer (the one the deal, its
+// payments and reminders hang off); these are the others named on the
+// contract. With shares set the unit goes into shared ownership in those
+// proportions, the primary buyer holding what is left of 100%; without
+// shares it is joint ownership.
+model DealBuyer {
+  id String @id @default(uuid())
+
+  dealId String
+  deal   Deal   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id], onDelete: Restrict)
+
+  sharePercent Decimal? @db.Decimal(5, 2)
+  order        Int
+
+  createdAt DateTime @default(now())
+
+  @@unique([dealId, clientId])
+  @@index([clientId])
+}

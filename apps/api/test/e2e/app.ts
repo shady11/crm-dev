@@ -46,6 +46,7 @@ export function as(app: E2eApp, token: string) {
     get: (url: string) => http(app).get(url).set(auth),
     post: (url: string) => http(app).post(url).set(auth),
     patch: (url: string) => http(app).patch(url).set(auth),
+    put: (url: string) => http(app).put(url).set(auth),
     delete: (url: string) => http(app).delete(url).set(auth),
   };
 }

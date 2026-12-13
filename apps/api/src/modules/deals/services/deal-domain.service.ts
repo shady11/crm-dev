@@ -159,6 +159,12 @@ export class DealDomainService {
   ensureCanSignContract(
     deal: Deal,
     client: { passport: string | null; pin: string | null },
+    coBuyers: {
+      id: string;
+      fullName: string;
+      passport: string | null;
+      pin: string | null;
+    }[] = [],
   ): void {
     this.ensureStatus(deal, DealStatus.RESERVED);
 
@@ -166,11 +172,22 @@ export class DealDomainService {
       throw new DiscountPendingApprovalException();
     }
 
-    const missing: ContractClientField[] = [];
-    if (!client.passport?.trim()) missing.push('passport');
-    if (!client.pin?.trim()) missing.push('pin');
+    const missingOf = (c: { passport: string | null; pin: string | null }) => {
+      const missing: ContractClientField[] = [];
+      if (!c.passport?.trim()) missing.push('passport');
+      if (!c.pin?.trim()) missing.push('pin');
+      return missing;
+    };
+    const missing = missingOf(client);
     if (missing.length > 0) {
       throw new ClientDetailsMissingException(missing);
+    }
+    // Every buyer named on the contract is named by their ID document.
+    for (const coBuyer of coBuyers) {
+      const gaps = missingOf(coBuyer);
+      if (gaps.length > 0) {
+        throw new ClientDetailsMissingException(gaps, coBuyer);
+      }
     }
   }
 

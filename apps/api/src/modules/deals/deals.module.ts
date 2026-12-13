@@ -14,6 +14,7 @@ import { ScheduleNeededNotifier } from './services/schedule-needed-notifier.serv
 import { ReceiptNumberService } from './services/payments/receipt-number.service';
 import { PaymentReceiptService } from './services/payments/payment-receipt.service';
 import { PaymentVoidService } from './services/payments/payment-void.service';
+import { DealBuyersService } from './services/deal-buyers.service';
 import { DealMapper } from '@/modules/deals/mappers/deal.mapper';
 import { DealDomainService } from '@/modules/deals/services/deal-domain.service';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
@@ -45,6 +46,7 @@ import { TasksModule } from '@/modules/tasks/tasks.module';
     ReceiptNumberService,
     PaymentReceiptService,
     PaymentVoidService,
+    DealBuyersService,
     DealMapper,
     DealExpiryService,
     DiscountApprovalReminderService,

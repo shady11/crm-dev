@@ -54,6 +54,7 @@ const baseDeal = {
     floor: { number: 3 },
   },
   paymentSchedules: [],
+  coBuyers: [],
 };
 
 const baseCompany = {
@@ -342,6 +343,7 @@ describe('buildReceiptContext', () => {
     project: { name: 'Orion' },
     manager: null,
     paymentSchedules: [],
+    coBuyers: [],
     payments: [
       pay('p1', 3000, '2026-01-05'),
       pay('p2', 2000, '2026-02-05'),

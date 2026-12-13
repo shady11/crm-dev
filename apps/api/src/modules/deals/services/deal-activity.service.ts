@@ -159,6 +159,15 @@ export class DealActivityService {
     });
   }
 
+  coBuyersChanged(params: EventParams) {
+    return this.create({
+      ...params,
+      action: ActivityAction.UPDATED_DEAL,
+      type: ActivityType.DEAL_UPDATED,
+      ...activityText('dealBuyersChanged'),
+    });
+  }
+
   reassignManager(params: EventParams) {
     return this.create({
       ...params,

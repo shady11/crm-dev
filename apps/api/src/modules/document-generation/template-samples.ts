@@ -25,6 +25,26 @@ type CompanyDetails = {
   bankBic?: string | null;
 };
 
+const sampleClient = {
+  fullName: 'Айгерим Токтогулова',
+  phone: '+996555123456',
+  email: 'aigerim@example.com',
+  passport: 'AN1234567',
+  pin: '21234567890123',
+  address: 'Бишкек, ул. Токтогула 12, кв. 5',
+  share: '50',
+};
+
+const sampleCoBuyer = {
+  fullName: 'Бакыт Токтогулов',
+  phone: '+996555654321',
+  email: '',
+  passport: 'AN7654321',
+  pin: '20101198500123',
+  address: 'Бишкек, ул. Токтогула 12, кв. 5',
+  share: '50',
+};
+
 export function sampleTemplateContext(
   company: CompanyDetails,
 ): ReceiptTemplateContext {
@@ -67,14 +87,10 @@ export function sampleTemplateContext(
       contractDate: f.date('2026-10-05'),
       note: '',
     },
-    client: {
-      fullName: 'Айгерим Токтогулова',
-      phone: '+996555123456',
-      email: 'aigerim@example.com',
-      passport: 'AN1234567',
-      pin: '21234567890123',
-      address: 'Бишкек, ул. Токтогула 12, кв. 5',
-    },
+    client: sampleClient,
+    buyers: [sampleClient, sampleCoBuyer],
+    coBuyers: [sampleCoBuyer],
+    ownership: { shared: 'yes', joint: '' },
     unit: {
       number: '504',
       type: f.unitType('APARTMENT'),
@@ -135,7 +151,15 @@ export function templatePlaceholders(
   type: DocumentType,
   context: ReceiptTemplateContext,
 ): TemplatePlaceholder[] {
-  const { payment, totals, schedule, today, ...base } = context;
+  const {
+    payment,
+    totals,
+    schedule,
+    today,
+    buyers,
+    coBuyers: _coBuyers,
+    ...base
+  } = context;
   const sections: Record<
     string,
     Record<string, string | number | null | undefined>
@@ -158,6 +182,10 @@ export function templatePlaceholders(
     { token: '{{schedule.total}}', example: schedule.total },
     { token: '{{schedule.paidBefore}}', example: schedule.paidBefore },
   );
+  placeholders.push({
+    token: '{{#each buyers}}{{fullName}} ({{passport}}){{/each}}',
+    example: buyers.map((b) => `${b.fullName} (${b.passport})`).join('; '),
+  });
   placeholders.push({
     token:
       '{{#each schedule.rows}}{{order}}. {{dueDate}} — {{amount}}{{/each}}',

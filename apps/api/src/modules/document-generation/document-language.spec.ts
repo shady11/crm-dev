@@ -175,6 +175,7 @@ describe('a Russian-locale company gets Russian values (E2E-3)', () => {
       project: { name: 'ЖК Ала-Тоо' },
       manager: null,
       paymentSchedules: [],
+      coBuyers: [],
       payments: [
         {
           id: 'p1',
@@ -249,6 +250,7 @@ describe('a Russian-locale company gets Russian values (E2E-3)', () => {
       project: { name: 'P' },
       manager: null,
       paymentSchedules: [],
+      coBuyers: [],
       payments: [],
     };
     const context = buildTemplateContext(
@@ -296,6 +298,7 @@ describe('the payment schedule annex (E2E-5)', () => {
     project: { name: 'ЖК Ала-Тоо' },
     manager: null,
     payments: [],
+    coBuyers: [],
     paymentSchedules: rows.map(([due, amount], i) => ({
       order: i + 1,
       dueDate: day(due),
@@ -361,5 +364,115 @@ describe('rateLabel', () => {
     expect(rateLabel(87.5, 'USD', 'KGS')).toBe('1 USD = 87.5 KGS');
     expect(rateLabel(1 / 87.5, 'KGS', 'USD')).toBe('1 USD = 87.5 KGS');
     expect(rateLabel(0.92, 'USD', 'EUR')).toBe('1 EUR = 1.087 USD');
+  });
+});
+
+describe('co-buyers on the contract', () => {
+  const company = {
+    name: 'Ала-Тоо Строй',
+    legalName: 'ОсОО «Ала-Тоо Строй»',
+    address: 'Бишкек',
+    phone: null,
+    taxId: '01234567891011',
+    signatoryName: 'Асель Токтогулова',
+    signatoryTitle: 'Директор',
+    currency: 'KGS',
+  };
+  const contract = Handlebars.compile(
+    defaultTemplate(DocumentType.CONTRACT, 'ru'),
+    { strict: true },
+  );
+  const sample = sampleTemplateContext({ ...company, locale: 'ru-RU' });
+
+  it('names every buyer and their shares in shared ownership', () => {
+    const html = contract(sample);
+    expect(html).toContain('Покупатели');
+    expect(html).toContain('общую долевую собственность');
+    expect(html).toContain('Айгерим Токтогулова — 50%');
+    expect(html).toContain('Бакыт Токтогулов — 50%');
+    // Each buyer signs.
+    expect(html.match(/— Покупатель</g)).toHaveLength(2);
+  });
+
+  it('keeps the single-buyer contract as it was', () => {
+    const html = contract({
+      ...sample,
+      buyers: [sample.client],
+      coBuyers: [],
+      ownership: { shared: '', joint: '' },
+    });
+    expect(html).not.toContain('Покупатели');
+    expect(html).not.toContain('собственность покупателей');
+    expect(html.match(/— Покупатель</g)).toHaveLength(1);
+  });
+
+  it('works out the main buyer share, or joint ownership without shares', () => {
+    const base = {
+      dealNumber: 'D-1',
+      status: 'RESERVED',
+      financingType: null,
+      listPrice: new Prisma.Decimal(100),
+      salePrice: new Prisma.Decimal(100),
+      discountAmount: null,
+      discountPercent: null,
+      deposit: null,
+      reservedAt: null,
+      reservationExpiresAt: null,
+      contractNumber: null,
+      contractDate: null,
+      note: null,
+      client: {
+        fullName: 'A',
+        phone: '1',
+        email: null,
+        passport: 'P',
+        pin: '1',
+        address: null,
+      },
+      unit: {
+        number: '1',
+        type: 'APARTMENT',
+        rooms: 1,
+        area: new Prisma.Decimal(40),
+        block: { name: 'A' },
+        entrance: { name: '1' },
+        floor: { number: 1 },
+        layout: null,
+      },
+      project: { name: 'P' },
+      manager: null,
+      paymentSchedules: [],
+      payments: [],
+    };
+    const coBuyer = (name: string, share: number | null) => ({
+      sharePercent: share == null ? null : new Prisma.Decimal(share),
+      client: {
+        fullName: name,
+        phone: '2',
+        email: null,
+        passport: 'Q',
+        pin: '2',
+        address: null,
+      },
+    });
+    const ru = { name: 'X', legalName: null, currency: 'KGS', locale: 'ru-RU' };
+
+    const shared = buildTemplateContext(
+      { ...base, coBuyers: [coBuyer('B', 30), coBuyer('C', 20)] } as never,
+      ru as never,
+    );
+    expect(shared.buyers.map((b) => [b.fullName, b.share])).toEqual([
+      ['A', '50'],
+      ['B', '30'],
+      ['C', '20'],
+    ]);
+    expect(shared.ownership).toEqual({ shared: 'yes', joint: '' });
+
+    const joint = buildTemplateContext(
+      { ...base, coBuyers: [coBuyer('B', null)] } as never,
+      ru as never,
+    );
+    expect(joint.ownership).toEqual({ shared: '', joint: 'yes' });
+    expect(joint.buyers.map((b) => b.share)).toEqual(['', '']);
   });
 });

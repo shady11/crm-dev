@@ -24,6 +24,7 @@ model Client {
   activities Activity[]
   tasks      Task[]
   outboundMessages OutboundMessage[]
+  coBuyerOf        DealBuyer[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

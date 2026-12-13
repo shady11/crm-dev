@@ -11,7 +11,8 @@ import {useTranslation} from "react-i18next";
 interface ClientSearchProps {
     selectedClientId?: string;
     onSelect(client: Client): void;
-    onCreateNew(): void;
+    /** Left out where a new client can't be made on the spot. */
+    onCreateNew?(): void;
 }
 
 export function ClientSearch({ selectedClientId, onSelect, onCreateNew }: ClientSearchProps) {
@@ -58,10 +59,12 @@ export function ClientSearch({ selectedClientId, onSelect, onCreateNew }: Client
                 </div>
             </ScrollArea>
 
-            <Button type="button" variant="outline" onClick={onCreateNew}>
-                <UserPlusIcon className="size-4" />
-                {t("search.createNew")}
-            </Button>
+            {onCreateNew && (
+                <Button type="button" variant="outline" onClick={onCreateNew}>
+                    <UserPlusIcon className="size-4" />
+                    {t("search.createNew")}
+                </Button>
+            )}
         </div>
     );
 }
