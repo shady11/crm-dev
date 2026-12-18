@@ -130,8 +130,8 @@ export class OutboundMessageService {
    * reached the client until they mark it sent.
    */
   async sendReminder(params: SendReminderParams) {
-    const templates =
-      REMINDER_TEMPLATES[reminderLanguage(params.companyLocale)];
+    const language = reminderLanguage(params.companyLocale);
+    const templates = REMINDER_TEMPLATES[language];
     const template = templates[params.templateKey];
     if (!template) {
       throw new Error(
@@ -169,11 +169,13 @@ export class OutboundMessageService {
           body,
           templateKey: params.templateKey,
           context,
+          language,
         });
 
         return this.prisma.outboundMessage.create({
           data: {
             ...base,
+            body: result.renderedBody ?? body,
             channel: automatic.channel,
             status: OutboundMessageStatus.SENT,
             providerMessageId: result.providerMessageId,

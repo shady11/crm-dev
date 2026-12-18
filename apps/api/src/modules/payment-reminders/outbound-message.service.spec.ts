@@ -127,8 +127,30 @@ describe('OutboundMessageService', () => {
         expect.objectContaining({
           channel: OutboundChannel.WHATSAPP,
           to: '+996700000099',
+          language: 'ru',
         }),
       );
+    });
+
+    it('keeps the text the gateway actually sent, when it used its own wording', async () => {
+      const { service, provider, prisma } = build([OutboundChannel.WHATSAPP]);
+      provider.send.mockResolvedValueOnce({
+        providerMessageId: 'wamid-1',
+        renderedBody: 'Approved template text',
+      });
+
+      await service.sendReminder({
+        ...baseParams,
+        client: { ...client, whatsapp: '+996700000099' },
+      });
+
+      expect(prisma.outboundMessage.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          status: OutboundMessageStatus.SENT,
+          body: 'Approved template text',
+          providerMessageId: 'wamid-1',
+        }),
+      });
     });
 
     it("hands a failed send to the manager, with the gateway's reason", async () => {

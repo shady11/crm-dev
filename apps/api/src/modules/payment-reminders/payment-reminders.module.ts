@@ -52,7 +52,7 @@ import { CompositeMessageProvider } from './composite-message.provider';
             new WhatsAppMessageProvider({
               accessToken: process.env.WHATSAPP_ACCESS_TOKEN,
               phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID,
-              apiVersion: process.env.WHATSAPP_API_VERSION ?? 'v21.0',
+              apiVersion: process.env.WHATSAPP_API_VERSION || 'v26.0',
             }),
           );
         }
