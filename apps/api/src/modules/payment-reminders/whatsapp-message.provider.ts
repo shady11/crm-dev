@@ -6,7 +6,12 @@ import {
   SendMessageParams,
   SendMessageResult,
 } from './message-provider';
-import { WHATSAPP_TEMPLATE_MAP } from './whatsapp-template-map';
+import { reminderLanguage } from './reminder-templates';
+import {
+  buildWhatsAppTemplateRequest,
+  renderWhatsAppTemplate,
+  whatsappLanguage,
+} from './whatsapp-template-map';
 
 export interface WhatsAppProviderConfig {
   accessToken: string;
@@ -15,52 +20,15 @@ export interface WhatsAppProviderConfig {
 }
 
 interface GraphApiErrorBody {
-  error?: { message?: string };
+  error?: {
+    message?: string;
+    code?: number;
+    error_data?: { details?: string };
+  };
 }
 
 interface GraphApiSuccessBody {
   messages?: { id: string }[];
-}
-
-/**
- * Builds the exact request body Meta's Graph API expects for a template
- * message — split out from send() so the payload shape can be unit-tested
- * without a network call.
- */
-export function buildWhatsAppTemplateRequest(
-  to: string,
-  templateKey: string,
-  context: Parameters<
-    (typeof WHATSAPP_TEMPLATE_MAP)[string]['buildParameters']
-  >[0],
-) {
-  const template = WHATSAPP_TEMPLATE_MAP[templateKey];
-  if (!template) {
-    throw new Error(
-      `No WhatsApp template mapped for reminder "${templateKey}". ` +
-        'Add an entry to WHATSAPP_TEMPLATE_MAP once the template is approved in Meta Business Manager.',
-    );
-  }
-
-  return {
-    messaging_product: 'whatsapp' as const,
-    // Meta expects digits only (country code + number), no leading "+".
-    to: to.replace(/[^\d]/g, ''),
-    type: 'template' as const,
-    template: {
-      name: template.name,
-      language: { code: template.languageCode },
-      components: [
-        {
-          type: 'body',
-          parameters: template.buildParameters(context).map((text) => ({
-            type: 'text',
-            text,
-          })),
-        },
-      ],
-    },
-  };
 }
 
 /**
@@ -92,10 +60,14 @@ export class WhatsAppMessageProvider implements MessageProvider {
       );
     }
 
+    const language = whatsappLanguage(
+      params.language ?? reminderLanguage(undefined),
+    );
     const body = buildWhatsAppTemplateRequest(
       params.to,
       params.templateKey,
       params.context,
+      language,
     );
 
     const response = await fetch(
@@ -113,9 +85,18 @@ export class WhatsAppMessageProvider implements MessageProvider {
     const json: unknown = await response.json();
 
     if (!response.ok) {
-      const message =
-        (json as GraphApiErrorBody).error?.message ??
-        `WhatsApp API request failed with status ${response.status}`;
+      // Meta's codes say what to fix: 132001 = template missing in this
+      // language, 131030 = recipient not on a test number's allowed list,
+      // 190 = access token expired.
+      const error = (json as GraphApiErrorBody).error;
+      const message = [
+        error?.code !== undefined ? `#${error.code}` : undefined,
+        error?.message ??
+          `WhatsApp API request failed with status ${response.status}`,
+        error?.error_data?.details,
+      ]
+        .filter(Boolean)
+        .join(' ');
       throw new Error(message);
     }
 
@@ -123,6 +104,13 @@ export class WhatsAppMessageProvider implements MessageProvider {
     this.logger.log(
       `Sent WhatsApp template ${params.templateKey} to ${params.to} (messageId=${messageId})`,
     );
-    return { providerMessageId: messageId };
+    return {
+      providerMessageId: messageId,
+      renderedBody: renderWhatsAppTemplate(
+        params.templateKey,
+        language,
+        params.context,
+      ),
+    };
   }
 }

@@ -57,6 +57,9 @@ docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build
 docker compose -f docker-compose.prod.yml --env-file .env.prod exec api npm run provision:super-admin
 ```
 
+WhatsApp payment reminders need Meta credentials and approved templates; see
+[docs/whatsapp-setup.md](docs/whatsapp-setup.md).
+
 Migrations run on every API start. Uploaded documents live in the `uploads`
 volume, the database in `db-data`. For HTTPS, put a TLS-terminating proxy in
 front of the web container and list the HTTPS address in `FRONTEND_URL`.

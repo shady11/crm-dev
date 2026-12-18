@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OutboundChannel } from '@/generated/prisma/client';
 import { ReminderContext } from './reminder-context.builder';
+import { ReminderLanguage } from './reminder-templates';
 
 export interface SendMessageParams {
   channel: OutboundChannel;
@@ -16,10 +17,17 @@ export interface SendMessageParams {
    */
   templateKey?: string;
   context?: ReminderContext;
+  /** The company's language: which approved WhatsApp template to use. */
+  language?: ReminderLanguage;
 }
 
 export interface SendMessageResult {
   providerMessageId?: string;
+  /**
+   * The text the client actually received, when the gateway sent its own
+   * wording rather than `body` (WhatsApp's approved templates).
+   */
+  renderedBody?: string;
 }
 
 /**
