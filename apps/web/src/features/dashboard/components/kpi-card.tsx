@@ -13,22 +13,28 @@ interface KpiCardProps {
     to?: string;
 }
 
+/**
+ * One headline number. Its title, number and note sit on rows shared with the
+ * other cards beside it (subgrid), so the numbers stay level when one title
+ * wraps onto a second line. Place it directly in a grid.
+ */
 export function KpiCard({ icon: Icon, label, value, accent, subtext, to }: KpiCardProps) {
+    const rows = `grid grid-rows-subgrid gap-y-0 ${subtext ? "row-span-3" : "row-span-2"}`;
     const card = (
-        <Card className={`h-full border max-sm:[--space:--spacing(4)] ${to ? "transition-colors hover:bg-secondary/40" : ""}`}>
-            <CardContent className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
-                    {/* One line always; long amounts ("1,234,567 KGS") a size smaller so they fit. */}
-                    <p className={`mt-1.5 font-semibold tracking-tight whitespace-nowrap tabular-nums ${value.length > 9 ? "text-2xl" : "text-3xl"}`}>{value}</p>
-                    {subtext ? <div className="mt-1 text-xs text-muted-foreground">{subtext}</div> : null}
+        <Card className={`${rows} border max-sm:[--space:--spacing(4)] ${to ? "transition-colors hover:bg-secondary/40" : ""}`}>
+            <CardContent className={rows}>
+                <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 text-xs text-muted-foreground sm:text-sm">{label}</p>
+                    <div className={`icon-tile flex size-7 shrink-0 items-center justify-center ${accent}`}>
+                        <Icon size={16} strokeWidth={2} />
+                    </div>
                 </div>
-                <div className={`icon-tile flex size-7 shrink-0 items-center justify-center ${accent}`}>
-                    <Icon size={16} strokeWidth={2} />
-                </div>
+                {/* One line and one size always, so a count and a long amount ("1,234,567 KGS") line up. */}
+                <p className="mt-1.5 text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums">{value}</p>
+                {subtext ? <div className="mt-1 text-xs text-muted-foreground">{subtext}</div> : null}
             </CardContent>
         </Card>
     );
 
-    return to ? <Link to={to} className="block rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">{card}</Link> : card;
+    return to ? <Link to={to} className={`${rows} rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}>{card}</Link> : card;
 }
