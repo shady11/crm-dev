@@ -12,7 +12,7 @@ export const Card = (props: React.ComponentProps<typeof ark.div>) => {
         "group/card",
         "py-(--space)",
         "flex flex-col gap-4",
-        "glass-card",
+        "card-surface",
         "text-foreground",
         "has-data-[variant=image]:pt-0 has-data-[slot=card-footer]:pb-0",
         "rounded-2xl border",

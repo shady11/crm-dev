@@ -244,7 +244,7 @@ export const Sidebar = (props: SidebarProps) => {
           "group-data-[collapsible=offcanvas]:w-0",
           "group-data-[placement=right]:rotate-180",
           variant === "floating" || variant === "inset"
-            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4)))]"
+            ? "group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--layout-gap)*2+2px)]"
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)",
           "motion-reduce:transition-none!"
         )}
@@ -261,7 +261,7 @@ export const Sidebar = (props: SidebarProps) => {
             ? "inset-s-0 group-data-[collapsible=offcanvas]:-inset-s-(--sidebar-width)"
             : "inset-e-0 group-data-[collapsible=offcanvas]:-inset-e-(--sidebar-width)",
           variant === "floating" || variant === "inset"
-            ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
+            ? "p-(--layout-gap) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+var(--layout-gap)*2+2px)]"
             : "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[placement=right]:border-s group-data-[placement=left]:border-e",
           "motion-reduce:transition-none!",
           className
@@ -274,7 +274,7 @@ export const Sidebar = (props: SidebarProps) => {
             "size-full",
             "flex flex-col",
             "bg-sidebar",
-            "group-data-[variant=floating]:rounded-2xl group-data-[variant=floating]:glass-panel"
+            "group-data-[variant=floating]:rounded-2xl group-data-[variant=floating]:panel-surface"
           )}
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
@@ -607,10 +607,9 @@ export const SidebarMenuButton = ({
         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         "focus-visible:sidebar-ring-[3px] outline-none focus-visible:ring-sidebar-ring/32",
         "active:bg-sidebar-accent active:text-sidebar-accent-foreground",
-        // Active item: the frosted-white pill used by the segmented tabs,
-        // with dark text and a brand-coloured icon, as in the reference.
-        "data-[active=true]:seg-thumb data-[active=true]:font-semibold data-[active=true]:text-foreground data-[active=true]:[&>svg]:text-sidebar-primary",
-        "data-[active=true]:hover:text-foreground",
+        // Active item: solid brand fill with white text and icon.
+        "data-[active=true]:bg-primary data-[active=true]:font-semibold data-[active=true]:text-primary-foreground",
+        "data-[active=true]:hover:text-primary-foreground data-[active=true]:active:text-primary-foreground",
         "rounded-[6px]",
         "group-has-data-[sidebar=menu-action]/menu-item:pe-8",
         "[&>span:last-child]:truncate",

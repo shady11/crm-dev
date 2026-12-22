@@ -126,7 +126,7 @@ body { outline: none; min-height: 100%; }
 .hb-chip {
   display: inline-block; padding: 0 4px; margin: 0 1px; border-radius: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; line-height: 1.4;
-  background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+  background: #e4f7ed; color: #106a3e; border: 1px solid #b7e9cf;
   white-space: nowrap; cursor: default; vertical-align: baseline; text-transform: none; letter-spacing: 0;
 }
 .hb-chip.hb-open, .hb-chip.hb-close, .hb-chip.hb-else { background: #fef3c7; color: #92400e; border-color: #fde68a; }

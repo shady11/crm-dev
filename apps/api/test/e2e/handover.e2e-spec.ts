@@ -7,6 +7,7 @@ import {
   E2eApp,
   login,
   today,
+  tomorrow,
 } from './app';
 
 const [scheduled, paidUp] = UNITS.handover.map(alphaUnit);
@@ -21,12 +22,6 @@ type Handed = Deal & {
     amount: number;
   } | null;
   unit: { id: string; status: string; area: number };
-};
-
-const tomorrow = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
 };
 
 describe('Remeasure and handover (e2e)', () => {

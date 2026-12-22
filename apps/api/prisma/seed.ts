@@ -338,14 +338,15 @@ async function seedDemo() {
     });
 
     for (let unitIndex = 1; unitIndex <= 6; unitIndex++) {
-      const price = 42000 + unitIndex * 3500;
+      const area = 42 + unitIndex * 4;
+      const price = demoUnitPrice(area, floorNumber);
       const unit = await prisma.unit.create({
         data: {
           number: `${floorNumber}${unitIndex.toString().padStart(2, '0')}`,
           type: UnitType.APARTMENT,
           status: UnitStatus.AVAILABLE,
           rooms: unitIndex % 3 === 0 ? 3 : unitIndex % 2 === 0 ? 2 : 1,
-          area: 42 + unitIndex * 4,
+          area,
           price,
           projectId: project.id,
           blockId: block.id,
@@ -362,6 +363,17 @@ async function seedDemo() {
   console.log('Database seeded successfully');
   console.log('Admin login: admin@crm.dev');
   console.log('Admin password: password123');
+}
+
+/**
+ * A believable Bishkek price in KGS. Apartments averaged about 107,000 KGS
+ * per m² in November 2026 (land registry figures). Smaller flats cost more
+ * per m², and the ground and top floors are cheaper, as on a real price list.
+ */
+function demoUnitPrice(area: number, floorNumber: number) {
+  const perSqm = 115_000 - (area - 46) * 500;
+  const floorFactor = floorNumber === 1 ? 0.94 : floorNumber === 9 ? 0.97 : 1;
+  return Math.round((area * perSqm * floorFactor) / 10_000) * 10_000;
 }
 
 /**
@@ -555,7 +567,7 @@ async function seedDemoTenantData(args: {
           ...(leadSeed % 4 === 3
             ? {}
             : {
-                budget: 40000 + (leadSeed % 5) * 6000,
+                budget: 5_000_000 + (leadSeed % 5) * 500_000,
                 rooms: 1 + (leadSeed % 3),
                 preferredProjectId: units[0]?.projectId,
                 financingType: pick(Object.values(FinancingType), leadSeed),

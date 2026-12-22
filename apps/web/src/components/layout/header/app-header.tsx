@@ -142,7 +142,7 @@ export function AppHeader() {
                 {user?.companyId || user?.isSuperAdmin ? <NotificationBell /> : null}
                 <LanguageDropdown
                     trigger={
-                        <Button variant="ghost" size="icon-md" className="rounded-lg border border-glass-border bg-control backdrop-blur-md hover:bg-accent" title={t("language.switchLabel")}>
+                        <Button variant="ghost" size="icon-md" className="rounded-lg border border-panel-border bg-card hover:bg-accent" title={t("language.switchLabel")}>
                             <Languages />
                         </Button>
                     }
@@ -150,7 +150,7 @@ export function AppHeader() {
                 <Button
                     variant="ghost"
                     size="icon-md"
-                    className="rounded-lg border border-glass-border bg-control backdrop-blur-md hover:bg-accent"
+                    className="rounded-lg border border-panel-border bg-card hover:bg-accent"
                     onClick={toggleTheme}
                     title={theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")}
                 >
