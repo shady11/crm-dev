@@ -8,9 +8,8 @@
     "year": "Year"
   },
   "compare": {
-    "month": "vs {{value}} same days last month",
-    "quarter": "vs {{value}} same point last quarter",
-    "year": "vs {{value}} same point last year",
+    "period": "Compared with {{range}}",
+    "previous": "was {{value}}",
     "new": "new",
     "noChange": "no change"
   },

@@ -25,6 +25,7 @@ import {
     useSalesSummary,
 } from "@/features/dashboard/hooks/use-dashboard.ts";
 import {type DashboardPeriod, EMPTY_ATTENTION_ITEMS} from "@/features/dashboard/api/dashboard.api.ts";
+import {comparedDays, formatDays} from "@/features/dashboard/utils/compared-days.ts";
 import {useProjectsFilter} from "@/features/projects/hooks/use-projects-filter.ts";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
@@ -49,7 +50,7 @@ const ATTENTION_LIMIT = 3;
  * stage and recent activity.
  */
 export function DashboardPage() {
-    const { t } = useTranslation("dashboard");
+    const { t, i18n } = useTranslation("dashboard");
     const { user } = useAuth();
     const [period, setPeriod] = useState<DashboardPeriod>("month");
     const [projectId, setProjectId] = useState<string | undefined>();
@@ -108,7 +109,6 @@ export function DashboardPage() {
             <PeriodDelta
                 current={summary.current[key]}
                 previous={summary.previous[key]}
-                period={period}
                 formatPrevious={money ? formatCurrency : formatNumber}
             />
         ) : undefined;
@@ -139,44 +139,54 @@ export function DashboardPage() {
             {/* A manager starts from their own day. */}
             {canViewMyPerformance && myWorkToday.data ? <MyWorkTodayCard data={myWorkToday.data} /> : null}
 
-            <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${canViewLeads ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-                <KpiCard
-                    icon={FileSignatureIcon}
-                    label={t("sales.contractsSigned")}
-                    value={summary ? formatNumber(summary.current.contractsSigned) : "—"}
-                    subtext={delta("contractsSigned", false)}
-                    accent="bg-blue-500"
-                    to={paths.deals.root}
-                />
-                <KpiCard
-                    icon={TrendingUpIcon}
-                    label={t("sales.salesVolume")}
-                    value={summary ? formatCurrency(summary.current.salesVolume) : "—"}
-                    subtext={delta("salesVolume", true)}
-                    accent="bg-violet-500"
-                />
-                <KpiCard
-                    icon={DollarSignIcon}
-                    label={t("sales.cashCollected")}
-                    value={summary ? formatCurrency(summary.current.cashCollected) : "—"}
-                    subtext={delta("cashCollected", true)}
-                    accent="bg-emerald-500"
-                />
-                {canViewLeads ? (
-                    <KpiCard
-                        icon={UserPlusIcon}
-                        label={t("sales.newLeads")}
-                        value={summary ? formatNumber(summary.current.newLeads) : "—"}
-                        subtext={summary ? (
-                            <>
-                                {delta("newLeads", false)}
-                                <p className="mt-1">{t("sales.conversion", { percent: percent(summary.current.conversionRate) })}</p>
-                            </>
-                        ) : undefined}
-                        accent="bg-amber-500"
-                        to={paths.leads}
-                    />
+            <div className="space-y-2">
+                {/* Said once for every card below rather than in each of them. */}
+                {summary ? (
+                    <p className="text-sm text-muted-foreground">
+                        {t("compare.period", {
+                            range: formatDays(comparedDays(summary.previousStart, summary.previousEnd), i18n.language),
+                        })}
+                    </p>
                 ) : null}
+                <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${canViewLeads ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+                    <KpiCard
+                        icon={FileSignatureIcon}
+                        label={t("sales.contractsSigned")}
+                        value={summary ? formatNumber(summary.current.contractsSigned) : "—"}
+                        subtext={delta("contractsSigned", false)}
+                        accent="bg-blue-500"
+                        to={paths.deals.root}
+                    />
+                    <KpiCard
+                        icon={TrendingUpIcon}
+                        label={t("sales.salesVolume")}
+                        value={summary ? formatCurrency(summary.current.salesVolume) : "—"}
+                        subtext={delta("salesVolume", true)}
+                        accent="bg-violet-500"
+                    />
+                    <KpiCard
+                        icon={DollarSignIcon}
+                        label={t("sales.cashCollected")}
+                        value={summary ? formatCurrency(summary.current.cashCollected) : "—"}
+                        subtext={delta("cashCollected", true)}
+                        accent="bg-emerald-500"
+                    />
+                    {canViewLeads ? (
+                        <KpiCard
+                            icon={UserPlusIcon}
+                            label={t("sales.newLeads")}
+                            value={summary ? formatNumber(summary.current.newLeads) : "—"}
+                            subtext={summary ? (
+                                <>
+                                    {delta("newLeads", false)}
+                                    <p className="mt-1">{t("sales.conversion", { percent: percent(summary.current.conversionRate) })}</p>
+                                </>
+                            ) : undefined}
+                            accent="bg-amber-500"
+                            to={paths.leads}
+                        />
+                    ) : null}
+                </div>
             </div>
 
             {/* SA-8: what a new company still has to set up, for whoever sets it up. */}
