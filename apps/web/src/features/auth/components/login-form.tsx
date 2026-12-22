@@ -76,7 +76,7 @@ export function LoginForm({
                     "flex flex-col px-8 py-10",
                     "rounded-[12px] border border-glass-border",
                     "bg-white/75 dark:bg-[rgb(20_25_52/0.74)] backdrop-blur-[48px] backdrop-saturate-200",
-                    "shadow-[0_2px_6px_0_rgb(35_42_77/0.06),0_30px_70px_-26px_rgb(35_42_77/0.4)]",
+                    "shadow-[0_2px_6px_0_rgb(20_52_32/0.06),0_30px_70px_-26px_rgb(20_52_32/0.4)]",
                     "dark:shadow-[0_2px_6px_0_rgb(0_0_0/0.4),0_34px_80px_-26px_rgb(0_0_0/0.85)]",
                 )}
                 onSubmit={form.handleSubmit(onSubmit)}

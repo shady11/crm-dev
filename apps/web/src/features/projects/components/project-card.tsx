@@ -42,7 +42,7 @@ export function ProjectCard({project, onDelete, isDeleting}: Props) {
                 to={paths.projects.detail(project.id)}
                 className="group block rounded-[9px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-                <Card className="h-full gap-5 transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_rgb(35_42_77/0.35)]">
+                <Card className="h-full gap-5 transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_rgb(20_52_32/0.35)]">
                     <CardContent className="flex flex-col gap-5">
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3">

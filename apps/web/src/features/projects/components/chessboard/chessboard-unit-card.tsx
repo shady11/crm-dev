@@ -35,7 +35,7 @@ export function ChessboardUnitCard({
                 UNIT_STATUS_CLASSES[unit.status],
                 "transition-all duration-300 hover:-translate-y-px hover:shadow-md",
                 dimmed && "opacity-25",
-                selected && "opacity-100 ring-2 ring-primary ring-offset-2 ring-offset-background shadow-lg"
+                selected && "opacity-100 ring-2 ring-foreground ring-offset-2 ring-offset-background shadow-lg"
             )}
         >
             <div className="relative flex w-full items-center justify-between gap-6 text-xs text-white/85">

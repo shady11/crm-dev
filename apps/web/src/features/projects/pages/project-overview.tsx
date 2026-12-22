@@ -73,7 +73,7 @@ export function ProjectOverview() {
         <div className="space-y-6">
             {/* Units by status, in the same colours as the chessboard. */}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <KpiCard icon={DoorOpenIcon} accent="bg-primary" label={t("overview.unitsTotal")} value={String(project._count?.units ?? 0)} />
+                <KpiCard icon={DoorOpenIcon} accent="bg-violet-500" label={t("overview.unitsTotal")} value={String(project._count?.units ?? 0)} />
                 <KpiCard icon={CheckCircle2Icon} accent={UNIT_STATUS_CLASSES[UnitStatus.AVAILABLE]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.AVAILABLE])} value={count(UnitStatus.AVAILABLE)} />
                 <KpiCard icon={TimerIcon} accent={UNIT_STATUS_CLASSES[UnitStatus.RESERVED]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.RESERVED])} value={count(UnitStatus.RESERVED)} />
                 <KpiCard icon={Building2} accent={UNIT_STATUS_CLASSES[UnitStatus.SOLD]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.SOLD])} value={count(UnitStatus.SOLD)} />
