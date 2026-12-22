@@ -240,21 +240,21 @@
 
     /* Solid, flat surfaces: the page (--shell), the layout panels on it
        (sidebar, header, content), and the cards on those. */
-    --shell: #EBF8F1;
-    --panel: #F6FCF9;
-    --panel-border: #D4E7DD;
-    --card-border: #D4E7DD;
+    --shell: oklch(0.968 0.007 277);
+    --panel: oklch(0.986 0.003 277);
+    --panel-border: oklch(0.911 0.012 277);
+    --card-border: oklch(0.911 0.012 277);
     /* Form fields: a 1px outline; focus is a 1.5px brand ring with a
        4px halo. */
     --field-bg: #FFFFFF;
-    --field-shadow: inset 0 0 0 1px #BDD4C9;
+    --field-shadow: inset 0 0 0 1px oklch(0.850 0.012 277);
     --field-focus: inset 0 0 0 1.5px var(--primary), 0 0 0 4px rgb(23 177 105 / 0.12);
     --field-invalid: inset 0 0 0 1.5px var(--destructive), 0 0 0 4px color-mix(in oklab, var(--destructive) 12%, transparent);
     --check-bg: #FFFFFF;
-    --check-ring: inset 0 0 0 1.5px #AAC3B7;
-    --seg-bg: #E2F1E9;
+    --check-ring: inset 0 0 0 1.5px oklch(0.795 0.020 277);
+    --seg-bg: oklch(0.945 0.007 277);
     --seg-thumb-bg: #FFFFFF;
-    --seg-thumb-shadow: 0 0 0 1px #D4E7DD;
+    --seg-thumb-shadow: 0 0 0 1px oklch(0.911 0.012 277);
 
     --background: oklch(1 0 0);
     --foreground: #13251D;
@@ -312,24 +312,24 @@
 }
 
 .dark {
-    --shell: #07120D;
-    --panel: #0E1D15;
-    --panel-border: #23352D;
-    --card-border: #2B3F36;
-    --field-bg: #1B3026;
-    --field-shadow: inset 0 0 0 1px #364F43;
+    --shell: oklch(0.204 0.020 280);
+    --panel: oklch(0.249 0.022 280);
+    --panel-border: oklch(0.345 0.022 280);
+    --card-border: oklch(0.382 0.022 280);
+    --field-bg: oklch(0.323 0.022 280);
+    --field-shadow: inset 0 0 0 1px oklch(0.438 0.022 280);
     --field-focus: inset 0 0 0 1.5px var(--primary), 0 0 0 4px rgb(116 212 164 / 0.16);
-    --check-bg: #1B3026;
-    --check-ring: inset 0 0 0 1.5px #466455;
-    --seg-bg: #172920;
-    --seg-thumb-bg: #2C453A;
+    --check-bg: oklch(0.323 0.022 280);
+    --check-ring: inset 0 0 0 1.5px oklch(0.510 0.022 280);
+    --seg-bg: oklch(0.297 0.022 280);
+    --seg-thumb-bg: oklch(0.401 0.022 280);
     --seg-thumb-shadow: none;
 
-    --background: #0E1D15;
+    --background: oklch(0.249 0.022 280);
     --foreground: #E8F5EE;
-    --card: #13251D;
+    --card: oklch(0.280 0.022 280);
     --card-foreground: #E8F5EE;
-    --popover: #13251D;
+    --popover: oklch(0.280 0.022 280);
     --popover-foreground: #E8F5EE;
     --primary: #17B169;
     --primary-foreground: #FFFFFF;
