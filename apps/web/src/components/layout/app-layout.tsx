@@ -26,7 +26,7 @@ export function AppLayout() {
             // side; the stock "3rem" assumes a 0.25rem spacing unit, but ours
             // is 0.3rem, so items overflowed the card's right edge.
             style={{
-                "--sidebar-width": "17.5rem",
+                "--sidebar-width": "calc(16.3rem + var(--layout-gap) * 2)",
                 "--sidebar-width-icon": "calc(var(--spacing) * 12)",
             } as React.CSSProperties}
         >
@@ -39,7 +39,7 @@ export function AppLayout() {
             {/* Header and page content are two cards floating on the shell,
                 matching the floating sidebar: same gap on every side and
                 between them. Only the content card scrolls. */}
-            <SidebarInset className="h-svh overflow-hidden md:m-2 md:ms-0 md:h-[calc(100svh-(--spacing(4)))] md:gap-2 md:bg-transparent">
+            <SidebarInset className="h-svh overflow-hidden md:m-(--layout-gap) md:ms-0 md:h-[calc(100svh-var(--layout-gap)*2)] md:gap-(--layout-gap) md:bg-transparent">
                 <div className="shrink-0 overflow-hidden bg-background md:rounded-2xl md:panel-surface">
                     <ImpersonationBanner />
                     <TrialBanner />

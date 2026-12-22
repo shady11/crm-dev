@@ -237,6 +237,8 @@
 :root {
     --spacing: 0.3rem;
     --radius: 0.3rem;
+    /* Space around and between the sidebar, header and content panels. */
+    --layout-gap: calc(var(--spacing) * 4);
 
     /* Solid, flat surfaces: the page (--shell), the layout panels on it
        (sidebar, header, content), and the cards on those. */
