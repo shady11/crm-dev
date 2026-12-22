@@ -136,26 +136,7 @@
     "daysAgo": "{{count}}d ago"
   },
   "teamSnapshot": {
-    "title": "Team snapshot",
-    "empty": "No managers on your team yet.",
-    "openLeads_one": "{{count}} open lead",
-    "openLeads_few": "{{count}} open leads",
-    "openLeads_many": "{{count}} open leads",
-    "openLeads_other": "{{count}} open leads",
-    "activeDeals_one": "{{count}} active deal",
-    "activeDeals_few": "{{count}} active deals",
-    "activeDeals_many": "{{count}} active deals",
-    "activeDeals_other": "{{count}} active deals",
-    "tasksDue_one": "{{count}} task due",
-    "tasksDue_few": "{{count}} tasks due",
-    "tasksDue_many": "{{count}} tasks due",
-    "tasksDue_other": "{{count}} tasks due",
-    "noActivity": "No activity yet",
-    "openTeam": "Open my team",
-    "followUpsOverdue_one": "{{count}} follow-up missed",
-    "followUpsOverdue_few": "{{count}} follow-ups missed",
-    "followUpsOverdue_many": "{{count}} follow-ups missed",
-    "followUpsOverdue_other": "{{count}} follow-ups missed"
+    "noActivity": "No activity yet"
   },
   "myWorkToday": {
     "title": "My work today",

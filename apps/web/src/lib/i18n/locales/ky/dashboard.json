@@ -136,26 +136,7 @@
     "daysAgo": "{{count}} күн мурун"
   },
   "teamSnapshot": {
-    "title": "Команда боюнча жыйынтык",
-    "empty": "Сиздин командаңызда азырынча менеджер жок.",
-    "openLeads_one": "{{count}} ачык лид",
-    "openLeads_few": "{{count}} ачык лид",
-    "openLeads_many": "{{count}} ачык лид",
-    "openLeads_other": "{{count}} ачык лид",
-    "activeDeals_one": "{{count}} активдүү бүтүм",
-    "activeDeals_few": "{{count}} активдүү бүтүм",
-    "activeDeals_many": "{{count}} активдүү бүтүм",
-    "activeDeals_other": "{{count}} активдүү бүтүм",
-    "tasksDue_one": "{{count}} мөөнөттүү тапшырма",
-    "tasksDue_few": "{{count}} мөөнөттүү тапшырма",
-    "tasksDue_many": "{{count}} мөөнөттүү тапшырма",
-    "tasksDue_other": "{{count}} мөөнөттүү тапшырма",
-    "noActivity": "Азырынча активдүүлүк жок",
-    "openTeam": "Команданы ачуу",
-    "followUpsOverdue_one": "{{count}} байланыш өткөрүлдү",
-    "followUpsOverdue_few": "{{count}} байланыш өткөрүлдү",
-    "followUpsOverdue_many": "{{count}} байланыш өткөрүлдү",
-    "followUpsOverdue_other": "{{count}} байланыш өткөрүлдү"
+    "noActivity": "Азырынча активдүүлүк жок"
   },
   "myWorkToday": {
     "title": "Менин бүгүнкү ишим",

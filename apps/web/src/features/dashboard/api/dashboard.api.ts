@@ -126,8 +126,8 @@ export type TeamSnapshotItem = {
     lastActivityAt: string | null;
 };
 
-export async function getTeamSnapshot(branchId?: string) {
-    const response = await api.get<TeamSnapshotItem[]>("/dashboard/team-snapshot", { params: { branchId } });
+export async function getTeamSnapshot() {
+    const response = await api.get<TeamSnapshotItem[]>("/dashboard/team-snapshot");
     return response.data;
 }
 
