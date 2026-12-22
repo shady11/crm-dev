@@ -21,11 +21,11 @@ export const LEAD_STATUS_LABEL_KEYS: Record<LeadStatus, string> = {
 };
 
 export const LEAD_STATUS_CLASSES: Record<LeadStatus, string> = {
-    [LeadStatus.NEW]: "bg-gray-400",
-    [LeadStatus.CONTACTED]: "bg-amber-400",
-    [LeadStatus.QUALIFIED]: "bg-violet-400",
-    [LeadStatus.MEETING]: "bg-cyan-400",
-    [LeadStatus.NEGOTIATION]: "bg-blue-400",
+    [LeadStatus.NEW]: "bg-blue-400",
+    [LeadStatus.CONTACTED]: "bg-gray-400",
+    [LeadStatus.QUALIFIED]: "bg-cyan-400",
+    [LeadStatus.MEETING]: "bg-violet-400",
+    [LeadStatus.NEGOTIATION]: "bg-amber-400",
     [LeadStatus.CONVERTED]: "bg-emerald-400",
     [LeadStatus.LOST]: "bg-rose-400",
 };
