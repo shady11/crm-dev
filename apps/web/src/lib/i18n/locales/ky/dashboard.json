@@ -80,12 +80,6 @@
     "title": "Жайлардын калдыгы",
     "totalUnits": "Бардык жайлар: {{count}}"
   },
-  "branchComparison": {
-    "title": "Филиалдарды салыштыруу",
-    "dealCountLabel": "Активдүү бүтүмдөр",
-    "revenueLabel": "Киреше",
-    "empty": "Азырынча филиал жок."
-  },
   "dealsByStage": "Баскычтар боюнча бүтүмдөр",
   "funnel": {
     "title": "Конверсия тунели",

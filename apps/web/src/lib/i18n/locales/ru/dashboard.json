@@ -80,12 +80,6 @@
     "title": "Остатки помещений",
     "totalUnits": "Всего помещений: {{count}}"
   },
-  "branchComparison": {
-    "title": "Сравнение филиалов",
-    "dealCountLabel": "Активные сделки",
-    "revenueLabel": "Выручка",
-    "empty": "Пока нет филиалов."
-  },
   "dealsByStage": "Сделки по этапам",
   "funnel": {
     "title": "Воронка конверсии",

@@ -11,7 +11,6 @@ import {InventoryByProjectCard} from "@/features/dashboard/components/inventory-
 import {ManagerPerformanceCard} from "@/features/dashboard/components/manager-performance-card.tsx";
 import {AttentionCard} from "@/features/dashboard/components/attention-card.tsx";
 import {RecentActivityCard} from "@/features/dashboard/components/recent-activity-card.tsx";
-import {BranchComparisonChart} from "@/features/dashboard/components/branch-comparison-chart.tsx";
 import {TeamSnapshotCard} from "@/features/dashboard/components/team-snapshot-card.tsx";
 import {MyWorkTodayCard} from "@/features/dashboard/components/my-work-today-card.tsx";
 import {DealStatusCardsGrid} from "@/features/deals/components/deal-status-cards-grid.tsx";
@@ -19,7 +18,6 @@ import {FunnelCard} from "@/features/dashboard/components/funnel-card.tsx";
 import {FinanceOverviewCard} from "@/features/dashboard/components/finance-overview-card.tsx";
 import {GettingStartedCard} from "@/features/dashboard/components/getting-started-card.tsx";
 import {
-    useBranchComparison,
     useDashboard,
     useFinanceOverview,
     useInventoryByProject,
@@ -65,12 +63,10 @@ export function DashboardPage() {
     const salesSummary = useSalesSummary(period, projectId, selectedBranchId);
     const inventory = useInventoryByProject(projectId);
 
-    const canViewBranchComparison = hasPermission(user, "dashboard.branch_comparison");
-    const branchComparison = useBranchComparison(canViewBranchComparison);
     const canViewTeamSnapshot = hasPermission(user, "dashboard.team_snapshot");
     // The owner sees every branch's managers, by the company-wide
     // permission, without the team lead's own "My work today".
-    const canViewCompanyTeam = !canViewTeamSnapshot && canViewBranchComparison;
+    const canViewCompanyTeam = !canViewTeamSnapshot && hasPermission(user, "dashboard.branch_comparison");
     const canViewTeam = canViewTeamSnapshot || canViewCompanyTeam;
     const teamSnapshot = useTeamSnapshot(canViewTeam, canViewCompanyTeam ? selectedBranchId : undefined);
     const managerPerformance = useManagerPerformance(canViewTeam, period, projectId, selectedBranchId);
@@ -227,8 +223,6 @@ export function DashboardPage() {
             ) : (
                 <RecentActivityCard activities={recentActivity.data ?? []} />
             )}
-
-            {canViewBranchComparison ? <BranchComparisonChart data={branchComparison.data ?? []} /> : null}
         </div>
     );
 }

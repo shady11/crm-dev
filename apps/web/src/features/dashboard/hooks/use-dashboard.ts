@@ -1,7 +1,6 @@
 import {useQuery} from "@tanstack/react-query";
 import {
     getAttentionItems,
-    getBranchComparison,
     getFinanceOverview,
     getFunnel,
     getInventoryByProject,
@@ -33,18 +32,8 @@ export function useDashboard(projectId?: string, branchId?: string, funnelManage
     };
 }
 
-// BR-E1, COMPANY_ADMIN only — kept as its own hook since it's a separate
-// admin-only endpoint, not part of the per-viewer dashboard query set above.
-export function useBranchComparison(enabled: boolean) {
-    return useQuery({
-        queryKey: ["dashboard", "branch-comparison"],
-        queryFn: getBranchComparison,
-        enabled,
-    });
-}
-
-// SH-A2, SALES_HEAD only — same reasoning as useBranchComparison above: a
-// separate role-gated endpoint, not part of the shared dashboard query set.
+// SH-A2, SALES_HEAD only — kept as its own hook since it's a separate
+// role-gated endpoint, not part of the shared dashboard query set.
 // branchId narrows the owner's company-wide snapshot; a Sales Head's is
 // always their own branch.
 export function useTeamSnapshot(enabled: boolean, branchId?: string) {
@@ -73,7 +62,7 @@ export function useMyWorkToday(enabled: boolean) {
     });
 }
 
-// FIN-A1, FINANCE only — same reasoning as useBranchComparison above.
+// FIN-A1, FINANCE only — same reasoning as useTeamSnapshot above.
 export function useFinanceOverview(enabled: boolean, branchId?: string, projectId?: string) {
     return useQuery({
         queryKey: ["dashboard", "finance-overview", { branchId, projectId }],

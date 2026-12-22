@@ -110,14 +110,6 @@ export async function getRecentActivity(projectId?: string, branchId?: string) {
     return response.data;
 }
 
-// BR-E1: per-branch deal count and revenue comparison, COMPANY_ADMIN only.
-export type BranchComparisonItem = { branchId: string; branchName: string; dealCount: number; revenue: number };
-
-export async function getBranchComparison() {
-    const response = await api.get<BranchComparisonItem[]>("/dashboard/branch-comparison");
-    return response.data;
-}
-
 // SH-A2: a SALES_HEAD's own-team snapshot — counts and a last-activity
 // timestamp per SALES_MANAGER on their branch, SALES_HEAD only.
 export type TeamSnapshotItem = {
