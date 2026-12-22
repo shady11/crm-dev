@@ -7,7 +7,7 @@ type PillBox = {top: number; left: number; width: number; height: number};
 const ACTIVE_ITEM = "[data-sidebar=menu-button][data-active=true]";
 
 /**
- * One frosted pill behind the whole menu that slides to the active item when
+ * One pill behind the whole menu that slides to the active item when
  * the page changes, as in the reference design. The items themselves keep
  * their active text and icon colours; only their own background is hidden
  * here, so the pill shows through. With no active item (e.g. the profile

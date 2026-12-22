@@ -125,9 +125,9 @@ export function TaskKanbanBoard({ search, assignedToId, branchId, onStatusChange
                 </div>
             </ScrollArea>
 
-            {/* Portalled to <body>: the app's glass panel has a backdrop-filter,
-                which makes it the containing block for position:fixed and
-                would offset the overlay from the pointer. */}
+            {/* Portalled to <body>: the app's panels clip their contents
+                and form their own stacking context, which would cut off a
+                card dragged past the edge. */}
             {createPortal(
                 <DragOverlay
                     dropAnimation={movedOnDrop

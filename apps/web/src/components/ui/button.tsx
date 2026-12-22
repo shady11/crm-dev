@@ -23,11 +23,10 @@ export const buttonVariants = tv({
   variants: {
     variant: {
       default: [
-        "bg-primary bg-linear-to-b from-white/18 to-transparent",
-        "border border-white/10",
-        "shadow-[0_1px_0_0_rgb(255_255_255/0.25)_inset,0_8px_20px_-8px_var(--primary)]",
+        "bg-primary",
+        "border border-transparent",
         "text-primary-foreground",
-        "hover:bg-primary/90 hover:shadow-[0_1px_0_0_rgb(255_255_255/0.25)_inset,0_10px_24px_-8px_var(--primary)]",
+        "hover:bg-primary/90",
         "focus-visible:border-background",
       ],
       outline: [

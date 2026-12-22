@@ -274,7 +274,7 @@ export const Sidebar = (props: SidebarProps) => {
             "size-full",
             "flex flex-col",
             "bg-sidebar",
-            "group-data-[variant=floating]:rounded-2xl group-data-[variant=floating]:glass-panel"
+            "group-data-[variant=floating]:rounded-2xl group-data-[variant=floating]:panel-surface"
           )}
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
@@ -607,7 +607,7 @@ export const SidebarMenuButton = ({
         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         "focus-visible:sidebar-ring-[3px] outline-none focus-visible:ring-sidebar-ring/32",
         "active:bg-sidebar-accent active:text-sidebar-accent-foreground",
-        // Active item: the frosted-white pill used by the segmented tabs,
+        // Active item: the white pill used by the segmented tabs,
         // with dark text and a brand-coloured icon, as in the reference.
         "data-[active=true]:seg-thumb data-[active=true]:font-semibold data-[active=true]:text-foreground data-[active=true]:[&>svg]:text-sidebar-primary",
         "data-[active=true]:hover:text-foreground",
