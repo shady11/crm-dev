@@ -34,8 +34,6 @@ import {useManagers} from "@/features/users/hooks/use-managers.ts";
 import {paths} from "@/routes/paths.ts";
 import {useTranslation} from "react-i18next";
 
-const percent = (value: number) => `${Math.round(value * 100)}%`;
-
 // Rows per "Needs attention" list for whoever runs a branch or the company:
 // enough to act on, with a link to the rest.
 const ATTENTION_LIMIT = 3;
@@ -103,14 +101,8 @@ export function DashboardPage() {
 
     const countsByStatus = new Map(dealsStatus.data?.map((d) => [d.status, d.count]) ?? []);
     const summary = salesSummary.data;
-    const delta = (key: "contractsSigned" | "salesVolume" | "cashCollected" | "newLeads", money: boolean) =>
-        summary ? (
-            <PeriodDelta
-                current={summary.current[key]}
-                previous={summary.previous[key]}
-                formatPrevious={money ? formatCurrency : formatNumber}
-            />
-        ) : undefined;
+    const delta = (key: "contractsSigned" | "salesVolume" | "cashCollected" | "newLeads") =>
+        summary ? <PeriodDelta current={summary.current[key]} previous={summary.previous[key]} /> : undefined;
 
     return (
         <div className="space-y-6">
@@ -143,7 +135,7 @@ export function DashboardPage() {
                     icon={FileSignatureIcon}
                     label={t("sales.contractsSigned")}
                     value={summary ? formatNumber(summary.current.contractsSigned) : "—"}
-                    subtext={delta("contractsSigned", false)}
+                    subtext={delta("contractsSigned")}
                     accent="bg-blue-500"
                     to={paths.deals.root}
                 />
@@ -151,14 +143,14 @@ export function DashboardPage() {
                     icon={TrendingUpIcon}
                     label={t("sales.salesVolume")}
                     value={summary ? formatCurrency(summary.current.salesVolume) : "—"}
-                    subtext={delta("salesVolume", true)}
+                    subtext={delta("salesVolume")}
                     accent="bg-violet-500"
                 />
                 <KpiCard
                     icon={DollarSignIcon}
                     label={t("sales.cashCollected")}
                     value={summary ? formatCurrency(summary.current.cashCollected) : "—"}
-                    subtext={delta("cashCollected", true)}
+                    subtext={delta("cashCollected")}
                     accent="bg-emerald-500"
                 />
                 {canViewLeads ? (
@@ -166,12 +158,7 @@ export function DashboardPage() {
                         icon={UserPlusIcon}
                         label={t("sales.newLeads")}
                         value={summary ? formatNumber(summary.current.newLeads) : "—"}
-                        subtext={summary ? (
-                            <>
-                                {delta("newLeads", false)}
-                                <p className="mt-1">{t("sales.conversion", { percent: percent(summary.current.conversionRate) })}</p>
-                            </>
-                        ) : undefined}
+                        subtext={delta("newLeads")}
                         accent="bg-amber-500"
                         to={paths.leads}
                     />

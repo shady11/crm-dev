@@ -4,40 +4,25 @@ import {useTranslation} from "react-i18next";
 
 /**
  * How a number moved against the same stretch of the previous period:
- * a green or red percentage, "new" when there was nothing to compare with,
- * and the previous value itself so the percentage isn't read on its own.
+ * a green or red percentage, or "new" when there was nothing to compare with.
  */
-export function PeriodDelta({current, previous, formatPrevious}: {
-    current: number;
-    previous: number;
-    formatPrevious: (value: number) => string;
-}) {
+export function PeriodDelta({current, previous}: {current: number; previous: number}) {
     const {t} = useTranslation("dashboard");
 
-    let badge;
     if (previous === 0) {
-        badge = current > 0
+        return current > 0
             ? <Badge variant="info">{t("compare.new")}</Badge>
             : <Badge variant="secondary">{t("compare.noChange")}</Badge>;
-    } else {
-        const change = Math.round(((current - previous) / previous) * 100);
-        if (change === 0) {
-            badge = <Badge variant="secondary">{t("compare.noChange")}</Badge>;
-        } else {
-            const up = change > 0;
-            badge = (
-                <Badge variant={up ? "success" : "destructive"}>
-                    {up ? <ArrowUpRightIcon /> : <ArrowDownRightIcon />}
-                    {`${up ? "+" : ""}${change}%`}
-                </Badge>
-            );
-        }
     }
 
+    const change = Math.round(((current - previous) / previous) * 100);
+    if (change === 0) return <Badge variant="secondary">{t("compare.noChange")}</Badge>;
+
+    const up = change > 0;
     return (
-        <span className="flex flex-col items-start gap-1">
-            {badge}
-            <span>{t("compare.previous", {value: formatPrevious(previous)})}</span>
-        </span>
+        <Badge variant={up ? "success" : "destructive"}>
+            {up ? <ArrowUpRightIcon /> : <ArrowDownRightIcon />}
+            {`${up ? "+" : ""}${change}%`}
+        </Badge>
     );
 }

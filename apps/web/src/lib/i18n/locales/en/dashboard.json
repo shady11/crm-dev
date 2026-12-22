@@ -8,7 +8,6 @@
     "year": "Year"
   },
   "compare": {
-    "previous": "was {{value}}",
     "new": "new",
     "noChange": "no change"
   },
@@ -16,8 +15,7 @@
     "contractsSigned": "Contracts signed",
     "salesVolume": "Sales volume",
     "cashCollected": "Cash collected",
-    "newLeads": "New leads",
-    "conversion": "{{percent}} already have a deal"
+    "newLeads": "New leads"
   },
   "salesTrend": {
     "title": "Sales and cash collected, last 6 months",

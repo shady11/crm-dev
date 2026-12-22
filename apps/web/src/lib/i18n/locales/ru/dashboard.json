@@ -8,7 +8,6 @@
     "year": "Год"
   },
   "compare": {
-    "previous": "было {{value}}",
     "new": "впервые",
     "noChange": "без изменений"
   },
@@ -16,8 +15,7 @@
     "contractsSigned": "Подписано договоров",
     "salesVolume": "Объём продаж",
     "cashCollected": "Поступления",
-    "newLeads": "Новые лиды",
-    "conversion": "{{percent}} уже со сделкой"
+    "newLeads": "Новые лиды"
   },
   "salesTrend": {
     "title": "Продажи и поступления за 6 месяцев",

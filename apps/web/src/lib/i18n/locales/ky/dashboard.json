@@ -8,7 +8,6 @@
     "year": "Жыл"
   },
   "compare": {
-    "previous": "мурда {{value}}",
     "new": "жаңы",
     "noChange": "өзгөрүүсүз"
   },
@@ -16,8 +15,7 @@
     "contractsSigned": "Кол коюлган келишимдер",
     "salesVolume": "Сатуу көлөмү",
     "cashCollected": "Түшкөн акча",
-    "newLeads": "Жаңы лиддер",
-    "conversion": "{{percent}} бүтүмгө өттү"
+    "newLeads": "Жаңы лиддер"
   },
   "salesTrend": {
     "title": "Акыркы 6 айдагы сатуу жана түшүүлөр",
