@@ -45,6 +45,50 @@
     --color-amber-950: #2E1C00;
 }
 
+/* Status colours: the default Tailwind hues are more vivid than the brand
+   green, so these ramps are toned down to its strength. Lightness differs
+   between hues so colour-blind users can still tell them apart. Emerald is the
+   brand green itself (400 = --primary). */
+@theme {
+    --color-emerald-300: #92DBAC;
+    --color-emerald-400: #17B169;
+    --color-emerald-500: #06A35F;
+    --color-emerald-600: #00844C;
+    --color-emerald-700: #016A3B;
+    --color-cyan-300: #8CD5E2;
+    --color-cyan-400: #00ABC0;
+    --color-cyan-500: #059EB1;
+    --color-cyan-600: #057D8C;
+    --color-cyan-700: #006470;
+    --color-blue-300: #99CEFB;
+    --color-blue-400: #449FE6;
+    --color-blue-500: #3693D8;
+    --color-blue-600: #1C74B1;
+    --color-blue-700: #155C8E;
+    --color-indigo-300: #B9C3FF;
+    --color-indigo-400: #5E65C7;
+    --color-indigo-500: #5359BA;
+    --color-indigo-600: #4F55AD;
+    --color-indigo-700: #494F98;
+    --color-violet-300: #D1B9FD;
+    --color-violet-400: #8961C7;
+    --color-violet-500: #7E55BA;
+    --color-violet-600: #7752AE;
+    --color-violet-700: #634591;
+    --color-rose-300: #FFAEB1;
+    --color-rose-400: #D44859;
+    --color-rose-500: #C63A4E;
+    --color-rose-600: #B93C4C;
+    --color-rose-700: #952F3C;
+    --color-orange-300: #FBB594;
+    --color-orange-400: #E57A43;
+    --color-orange-500: #D76D35;
+    --color-orange-600: #AD4F1A;
+    --color-orange-700: #8B3F13;
+    --color-gray-400: #79837D;
+    --color-slate-400: #54615A;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Kerege Som', 'Onest Variable', 'Onest', sans-serif;
