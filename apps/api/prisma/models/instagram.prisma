@@ -1,0 +1,117 @@
+// What the lead agent made of a Direct conversation (InstagramTriageService).
+enum InstagramVerdict {
+  // Not looked at yet, or nothing from the other side to look at.
+  PENDING
+  LEAD
+  NOT_LEAD
+  // Too little to tell ("Hello"): looked at again on the next message.
+  UNSURE
+}
+
+enum InstagramMessageDirection {
+  IN
+  OUT
+}
+
+// A company's Instagram professional account whose Direct messages the CRM
+// reads. Disconnecting keeps the row, for the conversations under it, but
+// drops the token.
+model InstagramAccount {
+  id String @id @default(uuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  // The professional account's ID (`user_id` of GET /me).
+  igUserId String
+  username String
+
+  // Encrypted (secret-box.ts). Null once disconnected.
+  accessToken      String?
+  tokenRefreshedAt DateTime?
+  tokenExpiresAt   DateTime?
+
+  // Where new leads go. Without a branch only company-wide roles see them.
+  branchId  String?
+  branch    Branch? @relation(fields: [branchId], references: [id])
+  managerId String?
+  manager   User?   @relation("InstagramDefaultManager", fields: [managerId], references: [id])
+
+  // Leads the agent makes are logged under this user: every activity has one.
+  connectedById String
+  connectedBy   User   @relation("InstagramConnectedBy", fields: [connectedById], references: [id])
+
+  // Messages older than this never make a lead on their own.
+  connectedAt    DateTime  @default(now())
+  disconnectedAt DateTime?
+
+  lastSyncedAt DateTime?
+  // Why the last sync failed, in Instagram's words; null when it worked.
+  lastError    String?
+
+  conversations InstagramConversation[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([companyId, igUserId])
+  // One company at a time reads an account.
+  @@unique([igUserId], map: "InstagramAccount_igUserId_connected_key", where: raw("(\"disconnectedAt\" IS NULL)"))
+}
+
+model InstagramConversation {
+  id String @id @default(uuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id])
+
+  accountId String
+  account   InstagramAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  // Instagram's conversation ID, and its ID for the other person.
+  igConversationId String
+  participantId    String
+  username         String?
+
+  lastMessageAt DateTime?
+  // Instagram accepts a reply for 24 hours after this.
+  lastInboundAt DateTime?
+
+  verdict       InstagramVerdict @default(PENDING)
+  verdictReason String?
+  // When the agent should look at it next; null when there's nothing new.
+  triageDueAt    DateTime?
+  triageAttempts Int       @default(0)
+
+  messages InstagramMessage[]
+  leads    Lead[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([accountId, igConversationId])
+  @@index([companyId, lastMessageAt])
+  @@index([triageDueAt])
+}
+
+model InstagramMessage {
+  id String @id @default(uuid())
+
+  conversationId String
+  conversation   InstagramConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  igMessageId String
+  direction   InstagramMessageDirection
+  // Null for a photo, voice message, sticker and the like.
+  text        String?
+  sentAt      DateTime
+
+  // Set when it was sent from the CRM.
+  sentById String?
+  sentBy   User?   @relation(fields: [sentById], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([conversationId, igMessageId])
+  @@index([conversationId, sentAt])
+}

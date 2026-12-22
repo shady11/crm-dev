@@ -12,6 +12,9 @@ import { activityText } from '@/modules/activities/activity-templates';
 const TASK_TEMPLATES = {
   // Made when a lead is created; done once the lead converts.
   firstContactCall: (p: { name: string }) => `Call ${p.name}`,
+  // Made with a lead from Instagram Direct, which may have no phone to call;
+  // done once someone answers from the CRM or the lead converts.
+  instagramReply: (p: { name: string }) => `Reply to ${p.name} on Instagram`,
   // Made at reservation; done once the contract is signed.
   confirmDealDocuments: (p: { dealNumber: string }) =>
     `Confirm documents for deal ${p.dealNumber}`,

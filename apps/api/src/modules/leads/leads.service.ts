@@ -403,6 +403,11 @@ export class LeadsService {
 
     let clientId: string;
 
+    // A lead from Instagram may not have one yet, and a client needs one.
+    if (!dto.clientId && !lead.phone) {
+      throw new BadRequestException("Add the lead's phone number first");
+    }
+
     if (dto.clientId) {
       await this.ensureClientAssignable(dto.clientId, user);
       clientId = dto.clientId;
@@ -430,6 +435,12 @@ export class LeadsService {
     await this.tasksService.completeAutomatedTasks(this.prisma, {
       companyId: user.companyId,
       templateKey: 'firstContactCall',
+      leadId: id,
+      actorId: user.id,
+    });
+    await this.tasksService.completeAutomatedTasks(this.prisma, {
+      companyId: user.companyId,
+      templateKey: 'instagramReply',
       leadId: id,
       actorId: user.id,
     });

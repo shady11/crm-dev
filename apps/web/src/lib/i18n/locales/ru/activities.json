@@ -154,7 +154,9 @@
     "discountApprovedPartially": "Скидка согласована: {{percent}}% вместо {{requested}}%",
     "discountChanged": "Скидка изменена: {{percent}}%",
     "discountRemoved": "Скидка снята",
-    "unitRepriced": "Цена объекта «{{unit}}» изменена массовой переоценкой"
+    "unitRepriced": "Цена объекта «{{unit}}» изменена массовой переоценкой",
+    "leadFromInstagram": "Лид «{{name}}» создан из Instagram Direct",
+    "leadLinkedInstagram": "К лиду привязан диалог в Instagram с @{{username}}"
   },
   "actor": {
     "impersonated": "{{admin}} (поддержка платформы) от имени {{user}}",

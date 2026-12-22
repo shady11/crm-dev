@@ -9,7 +9,8 @@
     "lost": "Потерян"
   },
   "page": {
-    "title": "Лиды"
+    "title": "Лиды",
+    "instagram": "Instagram Direct"
   },
   "toolbar": {
     "heading": "Все лиды",
@@ -34,7 +35,8 @@
     "nextContact": "Следующий контакт",
     "today": "Сегодня",
     "tomorrow": "Завтра",
-    "nextContactShort": "Звонок: {{date}}"
+    "nextContactShort": "Звонок: {{date}}",
+    "noPhone": "Телефон не указан"
   },
   "pagination": {
     "rowsPerPage": "Строк на странице"
@@ -90,7 +92,8 @@
     "reassign": {
       "action": "Передать другому менеджеру",
       "short": "Передать"
-    }
+    },
+    "instagramTab": "Instagram"
   },
   "activityTab": {
     "type": {
@@ -162,7 +165,8 @@
     "cancel": "Отмена",
     "converting": "Конвертация...",
     "convert": "Конвертировать",
-    "error": "Не удалось конвертировать лида. Проверьте данные и попробуйте снова."
+    "error": "Не удалось конвертировать лида. Проверьте данные и попробуйте снова.",
+    "phoneMissing": "У лида нет телефона. Добавьте его через «Редактировать» или привяжите существующего клиента."
   },
   "deleteDialog": {
     "title": "Удалить лида?",

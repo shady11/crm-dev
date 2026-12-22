@@ -1,0 +1,51 @@
+# Instagram Direct: setup
+
+The CRM reads the Direct messages of a connected Instagram account once a minute. An AI agent (Claude) decides which conversations look like an enquiry, and those become leads with a "Reply on Instagram" task. Everything goes through Meta's own Instagram API. No ManyChat or other middleman is involved, and the server needs no public address, domain or certificate: the CRM calls Instagram, never the other way round.
+
+## 1. The agent's key (once per server)
+
+1. Create an API key at <https://platform.claude.com/settings/keys> and add credit to the account.
+2. Put it in the server's environment as `ANTHROPIC_API_KEY` and restart the API.
+
+`INSTAGRAM_LEAD_MODEL` chooses the model. The default is `claude-opus-5-6`; `claude-haiku-5-5` costs much less per message and is worth trying if there are many.
+
+Without a key the CRM still works, but **every** new conversation becomes a lead, private chats and adverts included. The same happens to a single conversation if the agent fails on it three times, so an enquiry is never lost to an outage.
+
+The text of conversations is sent to Anthropic. Say so in your privacy policy if you have one.
+
+## 2. The Instagram account
+
+1. In the Instagram app, switch the account to a professional one (Business or Creator).
+2. In the message settings, allow connected tools to access messages.
+
+## 3. The Meta app and the token
+
+1. Open the app at <https://developers.facebook.com/apps> and add the **Instagram** product.
+2. Under App roles, add the account as an **Instagram Tester**, then accept the invitation in Instagram (Settings, Website permissions, Apps and websites, Tester invites).
+3. In Instagram, "API setup with Instagram login", add the account and press **Generate token**. The token needs `instagram_business_basic` and `instagram_business_manage_messages`.
+
+Meta moves and renames these pages now and then; look for the same words nearby.
+
+## 4. Connect it in the CRM
+
+Company settings, **Instagram**: paste the token and choose the branch and manager for new leads. The CRM encrypts the token and renews it before its 60 days run out.
+
+The encryption key is derived from `JWT_SECRET`. After changing that secret, connect the account again.
+
+Only messages that arrive after connecting can make a lead by themselves.
+
+## What needs Meta's approval
+
+A new Meta app has Standard Access, meant for the developer's own accounts. Until the app has Advanced Access, Meta may hide messages from people who have no role in it. **Make the first test from an Instagram account that is also added as a tester**, then from an ordinary one.
+
+If ordinary people's messages don't come through, or the CRM is to serve accounts of other companies, request Advanced Access for the two permissions above. That takes App Review and Business Verification, which in turn needs a website on your own domain.
+
+## Limits
+
+- Instagram allows a reply for 24 hours after the client's last message, up to 1000 bytes (about 500 Cyrillic letters).
+- Photos and voice messages are shown as "Attachment without text". The agent doesn't look inside them.
+- A lead from Instagram has no phone number until the client writes one. The agent fills it in then. A lead can't be turned into a new client without it.
+
+## If messages don't arrive
+
+The account's card in settings shows when messages were last checked and the error Instagram returned, if any. "Session has expired" or "Invalid OAuth access token" means a new token is needed: generate one and paste it in the same form.

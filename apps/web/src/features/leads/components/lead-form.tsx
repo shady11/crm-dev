@@ -77,7 +77,7 @@ function toFormValues(lead?: Lead | null): LeadFormValues {
     if (!lead) return DEFAULT_VALUES;
     return {
         fullName: lead.fullName,
-        phone: lead.phone,
+        phone: lead.phone ?? "",
         email: lead.email ?? "",
         source: lead.source || NONE,
         status: lead.status,
@@ -110,11 +110,15 @@ export function LeadForm({
     // and refuses anyone else's, so there is nothing to pick.
     const canAssign = hasPermission(user, "leads.assign");
 
+    const phoneOptional = !!lead && !lead.phone;
+
     // Rebuilt whenever the language changes, so a validation message that
     // fired before a language switch doesn't stay frozen in the old language.
     const leadSchema = useMemo(() => z.object({
         fullName: z.string().trim().min(2, t("form.validation.nameMin")),
-        phone: z.string().trim().min(5, t("form.validation.phoneMin")),
+        // A lead from Instagram may not have a number yet; its other fields can
+        // still be edited. Once there is one, it stays required.
+        phone: z.string().trim().refine((v) => v.length >= 5 || (phoneOptional && v === ""), t("form.validation.phoneMin")),
         email: z.string().trim().email(t("form.validation.invalidEmail")).optional().or(z.literal("")),
         source: z.string(),
         status: z.enum(LeadStatus),
@@ -135,7 +139,7 @@ export function LeadForm({
         } else if (values.lostReason === LeadLostReason.OTHER && !values.lostNote) {
             ctx.addIssue({ code: "custom", path: ["lostNote"], message: t("form.validation.lostNote") });
         }
-    }), [t]);
+    }), [t, phoneOptional]);
 
     const form = useForm<LeadFormValues>({
         resolver: zodResolver(leadSchema),
@@ -202,7 +206,8 @@ export function LeadForm({
     const handleSubmit = (values: LeadFormValues) => {
         onSubmit({
             fullName: values.fullName.trim(),
-            phone: values.phone.trim(),
+            // Left out rather than blank: the API takes a number or nothing.
+            ...(values.phone.trim() ? { phone: values.phone.trim() } : {}),
             email: values.email?.trim() || undefined,
             source: values.source !== NONE ? values.source : undefined,
             status: values.status,

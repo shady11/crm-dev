@@ -32,6 +32,10 @@ enum NotificationType {
   PLAN_LIMIT_REACHED
   SUBSCRIPTION_ENDING
   SUBSCRIPTION_EXPIRED
+  // A lead made from an Instagram Direct conversation, and a new message
+  // from someone who already is one.
+  INSTAGRAM_LEAD
+  INSTAGRAM_MESSAGE
 }
 
 enum NotificationEntityType {

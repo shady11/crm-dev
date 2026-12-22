@@ -9,7 +9,10 @@ export type LeadClient = { id: string; fullName: string; phone: string } | null;
 export interface Lead {
     id: string;
     fullName: string;
-    phone: string;
+    // null: from Instagram Direct, no number given yet.
+    phone: string | null;
+    // The Direct conversation it came from.
+    instagramConversationId: string | null;
     email: string | null;
     source: string | null;
     status: LeadStatus;

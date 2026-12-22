@@ -80,7 +80,7 @@ export function LeadsTable({
                                 />
                                 <div className="min-w-0">
                                     <p className="truncate font-medium">{lead.fullName}</p>
-                                    <p className="truncate text-xs text-muted-foreground">{lead.phone}</p>
+                                    <p className="truncate text-xs text-muted-foreground">{lead.phone ?? t("table.noPhone")}</p>
                                     {summary && <p className="truncate text-xs text-muted-foreground">{summary}</p>}
                                 </div>
                             </div>
@@ -148,7 +148,7 @@ export function LeadsTable({
                                 <div className="flex items-center gap-3">
                                     <div>
                                         <p className="font-medium">{lead.fullName}</p>
-                                        <p className="text-xs text-muted-foreground">{lead.phone}</p>
+                                        <p className="text-xs text-muted-foreground">{lead.phone ?? t("table.noPhone")}</p>
                                         {summary && <p className="text-xs text-muted-foreground">{summary}</p>}
                                     </div>
                                 </div>

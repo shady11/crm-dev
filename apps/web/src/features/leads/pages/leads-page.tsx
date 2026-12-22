@@ -1,4 +1,5 @@
-import {Plus} from "lucide-react";
+import {Link} from "react-router-dom";
+import {MessageCircle, Plus} from "lucide-react";
 import {Button} from "@/components/ui/button.tsx";
 import {LeadsToolbar} from "@/features/leads/components/leads-toolbar.tsx";
 import {LeadsTable} from "@/features/leads/components/leads-table.tsx";
@@ -14,6 +15,7 @@ import {MoveToBranchDialog} from "@/features/branches/components/move-to-branch-
 import {ReassignManagerDialog} from "@/features/users/components/reassign-manager-dialog.tsx";
 import {useLeadsList} from "@/features/leads/hooks/use-leads-list.ts";
 import {useTranslation} from "react-i18next";
+import {paths} from "@/routes/paths.ts";
 import {useCan} from "@/features/auth/hooks/use-can.ts";
 
 export function LeadsPage() {
@@ -39,12 +41,22 @@ export function LeadsPage() {
         <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">{t("page.title")}</h2>
-                {can("leads.create") ? (
-                    <Button onClick={form.openCreateForm}>
-                        <Plus className="size-3" />
-                        {t("toolbar.addLead")}
-                    </Button>
-                ) : null}
+                <div className="flex flex-wrap justify-end gap-2">
+                    {can("leads.assign") ? (
+                        <Button asChild variant="outline">
+                            <Link to={paths.instagramInbox}>
+                                <MessageCircle className="size-4" />
+                                {t("page.instagram")}
+                            </Link>
+                        </Button>
+                    ) : null}
+                    {can("leads.create") ? (
+                        <Button onClick={form.openCreateForm}>
+                            <Plus className="size-3" />
+                            {t("toolbar.addLead")}
+                        </Button>
+                    ) : null}
+                </div>
             </div>
 
             <div className="space-y-4">

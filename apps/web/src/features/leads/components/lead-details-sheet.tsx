@@ -7,6 +7,7 @@ import type {Lead} from "@/features/leads/api/leads.api.ts";
 import {LeadOverview} from "@/features/leads/components/lead-overview.tsx";
 import {LeadClientTab} from "@/features/leads/components/lead-client-tab.tsx";
 import {LeadActivityTab} from "@/features/leads/components/lead-activity-tab.tsx";
+import {InstagramChat} from "@/features/instagram/components/instagram-chat.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access";
 import {useTranslation} from "react-i18next";
@@ -63,6 +64,9 @@ export function LeadDetailsSheet({
                             <TabsList>
                                 <TabsTrigger value="overview">{t("detailsSheet.overviewTab")}</TabsTrigger>
                                 <TabsTrigger value="activity">{t("detailsSheet.activityTab")}</TabsTrigger>
+                                {lead.instagramConversationId && (
+                                    <TabsTrigger value="instagram">{t("detailsSheet.instagramTab")}</TabsTrigger>
+                                )}
                                 <TabsTrigger value="client">{t("detailsSheet.clientTab")}</TabsTrigger>
                             </TabsList>
 
@@ -73,6 +77,12 @@ export function LeadDetailsSheet({
                             <TabsContent value="activity">
                                 <LeadActivityTab lead={lead} />
                             </TabsContent>
+
+                            {lead.instagramConversationId && (
+                                <TabsContent value="instagram">
+                                    <InstagramChat conversationId={lead.instagramConversationId} />
+                                </TabsContent>
+                            )}
 
                             <TabsContent value="client">
                                 <LeadClientTab lead={lead} onConvert={canEdit ? onRequestConvert : undefined} />

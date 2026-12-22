@@ -28,7 +28,9 @@ model Lead {
   source   String?
   status   LeadStatus @default(NEW)
   fullName String
-  phone    String
+  // Null for a lead that came from Instagram Direct and hasn't given a number
+  // yet. Everyone who enters a lead by hand still has to type one.
+  phone    String?
   email    String?
   comment  String?
 
@@ -67,6 +69,12 @@ model Lead {
   branchId String?
   branch   Branch? @relation(fields: [branchId], references: [id])
 
+  // The Direct conversation this lead came from. One conversation can have
+  // several leads over time: a new one is made when someone writes again
+  // after their lead was lost or deleted.
+  instagramConversationId String?
+  instagramConversation   InstagramConversation? @relation(fields: [instagramConversationId], references: [id], onDelete: SetNull)
+
   activities Activity[]
   tasks      Task[]
 
@@ -80,5 +88,6 @@ model Lead {
   @@index([companyId, branchId])
   @@index([companyId, branchId, status])
   @@index([phone])
+  @@index([instagramConversationId])
   @@index([companyId, preferredProjectId])
 }

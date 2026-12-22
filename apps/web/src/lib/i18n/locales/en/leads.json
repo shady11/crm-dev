@@ -9,7 +9,8 @@
     "lost": "Lost"
   },
   "page": {
-    "title": "Leads"
+    "title": "Leads",
+    "instagram": "Instagram Direct"
   },
   "toolbar": {
     "heading": "All Leads",
@@ -34,7 +35,8 @@
     "nextContact": "Next contact",
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "nextContactShort": "Call: {{date}}"
+    "nextContactShort": "Call: {{date}}",
+    "noPhone": "No phone yet"
   },
   "pagination": {
     "rowsPerPage": "Rows per page"
@@ -90,7 +92,8 @@
     "reassign": {
       "action": "Reassign to another manager",
       "short": "Reassign"
-    }
+    },
+    "instagramTab": "Instagram"
   },
   "activityTab": {
     "type": {
@@ -162,7 +165,8 @@
     "cancel": "Cancel",
     "converting": "Converting...",
     "convert": "Convert",
-    "error": "Could not convert this lead. Check the details and try again."
+    "error": "Could not convert this lead. Check the details and try again.",
+    "phoneMissing": "This lead has no phone number. Add one with Edit, or link an existing client."
   },
   "deleteDialog": {
     "title": "Delete lead?",

@@ -1,0 +1,64 @@
+{
+  "inbox": {
+    "title": "Instagram Direct",
+    "description": "The AI agent reads new messages and decides which look like an enquiry. Check its decisions here.",
+    "filters": {
+      "ALL": "All",
+      "LEAD": "Leads",
+      "NOT_LEAD": "Not leads",
+      "UNSURE": "Unclear"
+    },
+    "emptyTitle": "No conversations",
+    "emptyDescription": "New Direct messages appear here within a minute or two.",
+    "you": "You",
+    "reason": "Why the agent decided so",
+    "createLead": "Create lead",
+    "openLead": "Open lead",
+    "leadCreated": "Lead created",
+    "leadError": "Could not create the lead"
+  },
+  "verdict": {
+    "PENDING": "Not checked yet",
+    "LEAD": "Lead",
+    "NOT_LEAD": "Not a lead",
+    "UNSURE": "Unclear"
+  },
+  "chat": {
+    "attachment": "Attachment without text",
+    "placeholder": "Reply on Instagram",
+    "send": "Send",
+    "sendError": "Message not sent",
+    "tooLong": "Too long: Instagram accepts up to 1000 bytes.",
+    "windowClosed": "More than 24 hours have passed since the client's last message. Instagram won't take a reply from here until they write again.",
+    "disconnected": "This Instagram account is disconnected, so you can't reply from here."
+  },
+  "settings": {
+    "title": "Instagram",
+    "description": "Leads are created automatically from Direct messages.",
+    "agentOn": "The AI agent is on: only conversations that look like an enquiry become leads. To do this, conversations are sent to Anthropic (Claude).",
+    "agentOffTitle": "The AI agent isn't set up",
+    "agentOffDescription": "Until the server has an ANTHROPIC_API_KEY, every new conversation becomes a lead, private chats and adverts included.",
+    "lastSync": "Messages checked {{date}}, {{time}}",
+    "neverSynced": "Messages haven't been checked yet",
+    "syncError": "Messages can't be read",
+    "disconnect": "Disconnect",
+    "disconnectTitle": "Disconnect @{{username}}?",
+    "disconnectDescription": "New messages will stop coming in. Leads and conversations stay.",
+    "connectTitle": "Connect an account",
+    "connectAnother": "Connect another account",
+    "step1": "In Instagram, switch the account to a professional one (Business or Creator) and allow access to messages in the message settings.",
+    "step2": "In your app on developers.facebook.com, add this account in the Instagram section and press Generate token.",
+    "step3": "Paste the token here. The CRM renews it by itself from then on.",
+    "token": "Access token",
+    "connect": "Connect",
+    "connecting": "Connecting...",
+    "connected": "@{{username}} connected",
+    "connectError": "Could not connect",
+    "branch": "Branch for new leads",
+    "noBranch": "No branch",
+    "manager": "Manager for new leads",
+    "noManager": "Don't assign",
+    "saved": "Saved",
+    "saveError": "Could not save"
+  }
+}

@@ -29,6 +29,8 @@ model Branch {
   tasks      Task[]
   activities Activity[]
 
+  instagramAccounts InstagramAccount[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
