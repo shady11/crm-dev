@@ -607,10 +607,9 @@ export const SidebarMenuButton = ({
         "hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
         "focus-visible:sidebar-ring-[3px] outline-none focus-visible:ring-sidebar-ring/32",
         "active:bg-sidebar-accent active:text-sidebar-accent-foreground",
-        // Active item: the white pill used by the segmented tabs,
-        // with dark text and a brand-coloured icon, as in the reference.
-        "data-[active=true]:seg-thumb data-[active=true]:font-semibold data-[active=true]:text-foreground data-[active=true]:[&>svg]:text-sidebar-primary",
-        "data-[active=true]:hover:text-foreground",
+        // Active item: solid brand fill with white text and icon.
+        "data-[active=true]:bg-primary data-[active=true]:font-semibold data-[active=true]:text-primary-foreground",
+        "data-[active=true]:hover:text-primary-foreground data-[active=true]:active:text-primary-foreground",
         "rounded-[6px]",
         "group-has-data-[sidebar=menu-action]/menu-item:pe-8",
         "[&>span:last-child]:truncate",

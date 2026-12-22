@@ -56,13 +56,13 @@ export function NavActivePill({children}: {children: ReactNode}) {
             className={cn(
                 "relative isolate",
                 // The pill replaces the active item's own background.
-                "[&_[data-sidebar=menu-button][data-active=true]]:bg-transparent [&_[data-sidebar=menu-button][data-active=true]]:shadow-none",
+                "[&_[data-sidebar=menu-button][data-active=true]]:bg-transparent",
             )}
         >
             <span
                 aria-hidden
                 className={cn(
-                    "pointer-events-none absolute -z-1 rounded-[6px] seg-thumb",
+                    "pointer-events-none absolute -z-1 rounded-[6px] bg-primary",
                     ready && "transition-[top,left,width,height,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]",
                     "motion-reduce:transition-none",
                     box ? "opacity-100" : "opacity-0",
