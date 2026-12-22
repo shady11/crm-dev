@@ -99,6 +99,33 @@ describe('LeadAgentService.read', () => {
     });
   });
 
+  describe('model', () => {
+    afterEach(() => delete process.env.INSTAGRAM_LEAD_MODEL);
+
+    it('is Haiku by default, without the fallback it does not support', async () => {
+      delete process.env.INSTAGRAM_LEAD_MODEL;
+      const { agent, create } = agentAnswering({});
+      await agent.read(input);
+      const [request] = create.mock.calls[0] as [object];
+      expect(request).toMatchObject({ model: 'claude-haiku-5-5' });
+      expect(request).not.toHaveProperty('fallbacks');
+      expect(request).not.toHaveProperty('betas');
+    });
+
+    it('can be changed, and then falls back on a refusal', async () => {
+      process.env.INSTAGRAM_LEAD_MODEL = 'claude-opus-5-6';
+      const { agent, create } = agentAnswering({});
+      await agent.read(input);
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          model: 'claude-opus-5-6',
+          fallbacks: 'default',
+          betas: ['server-side-fallback-2026-07-01'],
+        }),
+      );
+    });
+  });
+
   it.each(['refusal', 'max_tokens', 'schema_enforcement_failed'])(
     'throws on %s instead of using a partial answer',
     async (stop_reason) => {

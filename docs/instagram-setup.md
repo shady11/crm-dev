@@ -7,9 +7,9 @@ The CRM reads the Direct messages of a connected Instagram account once a minute
 1. Create an API key at <https://platform.claude.com/settings/keys> and add credit to the account.
 2. Put it in the server's environment as `ANTHROPIC_API_KEY` and restart the API.
 
-`INSTAGRAM_LEAD_MODEL` chooses the model. The default is `claude-opus-5-6`; `claude-haiku-5-5` costs much less per message and is worth trying if there are many.
+`INSTAGRAM_LEAD_MODEL` chooses the model. The default is `claude-haiku-5-5`, the cheapest. If it sorts messages wrongly too often, set `claude-opus-5-6`: it is more capable and costs about 40 times more per token.
 
-Without a key the CRM still works, but **every** new conversation becomes a lead, private chats and adverts included. The same happens to a single conversation if the agent fails on it three times, so an enquiry is never lost to an outage.
+Without a key the CRM still works, but **every** new conversation becomes a lead, private chats and adverts included. The same happens to a single conversation if the agent fails on it or declines it three times, so an enquiry is never lost to an outage.
 
 The text of conversations is sent to Anthropic. Say so in your privacy policy if you have one.
 

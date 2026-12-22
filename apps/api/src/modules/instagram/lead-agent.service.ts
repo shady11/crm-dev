@@ -3,7 +3,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { FinancingType } from '@/generated/prisma/enums';
 import { normalizePhone } from '@/common/utils/phone.util';
 
-const DEFAULT_MODEL = 'claude-opus-5-6';
+const DEFAULT_MODEL = 'claude-haiku-5-5';
 const REASON_MAX = 300;
 const SUMMARY_MAX = 1000;
 
@@ -162,12 +162,18 @@ export class LeadAgentService {
 
   async read(input: LeadAgentInput): Promise<LeadAgentResult> {
     this.client ??= new Anthropic({ timeout: 60_000 });
+    const model = process.env.INSTAGRAM_LEAD_MODEL?.trim() || DEFAULT_MODEL;
     const response = await this.client.beta.messages.create({
-      model: process.env.INSTAGRAM_LEAD_MODEL?.trim() || DEFAULT_MODEL,
+      model,
       max_tokens: 8000,
-      betas: ['server-side-fallback-2026-07-01'],
       // A message the safety check declines is read by another model instead.
-      fallbacks: 'default',
+      // Haiku has no such fallback: there the refusal counts as a failed look.
+      ...(model.includes('haiku')
+        ? {}
+        : {
+            betas: ['server-side-fallback-2026-07-01'],
+            fallbacks: 'default' as const,
+          }),
       output_config: {
         effort: 'low',
         format: { type: 'json_schema', schema: SCHEMA },
