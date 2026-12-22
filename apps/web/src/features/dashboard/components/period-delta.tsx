@@ -6,7 +6,6 @@ import {useTranslation} from "react-i18next";
  * How a number moved against the same stretch of the previous period:
  * a green or red percentage, "new" when there was nothing to compare with,
  * and the previous value itself so the percentage isn't read on its own.
- * Which dates it's compared with is said once, above the cards.
  */
 export function PeriodDelta({current, previous, formatPrevious}: {
     current: number;

@@ -8,7 +8,6 @@
     "year": "Жыл"
   },
   "compare": {
-    "period": "Салыштыруу мезгили: {{range}}",
     "previous": "мурда {{value}}",
     "new": "жаңы",
     "noChange": "өзгөрүүсүз"

@@ -8,7 +8,6 @@
     "year": "Год"
   },
   "compare": {
-    "period": "Сравнение с периодом {{range}}",
     "previous": "было {{value}}",
     "new": "впервые",
     "noChange": "без изменений"
