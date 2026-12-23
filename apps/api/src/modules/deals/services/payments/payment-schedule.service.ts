@@ -18,6 +18,7 @@ import { DealActivityService } from '../deal-activity.service';
 import {
   DealNotFoundException,
   PaymentScheduleAlreadyGeneratedException,
+  PaymentScheduleTotalMismatchException,
 } from '../../exceptions';
 import { GeneratePaymentScheduleDto } from '../../dto/payments/generate-payment-schedule.dto';
 import { DealMapper } from '@/modules/deals/mappers/deal.mapper';
@@ -26,7 +27,7 @@ import { activityText } from '@/modules/activities/activity-templates';
 import { ScheduleNeededNotifier } from '../schedule-needed-notifier.service';
 import { DocumentGenerationService } from '@/modules/document-generation/document-generation.service';
 import { startOfToday } from './overdue-installments';
-import { buildScheduleRows } from './schedule-rows';
+import { buildCustomScheduleRows, buildScheduleRows } from './schedule-rows';
 
 @Injectable()
 export class PaymentScheduleService {
@@ -82,15 +83,7 @@ export class PaymentScheduleService {
         );
       }
 
-      const installments = dto.installments;
-      const firstDate = new Date(dto.firstPaymentDate);
-      const rows = buildScheduleRows(dealId, {
-        remaining,
-        installments,
-        firstDate,
-        intervalMonths: dto.intervalMonths ?? 1,
-        today: startOfToday(),
-      });
+      const rows = scheduleRows(dealId, dto, remaining);
 
       await db.paymentSchedule.createMany({ data: rows });
 
@@ -102,8 +95,8 @@ export class PaymentScheduleService {
         action: ActivityAction.UPDATED_DEAL,
         type: ActivityType.DEAL_UPDATED,
         ...activityText('paymentScheduleGeneratedTerms', {
-          installments,
-          firstDate: firstDate.toISOString().slice(0, 10),
+          installments: rows.length,
+          firstDate: (rows[0].dueDate as Date).toISOString().slice(0, 10),
         }),
       });
 
@@ -157,4 +150,38 @@ export class PaymentScheduleService {
       );
     }
   }
+}
+
+/** The payments as entered, or equal installments made from the terms. */
+function scheduleRows(
+  dealId: string,
+  dto: GeneratePaymentScheduleDto,
+  remaining: Prisma.Decimal,
+): Prisma.PaymentScheduleCreateManyInput[] {
+  const today = startOfToday();
+  if (dto.rows) {
+    const rows = dto.rows.map((row) => ({
+      dueDate: new Date(row.dueDate),
+      amount: new Prisma.Decimal(row.amount),
+    }));
+    const total = Prisma.Decimal.sum(...rows.map((row) => row.amount));
+    // Short of the balance, part of the debt would have no due date and
+    // never fall overdue; over it, the last payments could never be made.
+    if (!total.equals(remaining)) {
+      throw new PaymentScheduleTotalMismatchException(total, remaining);
+    }
+    return buildCustomScheduleRows(dealId, rows, today);
+  }
+  if (dto.installments == null || dto.firstPaymentDate == null) {
+    throw new BadRequestException(
+      'Give the payments, or the number of installments and the first date.',
+    );
+  }
+  return buildScheduleRows(dealId, {
+    remaining,
+    installments: dto.installments,
+    firstDate: new Date(dto.firstPaymentDate),
+    intervalMonths: dto.intervalMonths ?? 1,
+    today,
+  });
 }

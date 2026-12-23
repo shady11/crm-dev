@@ -8,6 +8,7 @@ import {useDealActions} from "@/features/deals/hooks/use-deal-actions";
 import {usePaymentForm} from "@/features/deals/hooks/use-payment-form.ts";
 import {DEAL_STATUS_VISUALS} from "@/features/deals/types/deal.types";
 import {DealHistoryCard} from "@/features/deals/components/deal-details/deal-history-card.tsx";
+import {GenerateScheduleDialog} from "@/features/deals/components/deal-details/generate-schedule-dialog.tsx";
 import {DealPaymentScheduleCard} from "@/features/deals/components/deal-details/deal-payment-schedule-card.tsx";
 import {DealPaymentsHistoryCard} from "@/features/deals/components/deal-details/deal-payments-history-card.tsx";
 import type {DealDetails} from "../api/deals.api";
@@ -26,7 +27,6 @@ import {
     SignContractDialog
 } from "@/features/deals/components/deal-details/deal-lifecycle-dialogs.tsx";
 import {
-    GenerateScheduleDialog,
     RecordPaymentDialog,
     VoidPaymentDialog
 } from "@/features/deals/components/deal-details/deal-payment-dialogs.tsx";
@@ -334,7 +334,13 @@ export function DealDetailsPage() {
                 extend={actions.extend}
             />
             <SignContractDialog open={signOpen} onOpenChange={setSignOpen} sign={actions.sign} />
-            <GenerateScheduleDialog open={scheduleOpen} onOpenChange={setScheduleOpen} generateSchedule={actions.generateSchedule} />
+            <GenerateScheduleDialog
+                open={scheduleOpen}
+                onOpenChange={setScheduleOpen}
+                salePrice={deal.salePrice}
+                money={money}
+                generateSchedule={actions.generateSchedule}
+            />
             <VoidPaymentDialog
                 key={`void-${voidSession}`}
                 target={voidTarget}

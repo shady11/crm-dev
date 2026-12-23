@@ -143,7 +143,16 @@ export function useDealActions(dealId: string) {
             await invalidate();
             toast.success({ title: t("toasts.scheduleGenerated") });
         },
-        onError: () => toast.error({ title: t("toasts.scheduleError") }),
+        onError: async (error) => {
+            // A payment came in while the schedule was being written: reload the
+            // deal, so the form shows the new balance.
+            const mismatch = isAxiosError<{ code?: string }>(error) && error.response?.data?.code === "schedule.totalMismatch";
+            toast.error({
+                title: t("toasts.scheduleError"),
+                description: mismatch ? t("toasts.scheduleMismatch") : undefined,
+            });
+            if (mismatch) await invalidate();
+        },
     });
 
     const voidPaymentAction = useMutation({

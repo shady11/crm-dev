@@ -243,10 +243,9 @@ export type GetDealsParams = {
 export const DEAL_ATTENTION_FILTERS = ["discount_pending", "overdue_payments", "expiring_reservations", "schedule_needed"] as const;
 export type DealAttentionFilter = typeof DEAL_ATTENTION_FILTERS[number];
 
+/** The payments as agreed; together they cover exactly what is left to pay. */
 export type GeneratePaymentSchedulePayload = {
-    installments: number;
-    firstPaymentDate: string;
-    intervalMonths?: number;
+    rows: { dueDate: string; amount: number }[];
 };
 
 export type CreatePaymentPayload = {

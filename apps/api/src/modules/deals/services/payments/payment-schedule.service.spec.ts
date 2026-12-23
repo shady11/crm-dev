@@ -10,6 +10,7 @@ import { DealDomainService } from '../deal-domain.service';
 import {
   DealNotFoundException,
   PaymentScheduleAlreadyGeneratedException,
+  PaymentScheduleTotalMismatchException,
 } from '../../exceptions';
 
 /**
@@ -313,6 +314,49 @@ describe('PaymentScheduleService.generate', () => {
       jest.useRealTimers();
     }
   });
+
+  it('saves payments of different amounts and dates as entered', async () => {
+    const { service, prisma, activityService } = build(
+      { status: DealStatus.ACTIVE, salePrice: new Prisma.Decimal(1000) },
+      100,
+    );
+    await service.generate(user, 'deal-1', {
+      rows: [
+        { dueDate: '2999-01-15', amount: 300 },
+        { dueDate: '2999-02-20', amount: 0.1 },
+        { dueDate: '2999-06-01', amount: 599.9 },
+      ],
+    });
+
+    const rows = (prisma.paymentSchedule.createMany as jest.Mock).mock
+      .calls[0][0].data;
+    expect(rows.map((r: any) => [r.order, r.amount.toString()])).toEqual([
+      [1, '300'],
+      [2, '0.1'],
+      [3, '599.9'],
+    ]);
+    expect(activityService.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        templateParams: { installments: 3, firstDate: '2999-01-15' },
+      }),
+    );
+  });
+
+  it.each([899.99, 900.01])(
+    'refuses payments that add up to %d when 900 is left to pay',
+    async (amount) => {
+      const { service, prisma } = build(
+        { status: DealStatus.ACTIVE, salePrice: new Prisma.Decimal(1000) },
+        100,
+      );
+      await expect(
+        service.generate(user, 'deal-1', {
+          rows: [{ dueDate: '2999-01-15', amount }],
+        }),
+      ).rejects.toThrow(PaymentScheduleTotalMismatchException);
+      expect(prisma.paymentSchedule.createMany).not.toHaveBeenCalled();
+    },
+  );
 
   it('scopes the deal lookup to the requesting branch for branch-scoped roles', async () => {
     const branchUser = {

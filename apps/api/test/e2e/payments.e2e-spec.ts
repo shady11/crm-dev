@@ -10,7 +10,7 @@ import {
   today,
 } from './app';
 
-const [unitA, unitB] = UNITS.payments.map(alphaUnit);
+const [unitA, unitB, unitC] = UNITS.payments.map(alphaUnit);
 const price = ALPHA.unitPrice; // 50 000
 
 const pay = (amount: number, paymentType = 'INSTALLMENT') => ({
@@ -158,6 +158,60 @@ describe('Payments and refunds (e2e)', () => {
       refunded: 5_000,
       net: 50_000,
     });
+  });
+
+  it('takes a schedule with a first payment and its own amounts and dates', async () => {
+    const deal = await activeDeal(
+      admin,
+      unitC,
+      ALPHA.clients.complete.id,
+      price,
+    );
+    const url = `/api/deals/${deal.id}/payment-schedule`;
+    const row = (dueDate: string, amount: number) => ({ dueDate, amount });
+
+    // It has to cover exactly what is left to pay.
+    const short = await admin
+      .post(url)
+      .send({ rows: [row('2099-01-15', 49_999)] })
+      .expect(409);
+    expect(short.body).toMatchObject({
+      code: 'schedule.totalMismatch',
+      remaining: price,
+    });
+    for (const rows of [
+      [],
+      [row('2099-01-15', 60_000), row('2099-02-15', -10_000)],
+      [{ amount: price }],
+      [row('soon', price)],
+    ]) {
+      await admin.post(url).send({ rows }).expect(400);
+    }
+
+    const res = await admin
+      .post(url)
+      .send({
+        rows: [
+          row('2099-01-15', 20_000),
+          row('2099-09-01', 22_500.5),
+          row('2099-04-10', 7_499.5),
+        ],
+      })
+      .expect(201);
+    expect((res.body as Deal).paymentSchedules.map((s) => s.amount)).toEqual([
+      20_000, 7_499.5, 22_500.5,
+    ]);
+
+    // Money still goes to the earliest payment first.
+    const paid = await admin
+      .post(`/api/deals/${deal.id}/payments`)
+      .send(pay(25_000))
+      .expect(201);
+    expect((paid.body as Deal).paymentSchedules.map((s) => s.status)).toEqual([
+      'PAID',
+      'PARTIAL',
+      'PENDING',
+    ]);
   });
 
   it('a deposit taken at booking can be refunded after cancellation', async () => {

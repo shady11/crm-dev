@@ -23,68 +23,6 @@ import {getExchangeRates} from "@/features/payments/api/payments.api.ts";
 import {rateQuote} from "@/features/payments/utils/fx.ts";
 import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
 
-interface GenerateScheduleDialogProps {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
-    generateSchedule: DealActions["generateSchedule"];
-}
-
-export function GenerateScheduleDialog({ open, onOpenChange, generateSchedule }: GenerateScheduleDialogProps) {
-    const { t } = useTranslation(["deals", "payments"]);
-    const { user } = useAuth();
-    const [installments, setInstallments] = useState(1);
-    const [firstPaymentDate, setFirstPaymentDate] = useState(() => [parseDate(companyToday(user?.company?.timezone))]);
-    const [intervalMonths, setIntervalMonths] = useState(1);
-    return (
-        <Dialog open={open} onOpenChange={(details) => onOpenChange(details.open)}>
-            <DialogContent size="sm">
-                <DialogHeader title={t("detailsPage.scheduleDialogTitle")}/>
-                <DialogBody className="flex flex-col gap-3">
-                    <Field>
-                        <FieldLabel>{t("detailsPage.numberOfInstallments")}</FieldLabel>
-                        <NumberInput
-                            value={String(installments)}
-                            min={1}
-                            onValueChange={({ valueAsNumber }) => setInstallments(Number.isNaN(valueAsNumber) ? 1 : valueAsNumber)}
-                        >
-                            <NumberInputGroup><NumberInputInput /></NumberInputGroup>
-                        </NumberInput>
-                    </Field>
-                    <Field>
-                        <FieldLabel>{t("detailsPage.firstPaymentDate")}</FieldLabel>
-                        <DealDatePicker value={firstPaymentDate} onValueChange={setFirstPaymentDate} />
-                    </Field>
-                    <Field>
-                        <FieldLabel>{t("detailsPage.intervalMonths")}</FieldLabel>
-                        <NumberInput
-                            value={String(intervalMonths)}
-                            min={1}
-                            onValueChange={({ valueAsNumber }) => setIntervalMonths(Number.isNaN(valueAsNumber) ? 1 : valueAsNumber)}
-                        >
-                            <NumberInputGroup><NumberInputInput /></NumberInputGroup>
-                        </NumberInput>
-                    </Field>
-                </DialogBody>
-                <DialogFooter>
-                    <Button variant="secondary" onClick={() => onOpenChange(false)}>{t("detailsPage.back")}</Button>
-                    <Button
-                        disabled={!installments || !firstPaymentDate || generateSchedule.isPending}
-                        isLoading={generateSchedule.isPending}
-                        onClick={() =>
-                            generateSchedule.mutate(
-                                { installments, firstPaymentDate: new Date(firstPaymentDate[0].toString()).toISOString(), intervalMonths },
-                                { onSuccess: () => onOpenChange(false) },
-                            )
-                        }
-                    >
-                        {t("detailsPage.generate")}
-                    </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
 interface VoidPaymentDialogProps {
     /** The payment to void; the dialog is open while it is set. */
     target: DealDetails["payments"][number] | null;
