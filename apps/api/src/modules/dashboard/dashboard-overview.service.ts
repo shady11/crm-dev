@@ -341,6 +341,7 @@ export class DashboardOverviewService {
       : [[], 0];
     // SH-6: missed follow-ups, oldest first. Same rule as the leads
     // list's "Follow-up overdue" filter, so "View all" opens exactly these.
+    // Only for whoever can open leads: Finance can't.
     const followUpWhere: Prisma.LeadWhereInput = {
       companyId,
       branchId: effectiveBranchId,
@@ -349,20 +350,22 @@ export class DashboardOverviewService {
       ...(projectId ? { preferredProjectId: projectId } : {}),
       ...overdueFollowUpWhere(),
     };
-    const [followUpLeads, followUpTotal] = await Promise.all([
-      this.prisma.lead.findMany({
-        where: followUpWhere,
-        select: {
-          id: true,
-          fullName: true,
-          nextContactAt: true,
-          manager: { select: { id: true, fullName: true } },
-        },
-        orderBy: { nextContactAt: 'asc' },
-        take: 5,
-      }),
-      this.prisma.lead.count({ where: followUpWhere }),
-    ]);
+    const [followUpLeads, followUpTotal] = hasPermission(user, 'leads.view')
+      ? await Promise.all([
+          this.prisma.lead.findMany({
+            where: followUpWhere,
+            select: {
+              id: true,
+              fullName: true,
+              nextContactAt: true,
+              manager: { select: { id: true, fullName: true } },
+            },
+            orderBy: { nextContactAt: 'asc' },
+            take: 5,
+          }),
+          this.prisma.lead.count({ where: followUpWhere }),
+        ])
+      : [[], 0];
 
     // E2E-4: activated deals waiting for a payment schedule, oldest
     // first, for whoever can make one.

@@ -205,7 +205,10 @@ describe('DashboardOverviewService', () => {
       ]);
       prisma.lead.count.mockResolvedValue(3);
 
-      const result = await service.getAttentionItems(salesHeadUser);
+      const result = await service.getAttentionItems({
+        ...salesHeadUser,
+        permissions: ['leads.view'],
+      });
 
       const args = prisma.lead.findMany.mock.calls[0][0];
       expect(args.where).toEqual(
@@ -229,10 +232,24 @@ describe('DashboardOverviewService', () => {
 
     it('getAttentionItems keeps a self-scoped viewer to their own leads', async () => {
       const { service, prisma } = build();
-      await service.getAttentionItems(selfScopedUser);
+      await service.getAttentionItems({
+        ...selfScopedUser,
+        permissions: [...selfScopedUser.permissions, 'leads.view'],
+      });
       expect(prisma.lead.findMany.mock.calls[0][0].where.managerId).toBe(
         'self-1',
       );
+    });
+
+    it('getAttentionItems leaves leads out for a viewer who cannot open them', async () => {
+      const { service, prisma } = build();
+      const result = await service.getAttentionItems({
+        ...adminUser,
+        permissions: ['dashboard.view', 'dashboard.finance_overview'],
+      });
+
+      expect(prisma.lead.findMany).not.toHaveBeenCalled();
+      expect(result.overdueFollowUps).toEqual({ total: 0, leads: [] });
     });
 
     it("getTeamSnapshot counts each person's missed follow-ups", async () => {

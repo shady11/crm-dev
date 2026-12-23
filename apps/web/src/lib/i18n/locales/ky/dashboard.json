@@ -42,7 +42,11 @@
     "overdueDeals_many": "{{count}} бүтүм боюнча",
     "overdueDeals_other": "{{count}} бүтүм боюнча",
     "noOverdue": "Мөөнөтү өткөн жок",
-    "outstanding": "Бардык бүтүмдөр боюнча калган карыз"
+    "outstanding": "Бардык бүтүмдөр боюнча калган карыз",
+    "outstandingUnscheduled_one": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
+    "outstandingUnscheduled_few": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
+    "outstandingUnscheduled_many": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
+    "outstandingUnscheduled_other": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}"
   },
   "inventory": {
     "title": "Долбоорлор боюнча калдык",
@@ -147,12 +151,6 @@
   "financeOverview": {
     "title": "Финансылык обзор",
     "collectedThisMonth": "Ушул айда чогултулду",
-    "outstandingBalance": "Калган карыз",
-    "overdue": "Мөөнөтү өткөн",
-    "overdueCount_one": "{{count}} мөөнөтү өткөн төлөм",
-    "overdueCount_few": "{{count}} мөөнөтү өткөн төлөм",
-    "overdueCount_many": "{{count}} мөөнөтү өткөн төлөм",
-    "overdueCount_other": "{{count}} мөөнөтү өткөн төлөм",
     "upcoming": "30 күн ичинде төлөнүүчү",
     "upcomingCount_one": "{{count}} төлөм",
     "upcomingCount_few": "{{count}} төлөм",
@@ -170,10 +168,6 @@
       "OTHER": "Башка",
       "OFFSET": "Өз ара эсептешүү (бартер)"
     },
-    "outstandingUnscheduled_one": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
-    "outstandingUnscheduled_few": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
-    "outstandingUnscheduled_many": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
-    "outstandingUnscheduled_other": "анын ичинде графиги жок {{count}} бүтүм боюнча {{amount}}",
     "offsetThisMonth": "Дагы өз ара эсептешүү менен: {{amount}}"
   },
   "gettingStarted": {

@@ -42,7 +42,11 @@
     "overdueDeals_many": "по {{count}} сделкам",
     "overdueDeals_other": "по {{count}} сделкам",
     "noOverdue": "Просрочек нет",
-    "outstanding": "Остаток долга по всем сделкам"
+    "outstanding": "Остаток долга по всем сделкам",
+    "outstandingUnscheduled_one": "в т. ч. {{amount}} по {{count}} сделке без графика",
+    "outstandingUnscheduled_few": "в т. ч. {{amount}} по {{count}} сделкам без графика",
+    "outstandingUnscheduled_many": "в т. ч. {{amount}} по {{count}} сделкам без графика",
+    "outstandingUnscheduled_other": "в т. ч. {{amount}} по {{count}} сделкам без графика"
   },
   "inventory": {
     "title": "Остатки по проектам",
@@ -147,12 +151,6 @@
   "financeOverview": {
     "title": "Финансовый обзор",
     "collectedThisMonth": "Собрано за месяц",
-    "outstandingBalance": "Остаток задолженности",
-    "overdue": "Просрочено",
-    "overdueCount_one": "{{count}} просроченный платёж",
-    "overdueCount_few": "{{count}} просроченных платежа",
-    "overdueCount_many": "{{count}} просроченных платежей",
-    "overdueCount_other": "{{count}} просроченных платежа",
     "upcoming": "К оплате в течение 30 дней",
     "upcomingCount_one": "{{count}} платёж",
     "upcomingCount_few": "{{count}} платежа",
@@ -170,10 +168,6 @@
       "OTHER": "Другое",
       "OFFSET": "Взаимозачёт (бартер)"
     },
-    "outstandingUnscheduled_one": "в т. ч. {{amount}} по {{count}} сделке без графика",
-    "outstandingUnscheduled_few": "в т. ч. {{amount}} по {{count}} сделкам без графика",
-    "outstandingUnscheduled_many": "в т. ч. {{amount}} по {{count}} сделкам без графика",
-    "outstandingUnscheduled_other": "в т. ч. {{amount}} по {{count}} сделкам без графика",
     "offsetThisMonth": "Ещё взаимозачётом: {{amount}}"
   },
   "gettingStarted": {

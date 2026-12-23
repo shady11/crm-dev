@@ -178,7 +178,7 @@ export function DashboardPage() {
                 <div className="lg:col-span-2">
                     <SalesTrendChart data={revenueTrend.data ?? []} />
                 </div>
-                {summary ? <CollectionsCard data={summary.collections} period={period} /> : null}
+                {summary ? <CollectionsCard data={summary.collections} period={period} unscheduled={financeOverview.data?.unscheduled} /> : null}
             </div>
 
             {canViewFinanceOverview && financeOverview.data ? <FinanceOverviewCard data={financeOverview.data} /> : null}
