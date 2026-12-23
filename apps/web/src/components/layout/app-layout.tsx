@@ -53,7 +53,7 @@ export function AppLayout() {
                     {/* Over the header row, which is the last 16 units of this
                         block, and free to grow down over the page. */}
                     {showIsland ? (
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-start justify-center pt-[1.15rem]">
+                        <div className="pointer-events-none @container absolute inset-x-0 bottom-0 flex h-16 items-start justify-center pt-[1.15rem]">
                             <DynamicIsland />
                         </div>
                     ) : null}

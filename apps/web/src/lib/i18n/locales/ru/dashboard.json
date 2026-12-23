@@ -127,6 +127,9 @@
     "scheduleNeededSigned": "договор от {{date}}"
   },
   "island": {
+    "today": "Сегодня",
+    "allTasks": "Все задачи",
+    "noTasks": "Срочных задач нет.",
     "allClear": "Срочного нет",
     "overduePayments": "Просроченные платежи",
     "reservations": "Истекающие брони",

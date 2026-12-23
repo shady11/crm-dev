@@ -7,11 +7,8 @@ import type {AttentionItems} from "@/features/dashboard/api/dashboard.api.ts";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {useTranslation} from "react-i18next";
 import {priceChangePercent} from "@/features/units/api/unit-price-requests.api.ts";
+import {daysUntil} from "@/features/dashboard/utils/days-until.ts";
 import {useTaskTitle} from "@/features/tasks/hooks/use-task-title.ts";
-
-function daysUntil(iso: string) {
-    return Math.ceil((new Date(iso).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-}
 
 function daysSince(iso: string) {
     return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24)));

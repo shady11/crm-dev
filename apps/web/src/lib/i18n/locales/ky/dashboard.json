@@ -127,6 +127,9 @@
     "scheduleNeededSigned": "келишим {{date}}"
   },
   "island": {
+    "today": "Бүгүн",
+    "allTasks": "Бардык тапшырмалар",
+    "noTasks": "Шашылыш тапшырма жок.",
     "allClear": "Шашылыш иш жок",
     "overduePayments": "Мөөнөтү өткөн төлөмдөр",
     "reservations": "Бүтүп жаткан брондор",

@@ -127,6 +127,9 @@
     "scheduleNeededSigned": "signed {{date}}"
   },
   "island": {
+    "today": "Today",
+    "allTasks": "All tasks",
+    "noTasks": "No urgent tasks.",
     "allClear": "Nothing urgent",
     "overduePayments": "Overdue payments",
     "reservations": "Reservations expiring",
