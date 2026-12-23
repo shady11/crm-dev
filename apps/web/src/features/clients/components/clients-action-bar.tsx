@@ -1,4 +1,5 @@
-import {TrashIcon, XIcon} from "@phosphor-icons/react";
+import {TrashIcon} from "@phosphor-icons/react";
+import {XIcon} from "@/components/ui/line-icons.tsx";
 import {
     ActionBar,
     ActionBarBody,

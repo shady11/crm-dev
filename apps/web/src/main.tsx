@@ -10,7 +10,7 @@ import {ErrorBoundary} from "@/components/shared/error-boundary.tsx";
 import "@/lib/i18n"
 
 // Size where a class doesn't set one. The text or label beside an icon says what it means.
-const ICON_DEFAULTS = {size: 24, "aria-hidden": true} as const;
+const ICON_DEFAULTS = {size: 24, weight: "duotone", "aria-hidden": true} as const;
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>

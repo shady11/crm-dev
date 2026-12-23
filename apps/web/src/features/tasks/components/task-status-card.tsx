@@ -1,4 +1,5 @@
-import {CheckCircleIcon, CircleIcon, ClockIcon, XCircleIcon} from "@phosphor-icons/react";
+import {CheckCircleIcon, ClockIcon, XCircleIcon} from "@phosphor-icons/react";
+import {CircleIcon} from "@/components/ui/line-icons.tsx";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {TASK_STATUS_CLASSES, TASK_STATUS_LABEL_KEYS, type TaskStatus} from "@/features/tasks/types/task.types.ts";
 import {useTranslation} from "react-i18next";

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {PlusIcon} from "@phosphor-icons/react";
+import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { createFloor } from "@/features/floors/api/floors.api.ts";

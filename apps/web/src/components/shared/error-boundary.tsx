@@ -1,6 +1,7 @@
 import {Component, type ErrorInfo, type ReactNode} from "react";
 import {withTranslation, type WithTranslation} from "react-i18next";
-import {ArrowClockwiseIcon, WarningIcon} from "@phosphor-icons/react";
+import {WarningIcon} from "@phosphor-icons/react";
+import {ArrowClockwiseIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 
@@ -31,7 +32,7 @@ class ErrorBoundaryBase extends Component<ErrorBoundaryProps, ErrorBoundaryState
                 <Empty className="h-[calc(100vh-var(--spacing)*28)]">
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
-                            <WarningIcon weight="light" />
+                            <WarningIcon />
                         </EmptyMedia>
                         <EmptyTitle>{t("errors.genericTitle")}</EmptyTitle>
                         <EmptyDescription>{t("errors.tryAgain")}</EmptyDescription>

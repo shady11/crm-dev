@@ -1,7 +1,8 @@
 import {useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {isAxiosError} from "axios";
-import {DownloadSimpleIcon, FileXIcon, UploadSimpleIcon} from "@phosphor-icons/react";
+import {FileXIcon} from "@phosphor-icons/react";
+import {DownloadSimpleIcon, UploadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Badge} from "@/components/ui/badge.tsx";

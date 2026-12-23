@@ -1,5 +1,6 @@
 import {useNavigate} from "react-router-dom";
-import {ArrowLeftIcon, CompassIcon, SquaresFourIcon} from "@phosphor-icons/react";
+import {CompassIcon, SquaresFourIcon} from "@phosphor-icons/react";
+import {ArrowLeftIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle,} from "@/components/ui/empty.tsx";
 import {paths} from "@/routes/paths";
@@ -15,7 +16,7 @@ export function NotFoundPage() {
             <Empty className=" h-[calc(100vh-var(--spacing)*28)]">
                 <EmptyHeader>
                     <EmptyMedia variant="icon">
-                        <CompassIcon weight="light" />
+                        <CompassIcon />
                     </EmptyMedia>
                     <EmptyTitle>{t("notFoundPage.title")}</EmptyTitle>
                     <EmptyDescription>

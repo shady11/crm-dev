@@ -1,6 +1,7 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useTranslation} from "react-i18next";
-import {DotsThreeVerticalIcon, FolderUserIcon} from "@phosphor-icons/react";
+import {FolderUserIcon} from "@phosphor-icons/react";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {Avatar, AvatarFallback, AvatarGroupCount} from "@/components/ui/avatar.tsx";
 import {Button} from "@/components/ui/button.tsx";

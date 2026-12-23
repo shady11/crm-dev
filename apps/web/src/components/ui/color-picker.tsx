@@ -8,7 +8,8 @@ import {
 } from "@ark-ui/react/color-picker";
 import { ark } from "@ark-ui/react/factory";
 import { Portal } from "@ark-ui/react/portal";
-import {CheckIcon, EyedropperIcon} from "@phosphor-icons/react";
+import {EyedropperIcon} from "@phosphor-icons/react";
+import {CheckIcon} from "@/components/ui/line-icons.tsx";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "@/components/ui/button";

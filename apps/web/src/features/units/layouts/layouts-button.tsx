@@ -1,7 +1,8 @@
 import {useRef, useState} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
-import {ImageIcon, LayoutIcon, TrashIcon, UploadSimpleIcon} from "@phosphor-icons/react";
+import {ImageIcon, LayoutIcon, TrashIcon} from "@phosphor-icons/react";
+import {UploadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 import {

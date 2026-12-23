@@ -1,4 +1,4 @@
-import {SpinnerIcon} from "@phosphor-icons/react";
+import {SpinnerIcon} from "@/components/ui/line-icons.tsx";
 
 export function LoadingScreen() {
     return (

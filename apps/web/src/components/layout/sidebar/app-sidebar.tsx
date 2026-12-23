@@ -28,13 +28,13 @@ import {
     MapPinIcon,
     ScrollIcon,
     ShieldCheckIcon,
-    SlidersHorizontalIcon,
     SquaresFourIcon,
     TagIcon,
     UserSquareIcon,
     UsersIcon,
     WalletIcon,
 } from "@phosphor-icons/react";
+import {SlidersHorizontalIcon} from "@/components/ui/line-icons.tsx";
 import {Link} from "react-router-dom";
 import {KeregeLogo, KeregeMark} from "@/components/shared/kerege-logo.tsx";
 

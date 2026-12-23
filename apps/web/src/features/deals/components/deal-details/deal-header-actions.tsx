@@ -1,4 +1,5 @@
-import {DotsThreeVerticalIcon, FileTextIcon} from "@phosphor-icons/react";
+import {FileTextIcon} from "@phosphor-icons/react";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button";
 import {Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger} from "@/components/ui/menu.tsx";
