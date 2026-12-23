@@ -1,5 +1,5 @@
 import {Link} from "react-router-dom";
-import {PulseIcon} from "@/components/ui/line-icons.tsx";
+import {PulseIcon} from "@phosphor-icons/react";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {paths} from "@/routes/paths.ts";
 import type {RecentActivity} from "@/features/dashboard/api/dashboard.api.ts";

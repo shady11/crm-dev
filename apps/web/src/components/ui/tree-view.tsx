@@ -7,8 +7,7 @@ import {
   type TreeCollection as arkTreeCollection,
   useTreeViewContext as useArkTreeViewContext,
 } from "@ark-ui/react/tree-view";
-import {FileIcon, FolderIcon, FolderOpenIcon} from "@phosphor-icons/react";
-import {CaretRightIcon, CheckIcon, MinusIcon} from "@/components/ui/line-icons.tsx";
+import {CaretRightIcon, CheckIcon, FileIcon, FolderIcon, FolderOpenIcon, MinusIcon} from "@phosphor-icons/react";
 import React from "react";
 import { tv } from "tailwind-variants";
 import { cn } from "@/lib/utils";

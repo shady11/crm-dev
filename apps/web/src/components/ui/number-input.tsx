@@ -4,7 +4,7 @@ import {
   NumberInput as ArkNumberInput,
   useNumberInputContext,
 } from "@ark-ui/react/number-input";
-import {MinusIcon, PlusIcon} from "@/components/ui/line-icons.tsx";
+import {MinusIcon, PlusIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

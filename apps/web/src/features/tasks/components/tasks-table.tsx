@@ -36,7 +36,7 @@ export function TasksTable({ tasks, isLoading, sortBy, sortOrder, onSort, onRowC
         <DataTable
             isLoading={isLoading}
             isEmpty={tasks.length === 0}
-            emptyIcon={<ClipboardTextIcon />}
+            emptyIcon={<ClipboardTextIcon weight="light" />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={tasks.map((task) => (

@@ -1,6 +1,6 @@
 import type {ReactNode} from "react";
 import {Link} from "react-router-dom";
-import {ArrowLeftIcon} from "@/components/ui/line-icons.tsx";
+import {ArrowLeftIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 

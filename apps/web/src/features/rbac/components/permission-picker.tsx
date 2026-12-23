@@ -1,6 +1,6 @@
 import {useMemo} from "react";
 import {useTranslation} from "react-i18next";
-import {CheckIcon} from "@/components/ui/line-icons.tsx";
+import {CheckIcon} from "@phosphor-icons/react";
 import {cn} from "@/lib/utils";
 import type {Permission} from "../types/rbac.types";
 

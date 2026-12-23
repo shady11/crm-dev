@@ -449,32 +449,6 @@
 
 /* Coloured icon tile (pair with a bg-* colour). Light icon on light
    themes, dark icon on the dark theme. */
-/* Duotone icons (Phosphor draws the second tone at 0.2 opacity): brand green
-   under a dark outline. Where the icon already has a colour that means
-   something, or sits on a coloured fill, the tone follows the outline. */
-@layer base {
-    svg[viewBox="0 0 256 256"] > [opacity="0.2"] {
-        fill: var(--icon-tone, var(--primary));
-        opacity: var(--icon-tone-opacity, 0.45);
-    }
-
-    .icon-tile,
-    [data-slot="button"]:is([data-variant="default"], [data-variant="destructive"]),
-    [data-slot="alert"],
-    [data-slot="badge"],
-    [data-slot="toast"],
-    [data-slot^="sidebar-menu"][data-active="true"],
-    [class~="text-destructive"],
-    [class~="text-warning"],
-    [class~="text-success"],
-    [class~="text-white"],
-    [class~="text-primary-foreground"],
-    svg:is([class*="text-amber"], [class*="text-rose"], [class*="text-emerald"]) {
-        --icon-tone: currentColor;
-        --icon-tone-opacity: 0.25;
-    }
-}
-
 @utility icon-tile {
     color: white;
     border-radius: 6px;

@@ -1,7 +1,6 @@
 import {useEffect, useMemo} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {CalendarBlankIcon, WarningIcon} from "@phosphor-icons/react";
-import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
+import {CalendarBlankIcon, CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
 import {Controller, useForm} from "react-hook-form";
 import {z} from "zod";
 import {createListCollection} from "@ark-ui/react";

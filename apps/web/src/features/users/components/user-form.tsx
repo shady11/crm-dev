@@ -1,8 +1,7 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useEffect, useMemo, useState} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {WarningIcon} from "@phosphor-icons/react";
-import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
+import {CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
 import {Controller, useForm} from "react-hook-form";
 import {useQuery} from "@tanstack/react-query";
 import {z} from "zod";

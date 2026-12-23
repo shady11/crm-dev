@@ -3,7 +3,7 @@
 import { Portal } from "@ark-ui/react";
 import { ark } from "@ark-ui/react/factory";
 import { Select as ArkSelect, useSelectContext } from "@ark-ui/react/select";
-import {CaretUpDownIcon, CheckIcon, XIcon} from "@/components/ui/line-icons.tsx";
+import {CaretUpDownIcon, CheckIcon, XIcon} from "@phosphor-icons/react";
 import type React from "react";
 import type { VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";

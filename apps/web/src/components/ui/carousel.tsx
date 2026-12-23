@@ -4,7 +4,7 @@ import {
   Carousel as ArkCarousel,
   useCarouselContext,
 } from "@ark-ui/react/carousel";
-import {CaretLeftIcon, CaretRightIcon} from "@/components/ui/line-icons.tsx";
+import {CaretLeftIcon, CaretRightIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -5,7 +5,7 @@ import {
   useDateInput as useArkDateInput,
   useDateInputContext as useArkDateInputContext,
 } from "@ark-ui/react/date-input";
-import {XIcon} from "@/components/ui/line-icons.tsx";
+import {XIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import type { InputProps } from "@/components/ui/input";

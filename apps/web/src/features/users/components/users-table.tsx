@@ -1,6 +1,5 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
-import {PencilSimpleIcon, TrashIcon, UsersThreeIcon} from "@phosphor-icons/react";
-import {ArrowsLeftRightIcon} from "@/components/ui/line-icons.tsx";
+import {ArrowsLeftRightIcon, PencilSimpleIcon, TrashIcon, UsersThreeIcon} from "@phosphor-icons/react";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {DataTable} from "@/components/shared/data-table.tsx";
@@ -50,7 +49,7 @@ export function UsersTable({
         <DataTable
             isLoading={isLoading}
             isEmpty={users.length === 0}
-            emptyIcon={<UsersThreeIcon />}
+            emptyIcon={<UsersThreeIcon weight="light" />}
             emptyTitle={t("table.empty.title")}
             emptyDescription={t("table.empty.description")}
             cards={users.map((user) => {

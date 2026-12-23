@@ -11,8 +11,7 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from "@/components/ui/sidebar.tsx"
-import {type Icon as PhosphorIcon} from "@phosphor-icons/react";
-import {CaretRightIcon} from "@/components/ui/line-icons.tsx";
+import {type Icon as PhosphorIcon, CaretRightIcon} from "@phosphor-icons/react";
 import {Link, useLocation} from "react-router-dom";
 
 // A nav item is active on its own page and on any page nested under it

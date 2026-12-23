@@ -2,17 +2,18 @@ import type {ReactNode} from "react";
 import {Link} from "react-router-dom";
 import {
     type Icon as PhosphorIcon,
+    ArrowSquareOutIcon,
     BriefcaseIcon,
     BuildingsIcon,
     CheckCircleIcon,
     EnvelopeIcon,
     FileTextIcon,
     PhoneIcon,
+    RepeatIcon,
     UserIcon,
     UserMinusIcon,
     WarningCircleIcon,
 } from "@phosphor-icons/react";
-import {ArrowSquareOutIcon, RepeatIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar.tsx";
 import {Badge} from "@/components/ui/badge.tsx";

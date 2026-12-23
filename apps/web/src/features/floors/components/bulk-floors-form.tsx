@@ -1,6 +1,5 @@
 import { useState } from "react";
-import {TrashIcon, WarningIcon} from "@phosphor-icons/react";
-import {CircleNotchIcon, PlusIcon} from "@/components/ui/line-icons.tsx";
+import {CircleNotchIcon, PlusIcon, TrashIcon, WarningIcon} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button.tsx";
 import { IconTooltipButton } from "@/components/shared/icon-tooltip-button.tsx";
 import {Field, FieldError, FieldGroup, FieldLabel} from "@/components/ui/field.tsx";

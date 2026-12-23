@@ -1,4 +1,4 @@
-import {ArrowDownRightIcon, ArrowUpRightIcon} from "@/components/ui/line-icons.tsx";
+import {ArrowDownRightIcon, ArrowUpRightIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {useTranslation} from "react-i18next";
 

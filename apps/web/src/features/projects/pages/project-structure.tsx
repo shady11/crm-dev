@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {BuildingsIcon} from "@phosphor-icons/react";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
+import {BuildingsIcon, PlusIcon} from "@phosphor-icons/react";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
@@ -131,7 +130,7 @@ export function ProjectStructure() {
                     <Empty>
                         <EmptyHeader>
                             <EmptyMedia variant="icon">
-                                <BuildingsIcon/>
+                                <BuildingsIcon weight="light"/>
                             </EmptyMedia>
                             <EmptyTitle>{t("structure.emptyTitle")}</EmptyTitle>
                             <EmptyDescription>

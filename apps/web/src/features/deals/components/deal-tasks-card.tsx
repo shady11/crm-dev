@@ -1,6 +1,5 @@
 import {useState} from "react";
-import {CheckCircleIcon, ClockIcon, XCircleIcon} from "@phosphor-icons/react";
-import {CircleIcon} from "@/components/ui/line-icons.tsx";
+import {CheckCircleIcon, CircleIcon, ClockIcon, XCircleIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";

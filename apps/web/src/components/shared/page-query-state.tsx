@@ -40,7 +40,7 @@ export function PageError({ onRetry }: PageErrorProps) {
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyMedia variant="icon"><WarningIcon /></EmptyMedia>
+                <EmptyMedia variant="icon"><WarningIcon weight="light" /></EmptyMedia>
                 <EmptyTitle>{t("errors.genericTitle")}</EmptyTitle>
                 <EmptyDescription>{t("errors.tryAgain")}</EmptyDescription>
             </EmptyHeader>

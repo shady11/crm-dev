@@ -1,5 +1,5 @@
 import type {ReactNode} from "react";
-import {ArrowDownIcon, ArrowUpIcon, CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
+import {ArrowDownIcon, ArrowUpIcon, CaretUpDownIcon} from "@phosphor-icons/react";
 import {TableHead} from "@/components/ui/table.tsx";
 import {cn} from "@/lib/utils.ts";
 import type {SortOrder} from "@/hooks/use-sort.ts";

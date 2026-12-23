@@ -4,7 +4,7 @@ import {
   Pagination as ArkPagination,
   usePaginationContext,
 } from "@ark-ui/react/pagination";
-import {CaretLeftIcon, CaretRightIcon, DotsThreeIcon} from "@/components/ui/line-icons.tsx";
+import {CaretLeftIcon, CaretRightIcon, DotsThreeIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import {CaretRightIcon} from "@/components/ui/line-icons.tsx";
+import {CaretRightIcon} from "@phosphor-icons/react";
 import type { Floor } from "@/features/floors/types/floor.types.ts";
 import { EditFloorButton } from "./edit-floor-button.tsx";
 import { DeleteFloorButton } from "./delete-floor-button.tsx";

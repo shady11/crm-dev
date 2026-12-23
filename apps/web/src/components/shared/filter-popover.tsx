@@ -1,5 +1,5 @@
 import type {ReactNode} from "react";
-import {FunnelSimpleIcon} from "@/components/ui/line-icons.tsx";
+import {FunnelSimpleIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover.tsx";

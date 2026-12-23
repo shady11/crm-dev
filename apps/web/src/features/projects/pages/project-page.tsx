@@ -5,8 +5,7 @@ import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
 import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
-import {PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
-import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
+import {DotsThreeVerticalIcon, PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {useState} from "react";
 import {

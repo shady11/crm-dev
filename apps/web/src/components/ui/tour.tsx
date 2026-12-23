@@ -8,7 +8,7 @@ import {
   type UseTourReturn,
   useTour,
 } from "@ark-ui/react/tour";
-import {CaretLeftIcon, CaretRightIcon, XIcon} from "@/components/ui/line-icons.tsx";
+import {CaretLeftIcon, CaretRightIcon, XIcon} from "@phosphor-icons/react";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

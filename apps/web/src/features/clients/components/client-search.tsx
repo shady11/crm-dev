@@ -1,7 +1,6 @@
 import {useState} from "react";
 import {ScrollArea} from "@/components/ui/scroll-area.tsx";
-import {MagnifyingGlassIcon, UserPlusIcon} from "@phosphor-icons/react";
-import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
+import {CircleNotchIcon, MagnifyingGlassIcon, UserPlusIcon} from "@phosphor-icons/react";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group";
 import {Button} from "@/components/ui/button";
 import {useSearchClients} from "@/features/clients/hooks/use-search-clients";

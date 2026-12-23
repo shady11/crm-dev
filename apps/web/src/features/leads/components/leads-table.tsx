@@ -57,7 +57,7 @@ export function LeadsTable({
         <DataTable
             isLoading={isLoading}
             isEmpty={leads.length === 0}
-            emptyIcon={<UsersThreeIcon />}
+            emptyIcon={<UsersThreeIcon weight="light" />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={leads.map((lead) => {

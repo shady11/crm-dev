@@ -52,7 +52,7 @@ export function ManagerPerformanceCard({data, isLoading}: {data: ManagerPerforma
                 <DataTable
                     isLoading={isLoading}
                     isEmpty={rows.length === 0}
-                    emptyIcon={<UsersIcon />}
+                    emptyIcon={<UsersIcon weight="light" />}
                     emptyTitle={t("managerPerformance.emptyTitle")}
                     emptyDescription={t("managerPerformance.emptyDescription")}
                     cards={rows.map((row) => (

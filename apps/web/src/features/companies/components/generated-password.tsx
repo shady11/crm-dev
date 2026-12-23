@@ -1,6 +1,5 @@
 import {useTranslation} from "react-i18next";
-import {CopyIcon} from "@phosphor-icons/react";
-import {CheckIcon} from "@/components/ui/line-icons.tsx";
+import {CheckIcon, CopyIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Clipboard, ClipboardIndicator, ClipboardTrigger, useClipboard} from "@/components/ui/clipboard.tsx";
 

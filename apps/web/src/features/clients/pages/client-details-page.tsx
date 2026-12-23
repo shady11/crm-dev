@@ -1,8 +1,7 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Link, useParams} from "react-router-dom";
-import {EnvelopeIcon, GridFourIcon, PencilSimpleIcon, PhoneIcon} from "@phosphor-icons/react";
-import {ArrowsLeftRightIcon, DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
+import {ArrowsLeftRightIcon, DotsThreeVerticalIcon, EnvelopeIcon, GridFourIcon, PencilSimpleIcon, PhoneIcon} from "@phosphor-icons/react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {Badge} from "@/components/ui/badge.tsx";

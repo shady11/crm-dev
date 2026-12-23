@@ -1,8 +1,7 @@
 import {type ReactNode, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {createListCollection} from "@ark-ui/react";
-import {FileIcon, TrashIcon} from "@phosphor-icons/react";
-import {DownloadSimpleIcon} from "@/components/ui/line-icons.tsx";
+import {DownloadSimpleIcon, FileIcon, TrashIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {IconTooltipButton} from "@/components/shared/icon-tooltip-button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";

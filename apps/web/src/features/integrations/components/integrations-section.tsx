@@ -12,7 +12,7 @@ export function IntegrationsSection() {
         <div className="space-y-5">
             <SettingsSectionHeader title={t("integrations.title")} description={t("integrations.description")} />
             <InstagramIntegration />
-            <div className="flex items-start gap-3 rounded-lg border border-dashed p-4 text-muted-foreground [--icon-tone-opacity:0.2] [--icon-tone:currentColor]">
+            <div className="flex items-start gap-3 rounded-lg border border-dashed p-4 text-muted-foreground">
                 <WhatsappLogoIcon className="mt-0.5 size-5 shrink-0" />
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">

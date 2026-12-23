@@ -4,7 +4,7 @@ import {
   Collapsible as ArkCollapsible,
   useCollapsibleContext,
 } from "@ark-ui/react/collapsible";
-import {CaretDownIcon} from "@/components/ui/line-icons.tsx";
+import {CaretDownIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 

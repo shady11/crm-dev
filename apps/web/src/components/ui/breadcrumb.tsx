@@ -1,7 +1,7 @@
 "use client";
 
 import { ark } from "@ark-ui/react/factory";
-import {CaretRightIcon, DotsThreeIcon} from "@/components/ui/line-icons.tsx";
+import {CaretRightIcon, DotsThreeIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 

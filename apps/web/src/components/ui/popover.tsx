@@ -6,7 +6,7 @@ import {
   usePopoverContext,
 } from "@ark-ui/react/popover";
 import { Portal } from "@ark-ui/react/portal";
-import {XIcon} from "@/components/ui/line-icons.tsx";
+import {XIcon} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";

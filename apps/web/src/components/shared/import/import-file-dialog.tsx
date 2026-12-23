@@ -1,8 +1,7 @@
 import {type ReactNode, useRef, useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
-import {FileXIcon} from "@phosphor-icons/react";
-import {DownloadSimpleIcon, UploadSimpleIcon} from "@/components/ui/line-icons.tsx";
+import {DownloadSimpleIcon, FileXIcon, UploadSimpleIcon} from "@phosphor-icons/react";
 import type {TFunction} from "i18next";
 import {useTranslation} from "react-i18next";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";

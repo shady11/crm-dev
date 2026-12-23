@@ -87,7 +87,7 @@ export function InstagramInboxPage() {
             ) : !selected ? (
                 <Empty>
                     <EmptyHeader>
-                        <EmptyMedia variant="icon"><InstagramLogoIcon /></EmptyMedia>
+                        <EmptyMedia variant="icon"><InstagramLogoIcon weight="light" /></EmptyMedia>
                         <EmptyTitle>{t("inbox.emptyTitle")}</EmptyTitle>
                         <EmptyDescription>{t("inbox.emptyDescription")}</EmptyDescription>
                     </EmptyHeader>

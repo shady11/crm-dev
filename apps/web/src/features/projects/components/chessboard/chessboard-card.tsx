@@ -1,4 +1,4 @@
-import {CaretLeftIcon, CaretRightIcon, DotIcon} from "@/components/ui/line-icons.tsx";
+import {CaretLeftIcon, CaretRightIcon, DotIcon} from "@phosphor-icons/react";
 import {type ReactNode, useEffect, useRef, useState} from "react";
 import {createListCollection} from "@ark-ui/react";
 import {Badge} from "@/components/ui/badge";

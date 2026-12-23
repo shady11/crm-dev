@@ -1,8 +1,7 @@
 import {useSearchParams, useParams} from "react-router-dom";
 import {createListCollection} from "@ark-ui/react";
 import {useTranslation} from "react-i18next";
-import {PrinterIcon, WarningIcon} from "@phosphor-icons/react";
-import {LinkIcon} from "@/components/ui/line-icons.tsx";
+import {LinkIcon, PrinterIcon, WarningIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardFooter, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Checkbox} from "@/components/ui/checkbox.tsx";

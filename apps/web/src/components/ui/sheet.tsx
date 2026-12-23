@@ -2,7 +2,7 @@
 
 import { Dialog as ArkDialog, useDialogContext } from "@ark-ui/react/dialog";
 import { Portal } from "@ark-ui/react/portal";
-import {XIcon} from "@/components/ui/line-icons.tsx";
+import {XIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";

@@ -1,7 +1,6 @@
 import {useState} from "react";
 import {Link} from "react-router-dom";
-import {PencilSimpleIcon, PhoneIcon, UserPlusIcon, UsersThreeIcon, WarningCircleIcon} from "@phosphor-icons/react";
-import {XIcon} from "@/components/ui/line-icons.tsx";
+import {PencilSimpleIcon, PhoneIcon, UserPlusIcon, UsersThreeIcon, WarningCircleIcon, XIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";

@@ -37,7 +37,7 @@ export function UserCard({ user, onEdit, onDelete, isDeleting }: Props) {
                 <div className="flex w-full flex-col gap-4">
                     <div className="flex w-full items-center gap-4">
                         <ItemMedia variant="icon">
-                            <UserIcon className="size-10" />
+                            <UserIcon className="size-10" weight="light" />
                         </ItemMedia>
                         <ItemContent className="gap-0">
                             <div className="flex items-center gap-2">

@@ -1,7 +1,6 @@
 import {DatePicker as ArkDatePicker} from "@ark-ui/react/date-picker";
 import {type DateValue, getLocalTimeZone, parseDate} from "@internationalized/date";
-import {CalendarBlankIcon} from "@phosphor-icons/react";
-import {XIcon} from "@/components/ui/line-icons.tsx";
+import {CalendarBlankIcon, XIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button.tsx";

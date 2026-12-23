@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
+import {PlusIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import {UnitForm} from "./unit-form.tsx";

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import {DoorOpenIcon} from "@phosphor-icons/react";
-import {CaretRightIcon} from "@/components/ui/line-icons.tsx";
+import {CaretRightIcon, DoorOpenIcon} from "@phosphor-icons/react";
 import type { Entrance } from "@/features/entrances/types/entrance.types.ts";
 import type { Floor } from "@/features/floors/types/floor.types.ts";
 import { EditEntranceButton } from "./edit-entrance-button.tsx";

@@ -4,8 +4,7 @@ import {useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, UsersIcon} from "@phosphor-icons/react";
-import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
+import {DotsThreeVerticalIcon, PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, UsersIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
@@ -194,7 +193,7 @@ export function BranchDetailPage() {
                             <Empty>
                                 <EmptyHeader>
                                     <EmptyMedia variant="icon">
-                                        <UsersIcon />
+                                        <UsersIcon weight="light" />
                                     </EmptyMedia>
                                     <EmptyTitle>{t("detail.usersCard.empty")}</EmptyTitle>
                                     {/*<EmptyDescription>{t("detail.usersCard.emptyDescription")}</EmptyDescription>*/}

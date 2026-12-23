@@ -1,5 +1,12 @@
-import {GridFourIcon, PencilSimpleIcon, TrashIcon, UserPlusIcon} from "@phosphor-icons/react";
-import {ArrowsLeftRightIcon, DotsThreeVerticalIcon, RepeatIcon} from "@/components/ui/line-icons.tsx";
+import {
+    ArrowsLeftRightIcon,
+    DotsThreeVerticalIcon,
+    GridFourIcon,
+    PencilSimpleIcon,
+    RepeatIcon,
+    TrashIcon,
+    UserPlusIcon,
+} from "@phosphor-icons/react";
 import {Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";

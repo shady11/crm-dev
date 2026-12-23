@@ -1,6 +1,5 @@
 import {useState} from "react";
-import {GridFourIcon} from "@phosphor-icons/react";
-import {ListIcon} from "@/components/ui/line-icons.tsx";
+import {GridFourIcon, ListIcon} from "@phosphor-icons/react";
 import {ToggleGroup, ToggleGroupItem} from "@/components/ui/toggle-group.tsx";
 import {TaskStatusCardsGrid} from "@/features/tasks/components/task-status-cards-grid.tsx";
 import {TasksToolbar} from "@/features/tasks/components/tasks-toolbar.tsx";

@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {CircleNotchIcon, DownloadSimpleIcon} from "@/components/ui/line-icons.tsx";
+import {CircleNotchIcon, DownloadSimpleIcon} from "@phosphor-icons/react";
 import {Bar, BarChart, CartesianGrid, LabelList, XAxis} from "recharts";
 import {createListCollection} from "@ark-ui/react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
