@@ -16,8 +16,6 @@ const input: LeadAgentInput = {
 };
 
 const answer = {
-  verdict: 'LEAD',
-  reason: 'Спрашивает цену.',
   fullName: ' Айгуль ',
   phone: '0555 123 456',
   rooms: 2,
@@ -45,22 +43,18 @@ function agentAnswering(reply: Partial<Reply>) {
 describe('readLeadAgentAnswer', () => {
   it('normalizes what a lead stores', () => {
     expect(readLeadAgentAnswer(answer, input)).toEqual({
-      verdict: 'LEAD',
-      reason: 'Спрашивает цену.',
-      details: {
-        fullName: 'Айгуль',
-        phone: '+996555123456',
-        rooms: 2,
-        budget: 5000000,
-        financingType: 'MORTGAGE',
-        projectId: 'p1',
-        summary: 'Ищет 2-комнатную.',
-      },
+      fullName: 'Айгуль',
+      phone: '+996555123456',
+      rooms: 2,
+      budget: 5000000,
+      financingType: 'MORTGAGE',
+      projectId: 'p1',
+      summary: 'Ищет 2-комнатную.',
     });
   });
 
   it('drops values a lead would not accept', () => {
-    const { details } = readLeadAgentAnswer(
+    const details = readLeadAgentAnswer(
       {
         ...answer,
         fullName: ' ',
@@ -84,14 +78,14 @@ describe('readLeadAgentAnswer', () => {
 });
 
 describe('LeadAgentService.read', () => {
-  it('sends the conversation and returns the verdict', async () => {
+  it('sends the conversation and returns the form fields', async () => {
     const { agent, create } = agentAnswering({});
-    await expect(agent.read(input)).resolves.toMatchObject({ verdict: 'LEAD' });
+    await expect(agent.read(input)).resolves.toMatchObject({ rooms: 2 });
     const [request] = create.mock.calls[0] as [
       { messages: { content: string }[] },
     ];
     expect(JSON.parse(request.messages[0].content)).toMatchObject({
-      write_reason_and_summary_in: 'ru-RU',
+      write_summary_in: 'ru-RU',
       conversation: [
         { from: 'client', text: 'Сколько стоит 2-комнатная?' },
         { from: 'client', text: '[attachment without text]' },

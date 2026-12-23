@@ -1,13 +1,3 @@
-// What the lead agent made of a Direct conversation (InstagramTriageService).
-enum InstagramVerdict {
-  // Not looked at yet, or nothing from the other side to look at.
-  PENDING
-  LEAD
-  NOT_LEAD
-  // Too little to tell ("Hello"): looked at again on the next message.
-  UNSURE
-}
-
 enum InstagramMessageDirection {
   IN
   OUT
@@ -31,17 +21,14 @@ model InstagramAccount {
   tokenRefreshedAt DateTime?
   tokenExpiresAt   DateTime?
 
-  // Where new leads go. Without a branch only company-wide roles see them.
+  // Whose inbox it is (company-wide roles see every one), and who a new
+  // lead's form suggests as its manager.
   branchId  String?
   branch    Branch? @relation(fields: [branchId], references: [id])
   managerId String?
-  manager   User?   @relation("InstagramDefaultManager", fields: [managerId], references: [id])
+  manager   User?   @relation(fields: [managerId], references: [id])
 
-  // Leads the agent makes are logged under this user: every activity has one.
-  connectedById String
-  connectedBy   User   @relation("InstagramConnectedBy", fields: [connectedById], references: [id])
-
-  // Messages older than this never make a lead on their own.
+  // Messages older than this are history: nobody is notified of them.
   connectedAt    DateTime  @default(now())
   disconnectedAt DateTime?
 
@@ -77,12 +64,6 @@ model InstagramConversation {
   // Instagram accepts a reply for 24 hours after this.
   lastInboundAt DateTime?
 
-  verdict       InstagramVerdict @default(PENDING)
-  verdictReason String?
-  // When the agent should look at it next; null when there's nothing new.
-  triageDueAt    DateTime?
-  triageAttempts Int       @default(0)
-
   messages InstagramMessage[]
   leads    Lead[]
 
@@ -91,7 +72,6 @@ model InstagramConversation {
 
   @@unique([accountId, igConversationId])
   @@index([companyId, lastMessageAt])
-  @@index([triageDueAt])
 }
 
 model InstagramMessage {

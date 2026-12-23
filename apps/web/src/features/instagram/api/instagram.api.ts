@@ -1,8 +1,9 @@
 import {api} from "@/lib/api";
 import type {PaginatedResponse} from "@/lib/api-types";
+import type {CreateLeadPayload, LeadDraft} from "@/features/leads/api/leads.api.ts";
 import type {LeadStatus} from "@/features/leads/types/lead.types";
 
-export type InstagramVerdict = "PENDING" | "LEAD" | "NOT_LEAD" | "UNSURE";
+export type InstagramFilter = "UNANSWERED" | "NO_LEAD" | "LEAD";
 type Direction = "IN" | "OUT";
 type ConversationLead = {id: string; fullName: string; status: LeadStatus} | null;
 
@@ -17,15 +18,15 @@ export type InstagramAccount = {
     manager: {id: string; fullName: string} | null;
 };
 
-/** Where new leads go; null means nobody in particular. */
+/** Whose inbox it is and who new leads are suggested to; null means nobody in particular. */
 export type InstagramRouting = {branchId: string | null; managerId: string | null};
 
 export type InstagramConversationRow = {
     id: string;
     username: string | null;
     accountUsername: string;
-    verdict: InstagramVerdict;
-    verdictReason: string | null;
+    /** The client wrote last. */
+    unanswered: boolean;
     lastMessageAt: string | null;
     lastMessage: {text: string | null; direction: Direction} | null;
     lead: ConversationLead;
@@ -36,8 +37,6 @@ export type InstagramConversation = {
     username: string | null;
     accountUsername: string;
     connected: boolean;
-    verdict: InstagramVerdict;
-    verdictReason: string | null;
     replyUntil: string | null;
     lead: ConversationLead;
     messages: {
@@ -69,7 +68,7 @@ export async function disconnectInstagram(id: string) {
     await api.delete(`/instagram/accounts/${id}`);
 }
 
-export async function getInstagramConversations(params: {page: number; limit: number; verdict?: InstagramVerdict}) {
+export async function getInstagramConversations(params: {page: number; limit: number; filter?: InstagramFilter}) {
     const response = await api.get<PaginatedResponse<InstagramConversationRow>>("/instagram/conversations", {params});
     return response.data;
 }
@@ -84,7 +83,15 @@ export async function sendInstagramMessage(id: string, text: string) {
     return response.data;
 }
 
-export async function createLeadFromInstagram(id: string) {
-    const response = await api.post<{leadId: string}>(`/instagram/conversations/${id}/lead`);
+/** What the AI agent read from the conversation; nothing is saved yet. */
+export type InstagramLeadDraft = LeadDraft & {agent: "filled" | "off" | "failed"};
+
+export async function draftLeadFromInstagram(id: string) {
+    const response = await api.post<InstagramLeadDraft>(`/instagram/conversations/${id}/lead-draft`);
+    return response.data;
+}
+
+export async function createLeadFromInstagram(id: string, payload: CreateLeadPayload) {
+    const response = await api.post<{leadId: string}>(`/instagram/conversations/${id}/lead`, payload);
     return response.data;
 }

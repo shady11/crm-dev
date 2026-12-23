@@ -13,14 +13,15 @@ import {
   InstagramApiError,
   InstagramApiService,
 } from './instagram-api.service';
-import { currentLead, InstagramLeadsService } from './instagram-leads.service';
+import { currentLead } from './current-lead';
+import { InstagramNotifierService } from './instagram-notifier.service';
 
 /** Instagram gives details of a conversation's 20 latest messages only. */
 const READABLE_MESSAGES = 20;
 /** Read again a little of what the last sync covered, for clock differences. */
 const OVERLAP_MS = 5 * 60 * 1000;
-/** People send "Hello", then the question: let them finish. */
-const TRIAGE_DELAY_MS = 30 * 1000;
+/** How far back the first sync goes, so the inbox doesn't start empty. */
+const HISTORY_MS = 30 * 24 * 60 * 60 * 1000;
 /** How far apart a sent message and its copy from Instagram can be dated. */
 const SAME_MESSAGE_MS = 10 * 60 * 1000;
 
@@ -32,21 +33,19 @@ const SAME_MESSAGE_MS = 10 * 60 * 1000;
 @Injectable()
 export class InstagramSyncService {
   private readonly logger = new Logger(InstagramSyncService.name);
-  private running = false;
+  /** Accounts being read now. A first sync can take many minutes. */
+  private readonly running = new Set<string>();
   /** Instagram allows 2 calls a second per account. */
   pauseMs = 550;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly api: InstagramApiService,
-    private readonly leads: InstagramLeadsService,
+    private readonly notifier: InstagramNotifierService,
   ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
   async syncAll() {
-    // A long sync (a first one, or a busy account) can outlast the minute.
-    if (this.running) return;
-    this.running = true;
     try {
       const accounts = await this.prisma.instagramAccount.findMany({
         where: {
@@ -55,20 +54,26 @@ export class InstagramSyncService {
           company: { suspendedAt: null, deletedAt: null },
         },
       });
-      await Promise.all(accounts.map((account) => this.syncAccount(account)));
+      await Promise.all(
+        accounts
+          // Still busy since an earlier minute.
+          .filter((account) => !this.running.has(account.id))
+          .map((account) => this.syncAccount(account)),
+      );
     } catch (error) {
       this.logger.error('Instagram sync failed', error as Error);
-    } finally {
-      this.running = false;
     }
   }
 
   async syncAccount(account: InstagramAccount) {
     const startedAt = new Date();
+    this.running.add(account.id);
     try {
       const token = openSecret(account.accessToken);
       const since = new Date(
-        (account.lastSyncedAt ?? account.connectedAt).getTime() - OVERLAP_MS,
+        account.lastSyncedAt
+          ? account.lastSyncedAt.getTime() - OVERLAP_MS
+          : account.connectedAt.getTime() - HISTORY_MS,
       );
       const conversations = await this.api.listConversations(token, since);
       for (const ref of conversations) {
@@ -101,6 +106,8 @@ export class InstagramSyncService {
               : 'The sync failed. Try connecting the account again.',
         },
       });
+    } finally {
+      this.running.delete(account.id);
     }
   }
 
@@ -159,68 +166,74 @@ export class InstagramSyncService {
 
     const inbound = messages.filter((m) => m.from && !isOurs(m.from));
     const lastInbound = inbound[inbound.length - 1]?.createdAt;
-    // Old messages come along as context, but don't make leads by themselves.
+    // History read on connecting is not news to anyone.
     const hasNews = !!lastInbound && lastInbound >= account.connectedAt;
 
-    const lead = await this.prisma.$transaction(async (db) => {
-      const where = {
-        accountId_igConversationId: {
-          accountId: account.id,
-          igConversationId,
-        },
-      };
-      const before = await db.instagramConversation.findUnique({ where });
-      const seen: Prisma.InstagramConversationUncheckedUpdateInput = {
-        username: participant.username ?? before?.username,
-        lastMessageAt: latest(
-          before?.lastMessageAt,
-          messages[messages.length - 1].createdAt,
-        ),
-        lastInboundAt: latest(before?.lastInboundAt, lastInbound),
-        ...(hasNews
-          ? {
-              triageDueAt: new Date(Date.now() + TRIAGE_DELAY_MS),
-              triageAttempts: 0,
-            }
-          : {}),
-      };
-      const conversation = await db.instagramConversation.upsert({
-        where,
-        create: {
-          ...(seen as Prisma.InstagramConversationUncheckedCreateInput),
-          companyId: account.companyId,
-          accountId: account.id,
-          igConversationId,
-          participantId: participant.id,
-        },
-        update: seen,
-      });
-
-      for (const message of messages) {
-        const out = !message.from || isOurs(message.from);
-        if (
-          out &&
-          (await this.claimSentFromCrm(db, conversation.id, message, listedIds))
-        ) {
-          continue;
-        }
-        await db.instagramMessage.createMany({
-          data: {
-            conversationId: conversation.id,
-            igMessageId: message.id,
-            direction: out
-              ? InstagramMessageDirection.OUT
-              : InstagramMessageDirection.IN,
-            text: message.text,
-            sentAt: message.createdAt,
+    const { conversation, lead } = await this.prisma.$transaction(
+      async (db) => {
+        const where = {
+          accountId_igConversationId: {
+            accountId: account.id,
+            igConversationId,
           },
-          skipDuplicates: true,
+        };
+        const before = await db.instagramConversation.findUnique({ where });
+        const seen: Prisma.InstagramConversationUncheckedUpdateInput = {
+          username: participant.username ?? before?.username,
+          lastMessageAt: latest(
+            before?.lastMessageAt,
+            messages[messages.length - 1].createdAt,
+          ),
+          lastInboundAt: latest(before?.lastInboundAt, lastInbound),
+        };
+        const conversation = await db.instagramConversation.upsert({
+          where,
+          create: {
+            ...(seen as Prisma.InstagramConversationUncheckedCreateInput),
+            companyId: account.companyId,
+            accountId: account.id,
+            igConversationId,
+            participantId: participant.id,
+          },
+          update: seen,
         });
-      }
-      return hasNews ? currentLead(db, conversation.id) : null;
-    });
 
-    if (lead) await this.leads.notifyNewMessage(lead);
+        for (const message of messages) {
+          const out = !message.from || isOurs(message.from);
+          if (
+            out &&
+            (await this.claimSentFromCrm(
+              db,
+              conversation.id,
+              message,
+              listedIds,
+            ))
+          ) {
+            continue;
+          }
+          await db.instagramMessage.createMany({
+            data: {
+              conversationId: conversation.id,
+              igMessageId: message.id,
+              direction: out
+                ? InstagramMessageDirection.OUT
+                : InstagramMessageDirection.IN,
+              text: message.text,
+              sentAt: message.createdAt,
+            },
+            skipDuplicates: true,
+          });
+        }
+        return { conversation, lead: await currentLead(db, conversation.id) };
+      },
+    );
+
+    if (hasNews) {
+      await this.notifier.newMessage(
+        { ...conversation, branchId: account.branchId },
+        lead,
+      );
+    }
   }
 
   /**

@@ -155,8 +155,7 @@
     "discountChanged": "Арзандатуу өзгөртүлдү: {{percent}}%",
     "discountRemoved": "Арзандатуу алынды",
     "unitRepriced": "«{{unit}}» объектинин баасы массалык кайра баалоо менен өзгөртүлдү",
-    "leadFromInstagram": "«{{name}}» лиди Instagram Direct'тен түзүлдү",
-    "leadLinkedInstagram": "Лидге @{{username}} менен Instagram'дагы жазышуу байланыштырылды"
+    "leadFromInstagram": "«{{name}}» лиди Instagram Direct'тен түзүлдү"
   },
   "actor": {
     "impersonated": "{{admin}} (платформанын колдоосу) {{user}} атынан",

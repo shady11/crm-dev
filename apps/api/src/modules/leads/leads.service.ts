@@ -62,6 +62,18 @@ const CONTACT_ATTEMPT_TYPE_MAP: Record<ContactAttemptType, ActivityType> = {
 };
 import { taskText } from '@/modules/tasks/task-templates';
 
+/** Everyone who enters a lead by hand gives a phone (CreateLeadDto). */
+type NewLead = Omit<CreateLeadDto, 'phone'> & { phone?: string };
+
+/** The Direct conversation a lead is made from. */
+export type InstagramOrigin = {
+  instagramConversationId: string;
+  /** For someone company-wide; others always create in their own branch. */
+  branchId: string | null;
+  /** The client wrote last: answer there first, rather than call. */
+  awaitsReply: boolean;
+};
+
 @Injectable()
 export class LeadsService {
   private readonly logger = new Logger(LeadsService.name);
@@ -208,7 +220,7 @@ export class LeadsService {
     return lead;
   }
 
-  async create(user: AuthUser, dto: CreateLeadDto) {
+  async create(user: AuthUser, dto: NewLead, origin?: InstagramOrigin) {
     if (!user.companyId) {
       throw new ForbiddenException('User does not belong to a company');
     }
@@ -227,7 +239,7 @@ export class LeadsService {
       await this.ensureProjectInCompany(dto.preferredProjectId, user);
     }
 
-    if (!dto.confirmDuplicate) {
+    if (dto.phone && !dto.confirmDuplicate) {
       await this.rejectIfDuplicatePhone(user, dto.phone);
     }
 
@@ -235,7 +247,9 @@ export class LeadsService {
     // request body — there is no branchId field on CreateLeadDto at all.
     // Company-wide roles leave it unassigned until a COMPANY_ADMIN hands
     // the lead to a branch (BR-D1).
-    const branchId = user.isBranchScoped ? user.branchId : null;
+    const branchId = user.isBranchScoped
+      ? user.branchId
+      : (origin?.branchId ?? null);
 
     const created = await this.prisma.lead.create({
       data: {
@@ -250,6 +264,7 @@ export class LeadsService {
         branchId,
         managerId,
         clientId: dto.clientId,
+        instagramConversationId: origin?.instagramConversationId,
         nextContactAt: dto.nextContactAt
           ? new Date(dto.nextContactAt)
           : undefined,
@@ -268,7 +283,9 @@ export class LeadsService {
         leadId: created.id,
         action: ActivityAction.CREATED,
         type: ActivityType.LEAD_CREATED,
-        ...activityText('leadCreated', { name: created.fullName }),
+        ...activityText(origin ? 'leadFromInstagram' : 'leadCreated', {
+          name: created.fullName,
+        }),
       },
     });
 
@@ -282,8 +299,15 @@ export class LeadsService {
           companyId: user.companyId,
           assignedToId: created.managerId,
           actorId: user.id,
-          text: taskText('firstContactCall', { name: created.fullName }),
-          type: TaskType.CALL,
+          ...(origin?.awaitsReply
+            ? {
+                text: taskText('instagramReply', { name: created.fullName }),
+                type: TaskType.FOLLOW_UP,
+              }
+            : {
+                text: taskText('firstContactCall', { name: created.fullName }),
+                type: TaskType.CALL,
+              }),
           priority: TaskPriority.HIGH,
           dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
           leadId: created.id,

@@ -6,6 +6,7 @@ export function getNotificationLink(notification: Notification): string | null {
 
     switch (notification.entityType) {
         case "LEAD": return paths.leadDetail(notification.entityId);
+        case "INSTAGRAM_CONVERSATION": return paths.instagramInbox;
         case "DEAL": return paths.deals.detail(notification.entityId);
         // SH-2: every list-price change, pending or decided, lives there.
         case "UNIT_PRICE_REQUEST":

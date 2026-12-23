@@ -1,21 +1,13 @@
 -- Leads from Instagram Direct: connected accounts, their conversations and
 -- messages. A lead from Direct may not have a phone number yet.
 -- CreateEnum
-CREATE TYPE "InstagramVerdict" AS ENUM ('PENDING', 'LEAD', 'NOT_LEAD', 'UNSURE');
-
--- CreateEnum
 CREATE TYPE "InstagramMessageDirection" AS ENUM ('IN', 'OUT');
 
 -- AlterEnum
--- This migration adds more than one value to an enum.
--- With PostgreSQL versions 11 and earlier, this is not possible
--- in a single migration. This can be worked around by creating
--- multiple migrations, each migration adding only one value to
--- the enum.
-
-
-ALTER TYPE "NotificationType" ADD VALUE 'INSTAGRAM_LEAD';
 ALTER TYPE "NotificationType" ADD VALUE 'INSTAGRAM_MESSAGE';
+
+-- AlterEnum
+ALTER TYPE "NotificationEntityType" ADD VALUE 'INSTAGRAM_CONVERSATION';
 
 -- AlterTable
 ALTER TABLE "Lead" ADD COLUMN     "instagramConversationId" TEXT,
@@ -32,7 +24,6 @@ CREATE TABLE "InstagramAccount" (
     "tokenExpiresAt" TIMESTAMP(3),
     "branchId" TEXT,
     "managerId" TEXT,
-    "connectedById" TEXT NOT NULL,
     "connectedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "disconnectedAt" TIMESTAMP(3),
     "lastSyncedAt" TIMESTAMP(3),
@@ -53,10 +44,6 @@ CREATE TABLE "InstagramConversation" (
     "username" TEXT,
     "lastMessageAt" TIMESTAMP(3),
     "lastInboundAt" TIMESTAMP(3),
-    "verdict" "InstagramVerdict" NOT NULL DEFAULT 'PENDING',
-    "verdictReason" TEXT,
-    "triageDueAt" TIMESTAMP(3),
-    "triageAttempts" INTEGER NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -87,9 +74,6 @@ CREATE UNIQUE INDEX "InstagramAccount_igUserId_connected_key" ON "InstagramAccou
 CREATE INDEX "InstagramConversation_companyId_lastMessageAt_idx" ON "InstagramConversation"("companyId", "lastMessageAt");
 
 -- CreateIndex
-CREATE INDEX "InstagramConversation_triageDueAt_idx" ON "InstagramConversation"("triageDueAt");
-
--- CreateIndex
 CREATE UNIQUE INDEX "InstagramConversation_accountId_igConversationId_key" ON "InstagramConversation"("accountId", "igConversationId");
 
 -- CreateIndex
@@ -109,9 +93,6 @@ ALTER TABLE "InstagramAccount" ADD CONSTRAINT "InstagramAccount_branchId_fkey" F
 
 -- AddForeignKey
 ALTER TABLE "InstagramAccount" ADD CONSTRAINT "InstagramAccount_managerId_fkey" FOREIGN KEY ("managerId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "InstagramAccount" ADD CONSTRAINT "InstagramAccount_connectedById_fkey" FOREIGN KEY ("connectedById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "InstagramConversation" ADD CONSTRAINT "InstagramConversation_companyId_fkey" FOREIGN KEY ("companyId") REFERENCES "Company"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

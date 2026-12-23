@@ -62,8 +62,6 @@ const ACTIVITY_TEMPLATES = {
   leadCreated: (p: { name: string }) => `Lead "${p.name}" created`,
   leadFromInstagram: (p: { name: string }) =>
     `Lead "${p.name}" created from Instagram Direct`,
-  leadLinkedInstagram: (p: { username: string }) =>
-    `Instagram conversation with @${p.username} linked to the lead`,
   leadUpdated: (p: { name: string }) => `Lead "${p.name}" updated`,
   leadConverted: (p: { name: string }) =>
     `Lead "${p.name}" converted to client`,

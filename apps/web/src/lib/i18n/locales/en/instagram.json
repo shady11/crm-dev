@@ -1,27 +1,23 @@
 {
   "inbox": {
     "title": "Instagram Direct",
-    "description": "The AI agent reads new messages and decides which look like an enquiry. Check its decisions here.",
+    "description": "Every Direct conversation. You decide who becomes a lead, and the AI agent fills in the form from the chat.",
     "filters": {
       "ALL": "All",
-      "LEAD": "Leads",
-      "NOT_LEAD": "Not leads",
-      "UNSURE": "Unclear"
+      "UNANSWERED": "Unanswered",
+      "NO_LEAD": "No lead",
+      "LEAD": "Leads"
     },
     "emptyTitle": "No conversations",
     "emptyDescription": "New Direct messages appear here within a minute or two.",
     "you": "You",
-    "reason": "Why the agent decided so",
     "createLead": "Create lead",
     "openLead": "Open lead",
     "leadCreated": "Lead created",
-    "leadError": "Could not create the lead"
-  },
-  "verdict": {
-    "PENDING": "Not checked yet",
-    "LEAD": "Lead",
-    "NOT_LEAD": "Not a lead",
-    "UNSURE": "Unclear"
+    "leadError": "Could not create the lead",
+    "unanswered": "Unanswered",
+    "lead": "Lead",
+    "readingChat": "Reading the chat..."
   },
   "chat": {
     "attachment": "Attachment without text",
@@ -34,12 +30,12 @@
   },
   "settings": {
     "title": "Instagram",
-    "description": "Leads are created automatically from Direct messages.",
-    "agentOn": "The AI agent is on: only conversations that look like an enquiry become leads. To do this, conversations are sent to Anthropic (Claude).",
+    "description": "Direct messages arrive in the CRM, and any conversation can become a lead.",
+    "agentOn": "The AI agent is on: when you press \"Create lead\", it fills in the form from the chat. To do this, that chat is sent to Anthropic (Claude). Other conversations are not sent anywhere.",
     "agentOffTitle": "The AI agent isn't set up",
-    "agentOffDescription": "Until the server has an ANTHROPIC_API_KEY, every new conversation becomes a lead, private chats and adverts included.",
+    "agentOffDescription": "Until the server has an ANTHROPIC_API_KEY, the lead form is filled in by hand. Messages arrive as usual.",
     "lastSync": "Messages checked {{date}}, {{time}}",
-    "neverSynced": "Messages haven't been checked yet",
+    "neverSynced": "Loading conversations from the last 30 days",
     "syncError": "Messages can't be read",
     "disconnect": "Disconnect",
     "disconnectTitle": "Disconnect @{{username}}?",
@@ -60,5 +56,10 @@
     "noManager": "Don't assign",
     "saved": "Saved",
     "saveError": "Could not save"
+  },
+  "form": {
+    "filled": "The AI agent filled this in from the chat. Check it before saving.",
+    "off": "The AI agent isn't set up, so fill in the form yourself.",
+    "failed": "The AI agent couldn't read the chat, so fill in the form yourself."
   }
 }

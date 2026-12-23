@@ -17,7 +17,7 @@ import {useManagers} from "@/features/users/hooks/use-managers.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access.ts";
 import {isoToDay, nextContactToIso} from "@/features/leads/utils/format.ts";
-import type {CreateLeadPayload, Lead, UpdateLeadPayload} from "@/features/leads/api/leads.api.ts";
+import type {CreateLeadPayload, Lead, LeadDraft, UpdateLeadPayload} from "@/features/leads/api/leads.api.ts";
 import {LEAD_LOST_REASON_LABEL_KEYS, LEAD_STATUS_LABEL_KEYS, LeadLostReason, LeadStatus} from "@/features/leads/types/lead.types.ts";
 import {LEAD_SOURCES} from "@/features/leads/utils/sources.ts";
 import {useProjectsFilter} from "@/features/projects/hooks/use-projects-filter.ts";
@@ -49,6 +49,8 @@ type LeadFormValues = {
 
 type LeadFormProps = {
     lead?: Lead | null;
+    /** For a new lead from Instagram Direct: what is known already. */
+    draft?: LeadDraft | null;
     errorMessage?: string;
     isSubmitting?: boolean;
     submitLabel?: string;
@@ -73,8 +75,22 @@ const DEFAULT_VALUES: LeadFormValues = {
     comment: "",
 };
 
-function toFormValues(lead?: Lead | null): LeadFormValues {
-    if (!lead) return DEFAULT_VALUES;
+function toFormValues(lead?: Lead | null, draft?: LeadDraft | null): LeadFormValues {
+    if (!lead) {
+        if (!draft) return DEFAULT_VALUES;
+        return {
+            ...DEFAULT_VALUES,
+            fullName: draft.fullName,
+            phone: draft.phone ?? "",
+            source: draft.source,
+            managerId: draft.managerId ?? UNASSIGNED,
+            budget: draft.budget != null ? String(draft.budget) : "",
+            rooms: draft.rooms != null ? String(draft.rooms) : "",
+            preferredProjectId: draft.preferredProject?.id ?? NONE,
+            financingType: draft.financingType ?? NONE,
+            comment: draft.comment ?? "",
+        };
+    }
     return {
         fullName: lead.fullName,
         phone: lead.phone ?? "",
@@ -95,6 +111,7 @@ function toFormValues(lead?: Lead | null): LeadFormValues {
 
 export function LeadForm({
                               lead,
+                              draft,
                               errorMessage,
                               isSubmitting = false,
                               submitLabel,
@@ -110,7 +127,7 @@ export function LeadForm({
     // and refuses anyone else's, so there is nothing to pick.
     const canAssign = hasPermission(user, "leads.assign");
 
-    const phoneOptional = !!lead && !lead.phone;
+    const phoneOptional = lead ? !lead.phone : !!draft;
 
     // Rebuilt whenever the language changes, so a validation message that
     // fired before a language switch doesn't stay frozen in the old language.
@@ -147,8 +164,8 @@ export function LeadForm({
     });
 
     useEffect(() => {
-        form.reset(toFormValues(lead));
-    }, [lead, form]);
+        form.reset(toFormValues(lead, draft));
+    }, [lead, draft, form]);
 
     const statusCollection = createListCollection({
         items: Object.values(LeadStatus).map(
@@ -171,13 +188,14 @@ export function LeadForm({
         ],
     });
 
+    const knownProject = lead?.preferredProject ?? draft?.preferredProject;
     const projectCollection = createListCollection({
         items: [
             { label: t("form.anyProject"), value: NONE },
             ...projects.data.map((project) => ({ label: project.name, value: project.id })),
             // Keeps a project the list doesn't return (archived, past the first page) visible.
-            ...(lead?.preferredProject && !projects.data.some((p) => p.id === lead.preferredProject?.id)
-                ? [{ label: lead.preferredProject.name, value: lead.preferredProject.id }]
+            ...(knownProject && !projects.data.some((p) => p.id === knownProject.id)
+                ? [{ label: knownProject.name, value: knownProject.id }]
                 : []),
         ],
     });

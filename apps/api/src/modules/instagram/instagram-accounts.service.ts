@@ -67,7 +67,6 @@ export class InstagramAccountsService {
       accessToken: sealSecret(dto.accessToken),
       tokenRefreshedAt: null,
       tokenExpiresAt: null,
-      connectedById: user.id,
       connectedAt: new Date(),
       disconnectedAt: null,
       lastSyncedAt: null,
@@ -112,21 +111,15 @@ export class InstagramAccountsService {
 
   async disconnect(user: AuthUser, id: string) {
     await this.find(user, id);
-    await this.prisma.$transaction([
-      this.prisma.instagramAccount.update({
-        where: { id },
-        data: {
-          disconnectedAt: new Date(),
-          accessToken: null,
-          tokenExpiresAt: null,
-          lastError: null,
-        },
-      }),
-      this.prisma.instagramConversation.updateMany({
-        where: { accountId: id },
-        data: { triageDueAt: null },
-      }),
-    ]);
+    await this.prisma.instagramAccount.update({
+      where: { id },
+      data: {
+        disconnectedAt: new Date(),
+        accessToken: null,
+        tokenExpiresAt: null,
+        lastError: null,
+      },
+    });
     return { success: true };
   }
 

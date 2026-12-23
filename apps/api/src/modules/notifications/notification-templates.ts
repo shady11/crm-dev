@@ -268,11 +268,8 @@ export type NotificationTemplate =
         reason: string;
       };
     }
-  // A lead the agent (or a person) made from Direct, and a new message on it.
-  | {
-      templateKey: 'instagramLead';
-      params: { leadName: string; username: string };
-    }
+  // New Direct messages: in the inbox, and from someone who is a lead.
+  | { templateKey: 'instagramInbox'; params: { username: string } }
   | { templateKey: 'instagramMessage'; params: { leadName: string } }
   // SH-5: bulk moves and a manager's handover, one notification each.
   | {

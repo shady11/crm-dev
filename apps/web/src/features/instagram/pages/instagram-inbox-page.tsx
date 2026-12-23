@@ -1,9 +1,10 @@
 import {useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {isAxiosError} from "axios";
 import {useTranslation} from "react-i18next";
 import {MessageCircleIcon, UserPlusIcon} from "lucide-react";
-import {Badge, type BadgeVariant} from "@/components/ui/badge.tsx";
+import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card} from "@/components/ui/card.tsx";
 import {Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
@@ -13,28 +14,25 @@ import {toast} from "@/components/ui/toast.tsx";
 import {PageError} from "@/components/shared/page-query-state.tsx";
 import {
     createLeadFromInstagram,
+    draftLeadFromInstagram,
     getInstagramConversations,
     type InstagramConversationRow,
-    type InstagramVerdict,
+    type InstagramLeadDraft,
+    type InstagramFilter,
 } from "@/features/instagram/api/instagram.api.ts";
 import {InstagramChat} from "@/features/instagram/components/instagram-chat.tsx";
+import type {CreateLeadPayload, DuplicateLeadConflict} from "@/features/leads/api/leads.api.ts";
+import {LeadFormSheet} from "@/features/leads/components/lead-form-sheet.tsx";
 import {LeadsPagination} from "@/features/leads/components/leads-pagination.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {cn} from "@/lib/utils";
 import {paths} from "@/routes/paths.ts";
 import {formatDate} from "@/utils/date-formatter.ts";
 
-const FILTERS = ["ALL", "LEAD", "NOT_LEAD", "UNSURE"] as const;
+const FILTERS: ("ALL" | InstagramFilter)[] = ["ALL", "UNANSWERED", "NO_LEAD", "LEAD"];
 type Filter = (typeof FILTERS)[number];
 
-const VERDICT_BADGES: Record<InstagramVerdict, BadgeVariant> = {
-    PENDING: "outline",
-    LEAD: "default",
-    NOT_LEAD: "secondary",
-    UNSURE: "outline",
-};
-
-/** Every Direct conversation and what the lead agent made of it, to check its work. */
+/** Every Direct conversation. A person picks the ones that become leads. */
 export function InstagramInboxPage() {
     const {t, i18n} = useTranslation("instagram");
     const [filter, setFilter] = useState<Filter>("ALL");
@@ -46,7 +44,7 @@ export function InstagramInboxPage() {
 
     const query = useQuery({
         queryKey: ["instagram", "conversations", {filter, page, limit}],
-        queryFn: () => getInstagramConversations({page, limit, verdict: filter === "ALL" ? undefined : filter}),
+        queryFn: () => getInstagramConversations({page, limit, filter: filter === "ALL" ? undefined : filter}),
         placeholderData: keepPreviousData,
         refetchInterval: 30_000,
     });
@@ -107,8 +105,11 @@ export function InstagramInboxPage() {
                                     className={cn("w-full space-y-1 px-4 py-3 text-left hover:bg-accent", row.id === selected.id && "bg-accent")}
                                 >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="truncate font-medium">{displayName(row)}</span>
-                                        <Badge variant={VERDICT_BADGES[row.verdict]}>{t(`verdict.${row.verdict}`)}</Badge>
+                                        <span className={cn("truncate", row.unanswered ? "font-semibold" : "font-medium")}>{displayName(row)}</span>
+                                        <span className="flex shrink-0 gap-1.5">
+                                            {row.unanswered && <Badge variant="outline">{t("inbox.unanswered")}</Badge>}
+                                            {row.lead && <Badge variant="secondary">{t("inbox.lead")}</Badge>}
+                                        </span>
                                     </div>
                                     <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
                                         <span className="truncate">
@@ -150,16 +151,45 @@ function displayName(row: InstagramConversationRow) {
 function ConversationPanel({row}: {row: InstagramConversationRow}) {
     const {t} = useTranslation("instagram");
     const queryClient = useQueryClient();
+    // Kept while the sheet slides out, so the form doesn't empty on the way.
+    const [draft, setDraft] = useState<InstagramLeadDraft | null>(null);
+    const [formOpen, setFormOpen] = useState(false);
+    const [duplicate, setDuplicate] = useState<{
+        payload: CreateLeadPayload;
+        duplicates: DuplicateLeadConflict["duplicates"];
+    } | null>(null);
+
+    const draftMutation = useMutation({
+        mutationFn: () => draftLeadFromInstagram(row.id),
+        onSuccess: (result) => {
+            setDraft(result);
+            setFormOpen(true);
+        },
+        onError: (error) => toast.error({title: t("inbox.leadError"), description: apiErrorMessage(error)}),
+    });
 
     const createMutation = useMutation({
-        mutationFn: () => createLeadFromInstagram(row.id),
+        mutationFn: (payload: CreateLeadPayload) => createLeadFromInstagram(row.id, payload),
         onSuccess: async () => {
+            closeForm();
             await queryClient.invalidateQueries({queryKey: ["instagram"]});
             await queryClient.invalidateQueries({queryKey: ["leads"]});
             toast.success({title: t("inbox.leadCreated")});
         },
-        onError: (error) => toast.error({title: t("inbox.leadError"), description: apiErrorMessage(error)}),
+        onError: (error, payload) => {
+            if (isAxiosError<DuplicateLeadConflict>(error) && error.response?.status === 409) {
+                setDuplicate({payload, duplicates: error.response.data.duplicates});
+                return;
+            }
+            toast.error({title: t("inbox.leadError"), description: apiErrorMessage(error)});
+        },
     });
+
+    function closeForm() {
+        setFormOpen(false);
+        setDuplicate(null);
+        createMutation.reset();
+    }
 
     return (
         <Card className="min-w-0 gap-4 px-4">
@@ -175,19 +205,29 @@ function ConversationPanel({row}: {row: InstagramConversationRow}) {
                         <Link to={paths.leadDetail(row.lead.id)}>{t("inbox.openLead")}</Link>
                     </Button>
                 ) : (
-                    <Button disabled={createMutation.isPending} onClick={() => createMutation.mutate()}>
-                        {createMutation.isPending ? <Spinner className="size-4" /> : <UserPlusIcon className="size-4" />}
-                        {t("inbox.createLead")}
+                    <Button disabled={draftMutation.isPending} onClick={() => draftMutation.mutate()}>
+                        {draftMutation.isPending ? <Spinner className="size-4" /> : <UserPlusIcon className="size-4" />}
+                        {draftMutation.isPending ? t("inbox.readingChat") : t("inbox.createLead")}
                     </Button>
                 )}
             </div>
-            {row.verdictReason && (
-                <p className="text-sm">
-                    <span className="text-muted-foreground">{t("inbox.reason")}: </span>
-                    {row.verdictReason}
-                </p>
-            )}
             <InstagramChat conversationId={row.id} />
+            <LeadFormSheet
+                open={formOpen}
+                lead={null}
+                draft={draft}
+                notice={draft ? t(`form.${draft.agent}`) : undefined}
+                isSubmitting={createMutation.isPending}
+                hasError={createMutation.isError && !duplicate}
+                duplicateWarning={duplicate?.duplicates ?? null}
+                onConfirmDuplicate={() => duplicate && createMutation.mutate({...duplicate.payload, confirmDuplicate: true})}
+                onDismissDuplicate={() => setDuplicate(null)}
+                onClose={closeForm}
+                onSubmit={(payload) => {
+                    setDuplicate(null);
+                    createMutation.mutate(payload as CreateLeadPayload);
+                }}
+            />
         </Card>
     );
 }

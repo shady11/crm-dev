@@ -41,7 +41,6 @@ export const NotificationType = {
     RESERVATION_EXTENDED: "RESERVATION_EXTENDED",
     PAYMENT_SCHEDULE_NEEDED: "PAYMENT_SCHEDULE_NEEDED",
     PAYMENT_SCHEDULE_CREATED: "PAYMENT_SCHEDULE_CREATED",
-    INSTAGRAM_LEAD: "INSTAGRAM_LEAD",
     INSTAGRAM_MESSAGE: "INSTAGRAM_MESSAGE",
     // Platform operator only.
     PLAN_REQUESTED: "PLAN_REQUESTED",
@@ -56,6 +55,7 @@ export const NotificationEntityType = {
     LEAD: "LEAD", TASK: "TASK", DEAL: "DEAL", CLIENT: "CLIENT", DOCUMENT: "DOCUMENT", PAYMENT_SCHEDULE: "PAYMENT_SCHEDULE",
     UNIT_PRICE_REQUEST: "UNIT_PRICE_REQUEST", UNIT: "UNIT",
     COMPANY: "COMPANY", PLAN_REQUEST: "PLAN_REQUEST",
+    INSTAGRAM_CONVERSATION: "INSTAGRAM_CONVERSATION",
 } as const;
 export type NotificationEntityType = (typeof NotificationEntityType)[keyof typeof NotificationEntityType];
 
@@ -81,7 +81,6 @@ export const NOTIFICATION_VISUALS: Record<NotificationType, { icon: typeof BellI
     RESERVATION_EXTENDED: { icon: CalendarPlusIcon, bg: "bg-blue-500" },
     PAYMENT_SCHEDULE_NEEDED: { icon: CalendarRangeIcon, bg: "bg-amber-500" },
     PAYMENT_SCHEDULE_CREATED: { icon: CalendarRangeIcon, bg: "bg-blue-500" },
-    INSTAGRAM_LEAD: { icon: UserRoundPlusIcon, bg: "bg-pink-500" },
     INSTAGRAM_MESSAGE: { icon: MessageCircleIcon, bg: "bg-pink-500" },
     PLAN_REQUESTED: { icon: WalletCards, bg: "bg-amber-500" },
     PLAN_REQUEST_RESOLVED: { icon: WalletCards, bg: "bg-gray-400" },

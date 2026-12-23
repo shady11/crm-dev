@@ -155,8 +155,7 @@
     "discountChanged": "Discount set to {{percent}}%",
     "discountRemoved": "Discount removed",
     "unitRepriced": "Price of unit \"{{unit}}\" changed by a bulk repricing",
-    "leadFromInstagram": "Lead \"{{name}}\" created from Instagram Direct",
-    "leadLinkedInstagram": "Instagram conversation with @{{username}} linked to the lead"
+    "leadFromInstagram": "Lead \"{{name}}\" created from Instagram Direct"
   },
   "actor": {
     "impersonated": "{{admin}} (platform support) as {{user}}",

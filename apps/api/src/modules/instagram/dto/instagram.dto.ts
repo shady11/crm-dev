@@ -8,10 +8,13 @@ import {
   Max,
   MaxLength,
   Min,
+  MinLength,
   ValidateIf,
 } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
-import { InstagramVerdict } from '@/generated/prisma/enums';
+import { OmitType } from '@nestjs/mapped-types';
+import { NormalizePhone } from '@/common/utils/phone.util';
+import { CreateLeadDto } from '@/modules/leads/dto/create-lead.dto';
 
 const Trim = () =>
   Transform(({ value }: { value: unknown }) =>
@@ -37,6 +40,12 @@ export class ConnectInstagramDto extends InstagramRoutingDto {
   accessToken!: string;
 }
 
+export enum InstagramFilter {
+  UNANSWERED = 'UNANSWERED',
+  NO_LEAD = 'NO_LEAD',
+  LEAD = 'LEAD',
+}
+
 export class QueryInstagramConversationsDto {
   @IsOptional()
   @Type(() => Number)
@@ -52,8 +61,19 @@ export class QueryInstagramConversationsDto {
   limit?: number;
 
   @IsOptional()
-  @IsEnum(InstagramVerdict)
-  verdict?: InstagramVerdict;
+  @IsEnum(InstagramFilter)
+  filter?: InstagramFilter;
+}
+
+/** The lead form, except that people in Direct may not have given a number. */
+export class CreateInstagramLeadDto extends OmitType(CreateLeadDto, [
+  'phone',
+] as const) {
+  @IsOptional()
+  @NormalizePhone()
+  @IsString()
+  @MinLength(5)
+  phone?: string;
 }
 
 export class SendInstagramMessageDto {

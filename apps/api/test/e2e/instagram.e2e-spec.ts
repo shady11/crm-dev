@@ -5,10 +5,9 @@ import {
   InstagramApiService,
 } from '@/modules/instagram/instagram-api.service';
 import { InstagramSyncService } from '@/modules/instagram/instagram-sync.service';
-import { InstagramTriageService } from '@/modules/instagram/instagram-triage.service';
 import {
-  LeadAgentResult,
   LeadAgentService,
+  LeadDetails,
 } from '@/modules/instagram/lead-agent.service';
 import { ALPHA, BETA } from './fixtures';
 import { as, createE2eApp, E2eApp, login } from './app';
@@ -27,7 +26,7 @@ const NOTHING = {
 
 type Row = {
   id: string;
-  verdict: string;
+  unanswered: boolean;
   username: string;
   lead: { id: string } | null;
 };
@@ -76,47 +75,29 @@ describe('Instagram Direct (e2e)', () => {
     return message;
   };
 
-  const verdict = (
-    v: LeadAgentResult['verdict'],
-    details: Partial<LeadAgentResult['details']> = {},
-  ) =>
-    jest.spyOn(agent, 'read').mockResolvedValue({
-      verdict: v,
-      reason: `because ${v}`,
-      details: { ...NOTHING, ...details },
-    });
+  const agentReads = (details: Partial<LeadDetails>) =>
+    jest.spyOn(agent, 'read').mockResolvedValue({ ...NOTHING, ...details });
 
-  /** One sync, then the agent's look without waiting out the delay. */
   const sync = async () => {
     const account = await prisma.instagramAccount.findUniqueOrThrow({
       where: { id: accountId },
     });
     await app.get(InstagramSyncService).syncAccount(account);
   };
-  const look = async () => {
-    const triage = app.get(InstagramTriageService);
-    // The app's own timer may be at it already: wait until all are done.
-    for (let i = 0; i < 50; i++) {
-      // Waiting for its first look or a retry; not one being looked at now,
-      // which is due in five minutes.
-      await prisma.instagramConversation.updateMany({
-        where: { triageDueAt: { lte: new Date(Date.now() + 2 * 60_000) } },
-        data: { triageDueAt: new Date(0) },
-      });
-      await triage.runDue();
-      const left = await prisma.instagramConversation.count({
-        where: { triageDueAt: { lte: new Date(Date.now() + 5 * 60_000) } },
-      });
-      if (left === 0) return;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    throw new Error('triage did not finish');
-  };
-  const rows = async (agentOf = admin) =>
+  const inboxNews = () =>
+    prisma.notification.findMany({
+      where: { templateKey: 'instagramInbox' },
+      select: { userId: true, isRead: true },
+    });
+  const rows = async (reader = admin, filter?: string) =>
     (
-      (await agentOf.get('/api/instagram/conversations').expect(200)).body as {
-        items: Row[];
-      }
+      (
+        await reader
+          .get(
+            `/api/instagram/conversations${filter ? `?filter=${filter}` : ''}`,
+          )
+          .expect(200)
+      ).body as { items: Row[] }
     ).items;
   const row = async (username: string) =>
     (await rows()).find((r) => r.username === username);
@@ -201,89 +182,137 @@ describe('Instagram Direct (e2e)', () => {
       .expect(409);
   });
 
-  it('makes a lead of an enquiry, and tells its manager', async () => {
-    write('c-buyer', 'aigul', 'Здравствуйте, сколько стоит 2-комнатная?');
-    verdict('LEAD', { rooms: 2, summary: 'Ищет 2-комнатную.' });
+  it('lists every conversation, history too, and makes no lead of any', async () => {
+    write('c-old', 'old.friend', 'С днём рождения!').createdAt = new Date(
+      Date.now() - 5 * 24 * 3600_000,
+    );
     await sync();
-    await look();
+    expect(await inboxNews()).toEqual([]); // history is not news
 
-    const lead = await leadOf('aigul');
-    expect(lead).toMatchObject({
+    write('c-buyer', 'aigul', 'Здравствуйте, сколько стоит 2-комнатная?');
+    write('c-spam', 'smm.pro', 'Продвижение в Instagram, недорого');
+    write('c-done', 'bakyt', 'Спасибо!').createdAt = new Date(
+      Date.now() - 60_000,
+    );
+    write('c-done', 'bakyt', 'Обращайтесь', true);
+    const read = jest.spyOn(agent, 'read');
+    await sync();
+    expect((await rows()).map((r) => r.username).sort()).toEqual([
+      'aigul',
+      'bakyt',
+      'old.friend',
+      'smm.pro',
+    ]);
+    expect((await rows()).every((r) => r.lead === null)).toBe(true);
+    // Nothing goes to the agent until someone asks.
+    expect(read).not.toHaveBeenCalled();
+
+    expect((await row('bakyt')).unanswered).toBe(false);
+    expect((await row('aigul')).unanswered).toBe(true);
+    const waiting = await rows(admin, 'UNANSWERED');
+    expect(waiting.map((r) => r.username)).not.toContain('bakyt');
+    expect(waiting.map((r) => r.username)).toContain('aigul');
+
+    // One notification for the whole inbox, to those who can open it.
+    const told = (await inboxNews()).map((n) => n.userId);
+    expect(told).toContain(ALPHA.users.admin.id);
+    expect(told).not.toContain(ALPHA.users.manager.id);
+    expect(new Set(told).size).toBe(told.length);
+  });
+
+  it('keeps private chats from managers and other companies', async () => {
+    const url = `/api/instagram/conversations/${(await row('smm.pro')).id}`;
+    await manager.get(url).expect(404);
+    await manager.get('/api/instagram/conversations').expect(403);
+    await manager.post(`${url}/lead-draft`).expect(403);
+    await beta.get(url).expect(404);
+    await beta.post(`${url}/lead-draft`).expect(404);
+    await beta.post(`${url}/lead`).send({ fullName: 'Чужой' }).expect(404);
+    expect(await rows(beta)).toEqual([]);
+  });
+
+  it('fills in the form from the chat, saving nothing', async () => {
+    const { id } = await row('aigul');
+    const url = `/api/instagram/conversations/${id}/lead-draft`;
+    const read = agentReads({ rooms: 2, summary: 'Ищет 2-комнатную.' });
+    const res = await admin.post(url).expect(201);
+    expect(res.body).toMatchObject({
+      agent: 'filled',
       fullName: '@aigul',
       phone: null,
-      source: 'Instagram',
       rooms: 2,
+      comment: 'Ищет 2-комнатную.',
+      source: 'Instagram',
+      managerId: ALPHA.users.manager.id,
+    });
+    expect(read.mock.calls[0][0].messages).toEqual([
+      { fromClient: true, text: 'Здравствуйте, сколько стоит 2-комнатная?' },
+    ]);
+    expect((await row('aigul')).lead).toBeNull();
+
+    // The form opens without the agent too.
+    read.mockRejectedValueOnce(new Error('down'));
+    const failed = await admin.post(url).expect(201);
+    expect(failed.body).toMatchObject({ agent: 'failed', fullName: '@aigul' });
+  });
+
+  it('saves the lead as the person left the form', async () => {
+    const { id } = await row('aigul');
+    const url = `/api/instagram/conversations/${id}/lead`;
+    await admin.post(url).send({}).expect(400);
+    await admin
+      .post(url)
+      .send({
+        fullName: 'Айгуль',
+        rooms: 3,
+        source: 'Instagram',
+        managerId: ALPHA.users.manager.id,
+      })
+      .expect(201);
+    const lead = await leadOf('aigul');
+    expect(lead).toMatchObject({
+      fullName: 'Айгуль',
+      phone: null,
+      source: 'Instagram',
+      rooms: 3,
       managerId: ALPHA.users.manager.id,
       branchId: ALPHA.branchId,
+      instagramConversationId: id,
     });
-    const told = await prisma.notification.findMany({
-      where: { entityId: lead.id },
-    });
-    expect(told.map((n) => [n.userId, n.templateKey])).toEqual([
-      [ALPHA.users.manager.id, 'instagramLead'],
-    ]);
-    // No number yet: it can't become a client.
+    await manager.get(`/api/instagram/conversations/${id}`).expect(200);
+    const withLead = await rows(admin, 'LEAD');
+    expect(withLead.map((r) => r.username)).toEqual(['aigul']);
+    const without = await rows(admin, 'NO_LEAD');
+    expect(without.map((r) => r.username)).not.toContain('aigul');
+
+    // One lead per conversation, and no client without a number.
+    await admin.post(url).send({ fullName: 'Айгуль' }).expect(400);
     await admin.post(`/api/leads/${lead.id}/convert`).send({}).expect(400);
   });
 
-  it('fills in the phone from a later message, on the same lead', async () => {
-    const before = await leadOf('aigul');
-    write('c-buyer', 'aigul', 'Мой номер 0555 111 222, Айгуль');
-    verdict('LEAD', { fullName: 'Айгуль', phone: '+996555111222', rooms: 3 });
+  it('tells the manager of a lead about their next message', async () => {
+    write('c-buyer', 'aigul', 'Мой номер 0555 111 222');
     await sync();
-    await look();
-    expect(await leadOf('aigul')).toMatchObject({
-      id: before.id,
-      fullName: 'Айгуль',
-      phone: '+996555111222',
-      rooms: 2, // was filled in already
+    const { lead } = await row('aigul');
+    const told = await prisma.notification.findMany({
+      where: { entityId: lead.id, templateKey: 'instagramMessage' },
     });
+    expect(told.map((n) => n.userId)).toEqual([ALPHA.users.manager.id]);
   });
 
-  it('keeps an advert out of the leads until a person says otherwise', async () => {
-    write('c-spam', 'smm.pro', 'Продвижение в Instagram, недорого');
-    verdict('NOT_LEAD');
-    await sync();
-    await look();
-    const spam = await row('smm.pro');
-    expect(spam).toMatchObject({
-      verdict: 'NOT_LEAD',
-      verdictReason: 'because NOT_LEAD',
-      lead: null,
-    });
-    // A private chat: not for a manager, nor for another company.
-    const url = `/api/instagram/conversations/${spam.id}`;
-    await manager.get(url).expect(404);
-    await beta.get(url).expect(404);
-    await manager.get('/api/instagram/conversations').expect(403);
-    expect(await rows(beta)).toEqual([]);
-
-    const first = await admin.post(`${url}/lead`).expect(201);
-    const second = await admin.post(`${url}/lead`).expect(201);
-    expect(second.body).toEqual(first.body);
-    await manager.get(url).expect(200);
-  });
-
-  it('looks again at an unclear conversation when more is written', async () => {
-    write('c-hello', 'bakyt', 'Салам');
-    verdict('UNSURE');
-    await sync();
-    await look();
-    expect(await row('bakyt')).toMatchObject({ verdict: 'UNSURE', lead: null });
-
-    write('c-hello', 'bakyt', 'Батир канча турат?');
-    verdict('LEAD');
-    await sync();
-    await look();
-    expect((await row('bakyt')).lead).not.toBeNull();
-  });
-
-  it('makes a lead anyway when the agent keeps failing', async () => {
-    write('c-down', 'nurlan', 'Есть рассрочка?');
-    jest.spyOn(agent, 'read').mockRejectedValue(new Error('down'));
-    await sync();
-    await look(); // tries again until it gives up
-    expect((await row('nurlan')).lead).not.toBeNull();
+  it('warns about a phone that is a lead already', async () => {
+    const { lead } = await row('aigul');
+    await manager
+      .patch(`/api/leads/${lead.id}`)
+      .send({ phone: '0555 111 222' })
+      .expect(200);
+    const url = `/api/instagram/conversations/${(await row('bakyt')).id}/lead`;
+    const body = { fullName: 'Бакыт', phone: '+996555111222' };
+    await admin.post(url).send(body).expect(409);
+    await admin
+      .post(url)
+      .send({ ...body, confirmDuplicate: true })
+      .expect(201);
   });
 
   it('sends a reply once, however Instagram lists it back', async () => {

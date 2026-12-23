@@ -20,6 +20,7 @@ import { InstagramAccountsService } from './instagram-accounts.service';
 import { InstagramConversationsService } from './instagram-conversations.service';
 import {
   ConnectInstagramDto,
+  CreateInstagramLeadDto,
   InstagramRoutingDto,
   QueryInstagramConversationsDto,
   SendInstagramMessageDto,
@@ -87,9 +88,20 @@ export class InstagramController {
     return this.conversations.reply(user, id, dto.text);
   }
 
+  // A POST because each call is paid for: nothing should prefetch it.
+  @RequirePermissions('leads.assign')
+  @Post('conversations/:id/lead-draft')
+  draftLead(@CurrentUser() user: AuthUser, @Param('id') id: string) {
+    return this.conversations.draftLead(user, id);
+  }
+
   @RequirePermissions('leads.assign')
   @Post('conversations/:id/lead')
-  createLead(@CurrentUser() user: AuthUser, @Param('id') id: string) {
-    return this.conversations.createLead(user, id);
+  createLead(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: CreateInstagramLeadDto,
+  ) {
+    return this.conversations.createLead(user, id, dto);
   }
 }

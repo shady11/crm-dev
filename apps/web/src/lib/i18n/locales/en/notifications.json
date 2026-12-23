@@ -253,12 +253,12 @@
       "title": "Repricing of {{project}} rejected",
       "message": "{{count}} prices rejected by {{byName}}: {{reason}}"
     },
-    "instagramLead": {
-      "title": "New lead from Instagram: {{leadName}}",
-      "message": "@{{username}}"
-    },
     "instagramMessage": {
       "title": "{{leadName}}: new Instagram message"
+    },
+    "instagramInbox": {
+      "title": "New messages in Instagram Direct",
+      "message": "@{{username}}"
     }
   }
 }

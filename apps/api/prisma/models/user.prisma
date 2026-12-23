@@ -67,9 +67,8 @@ model User {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
-  instagramAccountsConnected InstagramAccount[] @relation("InstagramConnectedBy")
-  instagramAccountsManaged   InstagramAccount[] @relation("InstagramDefaultManager")
-  instagramMessagesSent      InstagramMessage[]
+  instagramAccountsManaged InstagramAccount[]
+  instagramMessagesSent    InstagramMessage[]
 
   notifications Notification[]
 
