@@ -1,4 +1,4 @@
-import {CircleNotchIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button";
 import {SheetFooter} from "@/components/ui/sheet";
 import {useTranslation} from "react-i18next";

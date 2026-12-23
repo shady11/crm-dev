@@ -1,4 +1,5 @@
-import {MagnifyingGlassIcon, PlusIcon} from "@phosphor-icons/react";
+import {MagnifyingGlassIcon} from "@phosphor-icons/react";
+import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {createListCollection} from "@ark-ui/react";
 import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";

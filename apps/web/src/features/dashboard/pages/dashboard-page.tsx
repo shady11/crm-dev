@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {createListCollection} from "@ark-ui/react";
-import {CurrencyDollarIcon, SignatureIcon, TrendUpIcon, UserPlusIcon} from "@phosphor-icons/react";
+import {SignatureIcon, UserPlusIcon} from "@phosphor-icons/react";
+import {CurrencyDollarIcon, TrendUpIcon} from "@/components/ui/line-icons.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
 import {PeriodDelta} from "@/features/dashboard/components/period-delta.tsx";

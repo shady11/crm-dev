@@ -60,7 +60,7 @@ export function DealsTable({ deals, isLoading, sortBy, sortOrder, onSort }: Deal
         <DataTable
             isLoading={isLoading}
             isEmpty={deals.length === 0}
-            emptyIcon={<BriefcaseIcon weight="light" />}
+            emptyIcon={<BriefcaseIcon />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={deals.map((deal) => {

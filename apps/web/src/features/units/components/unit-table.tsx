@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {UpdateUnitPayload} from "@/features/units/types/unit-payload.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {DotsThreeVerticalIcon} from "@phosphor-icons/react";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {Badge} from "@/components/ui/badge.tsx";

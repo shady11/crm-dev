@@ -1,5 +1,5 @@
 import {useTranslation} from "react-i18next";
-import {CheckIcon, MinusIcon} from "@phosphor-icons/react";
+import {CheckIcon, MinusIcon} from "@/components/ui/line-icons.tsx";
 import {Badge, type BadgeVariant} from "@/components/ui/badge.tsx";
 import {Progress} from "@/components/ui/progress.tsx";
 import {formatMoneyIn} from "@/lib/i18n/formatters.ts";

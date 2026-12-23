@@ -1,7 +1,7 @@
 "use client";
 
 import { JsonTreeView as ArkJsonTreeView } from "@ark-ui/react/json-tree-view";
-import {CaretRightIcon} from "@phosphor-icons/react";
+import {CaretRightIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 

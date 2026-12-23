@@ -55,7 +55,7 @@ export function InventoryByProjectCard({data, isLoading}: {data: InventoryByProj
                 <DataTable
                     isLoading={isLoading}
                     isEmpty={data.length === 0}
-                    emptyIcon={<HouseIcon weight="light" />}
+                    emptyIcon={<HouseIcon />}
                     emptyTitle={t("inventory.emptyTitle")}
                     emptyDescription={t("inventory.emptyDescription")}
                     cards={data.map((row) => (

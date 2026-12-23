@@ -1,4 +1,5 @@
-import {CheckCircleIcon, DotIcon} from "@phosphor-icons/react";
+import {CheckCircleIcon} from "@phosphor-icons/react";
+import {DotIcon} from "@/components/ui/line-icons.tsx";
 import {DEAL_STATUS_VISUALS, type UnitDealHistoryEntry} from "@/features/deals/types/deal.types.ts";
 import {daysUntil} from "@/features/deals/utils/days-until.ts";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list";

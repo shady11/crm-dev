@@ -2,7 +2,7 @@
 
 import { ark } from "@ark-ui/react/factory";
 import { Field as ArkField } from "@ark-ui/react/field";
-import {CaretUpDownIcon} from "@phosphor-icons/react";
+import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";

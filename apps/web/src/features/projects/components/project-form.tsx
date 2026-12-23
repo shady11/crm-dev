@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
+import {WarningIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {Controller, useForm} from "react-hook-form";
 import {z} from "zod";
 

@@ -5,7 +5,6 @@ import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
 import {
     BuildingsIcon,
-    DotsThreeVerticalIcon,
     InfoIcon,
     MagnifyingGlassIcon,
     MapPinIcon,
@@ -13,8 +12,8 @@ import {
     PencilSimpleIcon,
     PhoneIcon,
     PlayCircleIcon,
-    PlusIcon,
 } from "@phosphor-icons/react";
+import {DotsThreeVerticalIcon, PlusIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";

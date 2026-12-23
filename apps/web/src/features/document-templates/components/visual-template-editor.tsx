@@ -1,8 +1,8 @@
 import {type RefObject, useCallback, useEffect, useImperativeHandle, useRef, useState} from "react";
 import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {useTranslation} from "react-i18next";
+import {type Icon as PhosphorIcon} from "@phosphor-icons/react";
 import {
-    type Icon as PhosphorIcon,
     ArrowUUpLeftIcon,
     ArrowUUpRightIcon,
     ListBulletsIcon,
@@ -14,7 +14,7 @@ import {
     TextItalicIcon,
     TextTSlashIcon,
     TextUnderlineIcon,
-} from "@phosphor-icons/react";
+} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {NativeSelect, NativeSelectOption} from "@/components/ui/native-select.tsx";
 import {Separator} from "@/components/ui/separator.tsx";

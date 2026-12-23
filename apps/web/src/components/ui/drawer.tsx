@@ -7,7 +7,7 @@ import {
 } from "@ark-ui/react/drawer";
 import { ark } from "@ark-ui/react/factory";
 import { Portal } from "@ark-ui/react/portal";
-import {XIcon} from "@phosphor-icons/react";
+import {XIcon} from "@/components/ui/line-icons.tsx";
 import React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";

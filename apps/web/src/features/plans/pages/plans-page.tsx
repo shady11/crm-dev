@@ -1,7 +1,8 @@
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {CardholderIcon, PencilSimpleIcon, PlusIcon, TrashIcon} from "@phosphor-icons/react";
+import {CardholderIcon, PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
+import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {Badge} from "@/components/ui/badge.tsx";

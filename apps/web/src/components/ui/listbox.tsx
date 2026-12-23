@@ -4,7 +4,7 @@ import {
   Listbox as ArkListbox,
   useListboxContext,
 } from "@ark-ui/react/listbox";
-import {CheckIcon} from "@phosphor-icons/react";
+import {CheckIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";

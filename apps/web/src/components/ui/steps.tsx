@@ -2,7 +2,7 @@
 
 import { ark } from "@ark-ui/react/factory";
 import { Steps as ArkSteps, useStepsContext } from "@ark-ui/react/steps";
-import {CheckIcon} from "@phosphor-icons/react";
+import {CheckIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 

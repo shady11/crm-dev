@@ -4,7 +4,7 @@ import {
   Accordion as ArkAccordion,
   useAccordionContext,
 } from "@ark-ui/react/accordion";
-import {CaretDownIcon} from "@phosphor-icons/react";
+import {CaretDownIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 

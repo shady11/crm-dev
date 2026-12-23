@@ -2,18 +2,8 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {
-    ArrowCounterClockwiseIcon,
-    BuildingsIcon,
-    DotsThreeVerticalIcon,
-    MagnifyingGlassIcon,
-    PauseCircleIcon,
-    PencilSimpleIcon,
-    PlayCircleIcon,
-    PlusIcon,
-    SlidersHorizontalIcon,
-    TrashIcon,
-} from "@phosphor-icons/react";
+import {BuildingsIcon, MagnifyingGlassIcon, PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, TrashIcon} from "@phosphor-icons/react";
+import {ArrowCounterClockwiseIcon, DotsThreeVerticalIcon, PlusIcon, SlidersHorizontalIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";

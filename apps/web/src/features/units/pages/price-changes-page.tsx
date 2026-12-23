@@ -197,7 +197,7 @@ export function PriceChangesPage() {
             <DataTable
                 isLoading={requests.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<TagIcon weight="light" />}
+                emptyIcon={<TagIcon />}
                 emptyTitle={view === "PENDING" ? t("priceChanges.emptyPendingTitle") : t("priceChanges.emptyTitle")}
                 emptyDescription={view === "PENDING" ? t("priceChanges.emptyPendingDescription") : t("priceChanges.emptyDescription")}
                 cards={items.map((r) => (

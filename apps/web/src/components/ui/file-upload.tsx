@@ -5,7 +5,7 @@ import {
   FileUpload as ArkFileUpload,
   useFileUploadContext as useArkFileUploadContext,
 } from "@ark-ui/react/file-upload";
-import {UploadSimpleIcon, XIcon} from "@phosphor-icons/react";
+import {UploadSimpleIcon, XIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

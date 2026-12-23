@@ -2,7 +2,7 @@
 
 import {useTranslation} from "react-i18next";
 import {DatePicker as ArkCalendar} from "@ark-ui/react/date-picker";
-import {CaretDownIcon, CaretLeftIcon, CaretRightIcon} from "@phosphor-icons/react";
+import {CaretDownIcon, CaretLeftIcon, CaretRightIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button";

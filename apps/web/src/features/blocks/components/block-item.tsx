@@ -1,4 +1,5 @@
-import {BuildingsIcon, CaretRightIcon} from "@phosphor-icons/react";
+import {BuildingsIcon} from "@phosphor-icons/react";
+import {CaretRightIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Card} from "@/components/ui/card.tsx";
 import type {Block} from "@/features/blocks/types/block.types.ts";

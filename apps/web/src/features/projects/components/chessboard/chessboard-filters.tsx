@@ -1,5 +1,5 @@
 import {createListCollection} from "@ark-ui/react";
-import {CaretUpDownIcon} from "@phosphor-icons/react";
+import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button";
 import {Field, FieldGroup} from "@/components/ui/field";
 import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover";

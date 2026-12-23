@@ -2,7 +2,8 @@ import {useEffect, useMemo, useState} from "react";
 import {useNavigate, useParams, useSearchParams} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {getProjectChessboard} from "@/features/projects/api/projects.api";
-import {CircleNotchIcon, DoorOpenIcon, XIcon} from "@phosphor-icons/react";
+import {DoorOpenIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon, XIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {type Unit, type UnitFinishing, type UnitStatus, type UnitType, type UnitView} from "@/features/units/types/unit.types";
 import type {Block} from "@/features/blocks/types/block.types";
@@ -276,7 +277,7 @@ export function ChessboardMatrix() {
                 <Empty>
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
-                            <DoorOpenIcon weight="light" />
+                            <DoorOpenIcon />
                         </EmptyMedia>
                         <EmptyTitle>{t("chessboard.noUnitsTitle")}</EmptyTitle>
                         <EmptyDescription>{t("chessboard.noUnitsDescription")}</EmptyDescription>

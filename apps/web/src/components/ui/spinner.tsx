@@ -1,6 +1,6 @@
 "use client";
 
-import {CircleNotchIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import { cn } from "@/lib/utils";
 
 export const Spinner = (props: React.ComponentProps<"svg">) => {

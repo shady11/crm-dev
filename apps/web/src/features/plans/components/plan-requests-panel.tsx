@@ -1,7 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
-import {ArrowRightIcon} from "@phosphor-icons/react";
+import {ArrowRightIcon} from "@/components/ui/line-icons.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {formatDay} from "@/utils/date-formatter.ts";

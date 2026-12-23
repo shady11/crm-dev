@@ -1,4 +1,5 @@
-import {CircleNotchIcon, ReceiptIcon} from "@phosphor-icons/react";
+import {ReceiptIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {IconTooltipButton} from "@/components/shared/icon-tooltip-button.tsx";
 import {useReceiptDownload} from "@/features/payments/hooks/use-receipt-download.ts";

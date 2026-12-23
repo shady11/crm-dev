@@ -4,7 +4,7 @@ import {
   SignaturePad as ArkSignaturePad,
   useSignaturePadContext,
 } from "@ark-ui/react/signature-pad";
-import {ArrowCounterClockwiseIcon} from "@phosphor-icons/react";
+import {ArrowCounterClockwiseIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

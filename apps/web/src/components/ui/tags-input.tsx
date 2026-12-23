@@ -5,7 +5,7 @@ import {
   useTagsInput as useArkTagsInput,
   useTagsInputContext as useArkTagsInputContext,
 } from "@ark-ui/react/tags-input";
-import {XIcon} from "@phosphor-icons/react";
+import {XIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import {

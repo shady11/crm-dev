@@ -125,7 +125,7 @@ export function TeamPage() {
                         <DataTable
                             isLoading={performance.isLoading}
                             isEmpty={rows.length === 0}
-                            emptyIcon={<UsersIcon weight="light" />}
+                            emptyIcon={<UsersIcon />}
                             emptyTitle={t("team.emptyTitle")}
                             emptyDescription={t("team.emptyDescription")}
                             cards={rows.map((row) => (
@@ -220,7 +220,7 @@ export function TeamPage() {
                     <DataTable
                         isLoading={members.isLoading}
                         isEmpty={(members.data?.items.length ?? 0) === 0}
-                        emptyIcon={<UsersIcon weight="light" />}
+                        emptyIcon={<UsersIcon />}
                         emptyTitle={t("team.emptyTitle")}
                         emptyDescription={t("team.emptyDescription")}
                     >

@@ -4,7 +4,7 @@ import {
   Splitter as ArkSplitter,
   useSplitterContext,
 } from "@ark-ui/react/splitter";
-import {DotsSixVerticalIcon} from "@phosphor-icons/react";
+import {DotsSixVerticalIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 

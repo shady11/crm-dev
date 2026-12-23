@@ -2,16 +2,8 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {keepPreviousData, useQuery} from "@tanstack/react-query";
 import {createListCollection} from "@ark-ui/react";
-import {
-    ArrowUUpLeftIcon,
-    CircleNotchIcon,
-    DownloadSimpleIcon,
-    FileXlsIcon,
-    HandCoinsIcon,
-    MagnifyingGlassIcon,
-    ReceiptIcon,
-    WalletIcon,
-} from "@phosphor-icons/react";
+import {FileXlsIcon, HandCoinsIcon, MagnifyingGlassIcon, ReceiptIcon, WalletIcon} from "@phosphor-icons/react";
+import {ArrowUUpLeftIcon, CircleNotchIcon, DownloadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {companyToday} from "@/lib/company-day.ts";
@@ -248,7 +240,7 @@ export function PaymentsPage() {
             <DataTable
                 isLoading={register.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<WalletIcon weight="light" />}
+                emptyIcon={<WalletIcon />}
                 emptyTitle={t("page.emptyTitle")}
                 emptyDescription={t("page.emptyDescription")}
                 cards={items.map((p) => (

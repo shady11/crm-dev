@@ -1,6 +1,7 @@
 import {Navigate, useLocation, useNavigate, useParams} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
-import {ArrowLeftIcon, BuildingsIcon, CaretDownIcon, CircleNotchIcon, DoorOpenIcon} from "@phosphor-icons/react";
+import {BuildingsIcon, DoorOpenIcon} from "@phosphor-icons/react";
+import {ArrowLeftIcon, CaretDownIcon, CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import type {Block} from "@/features/blocks/types/block.types.ts";
@@ -99,7 +100,7 @@ export function ChessboardEntrances() {
                             <CardContent>
                                 <div className="flex items-center gap-3">
                                     <div className="rounded-lg bg-muted p-2.5">
-                                        <DoorOpenIcon size={32} weight="light" className="text-primary"/>
+                                        <DoorOpenIcon size={32} className="text-primary"/>
                                     </div>
                                     <div>
                                         <h3 className="font-medium">{namedLabel(t, "chessboard.entranceLabel", entrance.name)}</h3>

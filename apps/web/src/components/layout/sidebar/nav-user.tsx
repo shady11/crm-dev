@@ -14,7 +14,8 @@ import {
     MenuSeparator,
     MenuTrigger
 } from "@/components/ui/menu.tsx";
-import {BellIcon, CaretUpDownIcon, SealCheckIcon, SignOutIcon} from "@phosphor-icons/react";
+import {BellIcon, SealCheckIcon, SignOutIcon} from "@phosphor-icons/react";
+import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {disconnectNotificationsSocket} from "@/lib/socket.ts";
 import {useTranslation} from "react-i18next";
 import {paths} from "@/routes/paths.ts";
