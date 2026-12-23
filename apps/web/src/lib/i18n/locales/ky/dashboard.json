@@ -132,6 +132,8 @@
     "tasksEmpty": "Бүгүн үчүн тапшырма жок.",
     "dealsHeading": "Клиентти күтүп жаткан бүтүмдөр ({{count}})",
     "dealsEmpty": "Клиентти күтүп жаткан бүтүм жок.",
+    "showMore": "Дагы {{count}}",
+    "showLess": "Жыйноо",
     "noDate": "Дата жок"
   },
   "financeOverview": {

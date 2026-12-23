@@ -132,6 +132,8 @@
     "tasksEmpty": "No tasks due today.",
     "dealsHeading": "Deals waiting on the client ({{count}})",
     "dealsEmpty": "No deals waiting on a client.",
+    "showMore": "{{count}} more",
+    "showLess": "Show less",
     "noDate": "No date"
   },
   "financeOverview": {
