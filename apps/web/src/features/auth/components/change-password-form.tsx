@@ -5,7 +5,7 @@ import {isAxiosError} from "axios";
 import {useForm} from "react-hook-form";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {z} from "zod";
-import {Loader2} from "lucide-react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Input} from "@/components/ui/input.tsx";
@@ -149,7 +149,7 @@ export function ChangePasswordForm({
             </FieldGroup>
 
             <Button type="submit" disabled={mutation.isPending}>
-                {mutation.isPending && <Loader2 className="animate-spin" />}
+                {mutation.isPending && <CircleNotchIcon className="animate-spin" />}
                 {t("profile.password.submit")}
             </Button>
         </form>

@@ -8,7 +8,7 @@ import {
   type UseTourReturn,
   useTour,
 } from "@ark-ui/react/tour";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import {CaretLeftIcon, CaretRightIcon, XIcon} from "@/components/ui/line-icons.tsx";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -195,7 +195,7 @@ export const TourContent = (props: TourContentProps) => {
                 size="icon-md"
                 variant="ghost"
               >
-                <X />
+                <XIcon />
 
                 <span className="sr-only">Close</span>
               </Button>
@@ -329,9 +329,9 @@ export const TourActions = (
                   : "default"
               }
             >
-              {action.action === "prev" && <ChevronLeft />}
+              {action.action === "prev" && <CaretLeftIcon />}
               {action.label}
-              {action.action === "next" && <ChevronRight />}
+              {action.action === "next" && <CaretRightIcon />}
             </Button>
           </TourActionTrigger>
         ))}
@@ -363,7 +363,7 @@ export const TourPreviousStep = (
       asChild
     >
       <Button size="sm" variant="outline">
-        <ChevronLeft />
+        <CaretLeftIcon />
         {prevAction.label}
       </Button>
     </TourActionTrigger>
@@ -401,7 +401,7 @@ export const TourNextStep = (
       <Button size="sm">
         {action.label}
 
-        {actionType === "next" && <ChevronRight />}
+        {actionType === "next" && <CaretRightIcon />}
       </Button>
     </TourActionTrigger>
   );

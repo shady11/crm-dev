@@ -1,4 +1,5 @@
-import {FileTextIcon, MoreVerticalIcon} from "lucide-react";
+import {FileTextIcon} from "@phosphor-icons/react";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button";
 import {Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger} from "@/components/ui/menu.tsx";
@@ -171,7 +172,7 @@ export function DealHeaderActions({
                 <Menu>
                     <MenuTrigger asChild>
                         <Button variant="outline" size="icon-sm" className="hidden md:inline-flex" aria-label={t("detailsPage.moreActions")}>
-                            <MoreVerticalIcon className="size-4" />
+                            <DotsThreeVerticalIcon className="size-4" />
                         </Button>
                     </MenuTrigger>
                     <MenuContent>{moreItems}</MenuContent>
@@ -181,7 +182,7 @@ export function DealHeaderActions({
                 <Menu positioning={{placement: "bottom-end"}}>
                     <MenuTrigger asChild>
                         <Button variant="outline" size="icon-sm" className="md:hidden" aria-label={t("detailsPage.moreActions")}>
-                            <MoreVerticalIcon className="size-4" />
+                            <DotsThreeVerticalIcon className="size-4" />
                         </Button>
                     </MenuTrigger>
                     <MenuContent className="w-60">

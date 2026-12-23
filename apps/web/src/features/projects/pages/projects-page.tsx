@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {Plus} from "lucide-react";
+import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,} from "@/components/ui/sheet.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue,} from "@/components/ui/select.tsx";
@@ -136,7 +136,7 @@ export function ProjectsPage() {
                     </Select>
                     {canCreate && (
                         <Button type="button" onClick={openCreateForm}>
-                            <Plus className="size-3"/> {t("tabs.addProject")}</Button>
+                            <PlusIcon className="size-3"/> {t("tabs.addProject")}</Button>
                     )}
                 </div>
             </div>

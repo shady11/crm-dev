@@ -6,7 +6,7 @@ import {
   useComboboxContext as useArkComboboxContext,
 } from "@ark-ui/react/combobox";
 import { Portal } from "@ark-ui/react/portal";
-import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react";
+import {CaretUpDownIcon, CheckIcon, XIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";
@@ -141,7 +141,7 @@ export const ComboboxTrigger = (
     >
       {children ?? (
         <Button className="size-4" variant="ghost">
-          <ChevronsUpDownIcon />
+          <CaretUpDownIcon />
         </Button>
       )}
     </ArkCombobox.Trigger>

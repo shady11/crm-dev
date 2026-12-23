@@ -1,6 +1,6 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useState} from "react";
-import {Mail, Pen, Phone, Trash2, UserRound} from "lucide-react";
+import {EnvelopeIcon, PencilSimpleIcon, PhoneIcon, TrashIcon, UserIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Separator} from "@/components/ui/separator.tsx";
@@ -37,7 +37,7 @@ export function UserCard({ user, onEdit, onDelete, isDeleting }: Props) {
                 <div className="flex w-full flex-col gap-4">
                     <div className="flex w-full items-center gap-4">
                         <ItemMedia variant="icon">
-                            <UserRound className="size-10" strokeWidth={1} />
+                            <UserIcon className="size-10" />
                         </ItemMedia>
                         <ItemContent className="gap-0">
                             <div className="flex items-center gap-2">
@@ -45,12 +45,12 @@ export function UserCard({ user, onEdit, onDelete, isDeleting }: Props) {
                                 {!user.isActive && <Status size="sm" variant="default" className="bg-gray-400" />}
                             </div>
                             <ItemDescription className="flex items-center gap-1 text-xs">
-                                <Mail className="size-3" />
+                                <EnvelopeIcon className="size-3" />
                                 {user.email}
                             </ItemDescription>
                             {user.phone && (
                                 <ItemDescription className="flex items-center gap-1 text-xs">
-                                    <Phone className="size-3" />
+                                    <PhoneIcon className="size-3" />
                                     {user.phone}
                                 </ItemDescription>
                             )}
@@ -62,11 +62,11 @@ export function UserCard({ user, onEdit, onDelete, isDeleting }: Props) {
 
                     <div className="flex items-center justify-end gap-2">
                         <Button variant="outline" size="sm" onClick={() => onEdit?.(user)}>
-                            <Pen className="size-3" />
+                            <PencilSimpleIcon className="size-3" />
                             {tCommon("actions.edit")}
                         </Button>
                         <Button variant="destructive" size="sm" onClick={() => setDeactivateOpen(true)}>
-                            <Trash2 className="size-3" />
+                            <TrashIcon className="size-3" />
                             {t("card.deactivate")}
                         </Button>
                     </div>

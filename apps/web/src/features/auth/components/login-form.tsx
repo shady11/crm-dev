@@ -11,7 +11,8 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {useMutation} from "@tanstack/react-query";
 import {login} from "@/features/auth/api/auth.api.ts";
 import {authStorage} from "@/features/auth/utils/auth-storage.ts";
-import {Loader2, TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {isAxiosError} from "axios";
@@ -70,14 +71,12 @@ export function LoginForm({
 
     return (
         <div className={cn("w-full max-w-[420px]", className)} {...props}>
-            {/* One frosted card, as in the reference design's sign-in dialog. */}
+            {/* One card, as in the reference design's sign-in dialog. */}
             <form
                 className={cn(
                     "flex flex-col px-8 py-10",
-                    "rounded-[12px] border border-glass-border",
-                    "bg-white/75 dark:bg-[rgb(20_25_52/0.74)] backdrop-blur-[48px] backdrop-saturate-200",
-                    "shadow-[0_2px_6px_0_rgb(35_42_77/0.06),0_30px_70px_-26px_rgb(35_42_77/0.4)]",
-                    "dark:shadow-[0_2px_6px_0_rgb(0_0_0/0.4),0_34px_80px_-26px_rgb(0_0_0/0.85)]",
+                    "rounded-[12px] border border-panel-border",
+                    "bg-card",
                 )}
                 onSubmit={form.handleSubmit(onSubmit)}
                 noValidate
@@ -118,7 +117,7 @@ export function LoginForm({
 
                 {mutation.isError && (
                     <Alert variant="destructive" className="mt-6">
-                        <TriangleAlert />
+                        <WarningIcon />
                         {/* SA-12: a suspended company's users are told so, not "wrong password". */}
                         <AlertTitle>
                             {companyInactive ? t("login.companyInactiveTitle") : t("login.failedTitle")}
@@ -136,7 +135,7 @@ export function LoginForm({
                     className="mt-9 w-full"
                     disabled={mutation.isPending}
                 >
-                    {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {mutation.isPending && <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />}
                     {t("login.submit")}
                 </Button>
             </form>

@@ -28,7 +28,7 @@ export function ProjectTabs() {
     }, [pathname]);
 
     return (
-        // Same look as the page-level tabs elsewhere: a glass track with the
+        // Same look as the page-level tabs elsewhere: a track with the
         // active tab on a white pill. Too wide for a phone in some languages,
         // so it scrolls sideways there, in ScrollArea like the chessboard.
         <ScrollArea className="max-w-full">

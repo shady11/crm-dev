@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {Layers2} from "lucide-react";
+import {StackSimpleIcon} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { api } from "@/lib/api.ts";
@@ -52,7 +52,7 @@ export function AddFloorsBulkButton({
                 variant="outline"
                 onClick={() => setOpen(true)}
             >
-                <Layers2 className="size-3"/>
+                <StackSimpleIcon className="size-3"/>
                 {/* Icon only on phones, where the row has no room for the label. */}
                 <span className="max-sm:sr-only">{t("actions.bulkFloors")}</span></Button>
 

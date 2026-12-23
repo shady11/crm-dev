@@ -2,7 +2,7 @@ import {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {createListCollection} from "@ark-ui/react";
-import {ScrollText} from "lucide-react";
+import {ScrollIcon} from "@phosphor-icons/react";
 import {Toggle} from "@/components/ui/toggle.tsx";
 import {FilterPopover} from "@/components/shared/filter-popover.tsx";
 import {DateField} from "@/components/shared/date-field.tsx";
@@ -199,7 +199,7 @@ export function AuditLogPage() {
             <DataTable
                 isLoading={logs.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<ScrollText />}
+                emptyIcon={<ScrollIcon />}
                 emptyTitle={t("page.empty.title")}
                 emptyDescription={t("page.empty.description")}
                 // On phones a card per entry, as on Login activity.

@@ -1,5 +1,5 @@
 import {Link} from "react-router-dom";
-import {UsersIcon} from "lucide-react";
+import {UsersIcon} from "@phosphor-icons/react";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {DataTable} from "@/components/shared/data-table.tsx";
@@ -52,7 +52,7 @@ export function ManagerPerformanceCard({data, isLoading}: {data: ManagerPerforma
                 <DataTable
                     isLoading={isLoading}
                     isEmpty={rows.length === 0}
-                    emptyIcon={<UsersIcon strokeWidth={1.25} />}
+                    emptyIcon={<UsersIcon />}
                     emptyTitle={t("managerPerformance.emptyTitle")}
                     emptyDescription={t("managerPerformance.emptyDescription")}
                     cards={rows.map((row) => (

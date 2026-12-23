@@ -1,7 +1,8 @@
 import {useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {isAxiosError} from "axios";
-import {DownloadIcon, FileWarning, UploadIcon} from "lucide-react";
+import {FileXIcon} from "@phosphor-icons/react";
+import {DownloadSimpleIcon, UploadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -174,7 +175,7 @@ export function ImportUnitsButton({projectId}: Props) {
     return (
         <>
             <Button variant="outline" onClick={() => setOpen(true)}>
-                <UploadIcon />
+                <UploadSimpleIcon />
                 {t("import.trigger")}
             </Button>
             <input ref={fileInputRef} type="file" accept=".csv,.xlsx" className="hidden" onChange={handleFileSelected} />
@@ -385,7 +386,7 @@ export function ImportUnitsButton({projectId}: Props) {
                             <DialogBody className="space-y-4">
                                 {fileError && (
                                     <Alert variant="destructive">
-                                        <FileWarning />
+                                        <FileXIcon />
                                         <AlertTitle>{t("import.fileErrors.title")}</AlertTitle>
                                         <AlertDescription>
                                             {fileError.code === "IMPORT_UNRECOGNISED_COLUMNS"
@@ -440,7 +441,7 @@ export function ImportUnitsButton({projectId}: Props) {
                             </DialogBody>
                             <DialogFooter className="sm:justify-between">
                                 <Button variant="ghost" onClick={downloadSample} isLoading={downloading} disabled={downloading}>
-                                    <DownloadIcon className="size-3.5" />
+                                    <DownloadSimpleIcon className="size-3.5" />
                                     {t("import.sample")}
                                 </Button>
                                 <Button
@@ -448,7 +449,7 @@ export function ImportUnitsButton({projectId}: Props) {
                                     disabled={previewMutation.isPending}
                                     isLoading={previewMutation.isPending}
                                 >
-                                    <UploadIcon className="size-3.5" />
+                                    <UploadSimpleIcon className="size-3.5" />
                                     {previewMutation.isPending ? t("import.preview.checking") : t("import.chooseFile")}
                                 </Button>
                             </DialogFooter>

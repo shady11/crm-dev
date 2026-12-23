@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {useNavigate} from "react-router-dom";
-import {BellIcon} from "lucide-react";
+import {BellIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
@@ -51,7 +51,7 @@ export function NotificationBell() {
     return (
         <>
             <div className="relative">
-                <Button variant="ghost" size="icon-md" className="relative rounded-lg border border-glass-border bg-control backdrop-blur-md hover:bg-accent" onClick={() => setOpen(true)} aria-label={t("bell.title")}>
+                <Button variant="ghost" size="icon-md" className="relative rounded-lg border border-panel-border bg-card hover:bg-accent" onClick={() => setOpen(true)} aria-label={t("bell.title")}>
                     <BellIcon />
                 </Button>
                 {unreadCount > 0 && (
@@ -102,7 +102,7 @@ export function NotificationBell() {
                                         >
                                             <div className="relative shrink-0">
                                                 <div className={`icon-tile flex size-7 shrink-0 items-center justify-center ${visual.bg}`}>
-                                                    <Icon size={16} strokeWidth={2} />
+                                                    <Icon size={16} />
                                                 </div>
                                                 {!n.isRead && (
                                                     <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-background bg-emerald-500" />

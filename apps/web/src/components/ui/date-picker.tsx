@@ -2,7 +2,7 @@
 
 import {DatePicker as ArkDatePicker, useDatePickerContext,} from "@ark-ui/react/date-picker";
 import {Portal} from "@ark-ui/react/portal";
-import {CalendarIcon, ClockIcon} from "lucide-react";
+import {CalendarBlankIcon, ClockIcon} from "@phosphor-icons/react";
 import type React from "react";
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button";
@@ -72,7 +72,7 @@ export const DatePickerInput = (props: DatePickerInputProps) => {
           >
             <ArkDatePicker.Trigger asChild data-slot="date-picker-trigger">
               <Button size="icon-md" variant="ghost">
-                <CalendarIcon aria-hidden className="text-muted-foreground" />
+                <CalendarBlankIcon aria-hidden className="text-muted-foreground" />
               </Button>
             </ArkDatePicker.Trigger>
           </InputGroupButton>

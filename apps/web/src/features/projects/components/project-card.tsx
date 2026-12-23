@@ -4,7 +4,7 @@ import {
     PROJECT_STATUS_BADGE_CLASSES,
     PROJECT_STATUS_LABEL_KEYS
 } from "@/features/projects/types/project.types.ts";
-import {Building2, CalendarIcon, MapPinIcon} from "lucide-react";
+import {BuildingsIcon, CalendarBlankIcon, MapPinIcon} from "@phosphor-icons/react";
 import {Link} from "react-router-dom";
 import {paths} from "@/routes/paths.ts";
 import {
@@ -42,12 +42,12 @@ export function ProjectCard({project, onDelete, isDeleting}: Props) {
                 to={paths.projects.detail(project.id)}
                 className="group block rounded-[9px] outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-                <Card className="h-full gap-5 transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_rgb(35_42_77/0.35)]">
+                <Card className="h-full gap-5 transition-[transform,box-shadow] duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_rgb(22_51_37/0.35)]">
                     <CardContent className="flex flex-col gap-5">
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex min-w-0 items-center gap-3">
                                 <span className="icon-tile flex size-10 shrink-0 items-center justify-center bg-primary">
-                                    <Building2 className="size-5" strokeWidth={1.75} />
+                                    <BuildingsIcon className="size-5" />
                                 </span>
                                 <div className="min-w-0">
                                     <p className="truncate text-base font-semibold">{project.name}</p>
@@ -77,7 +77,7 @@ export function ProjectCard({project, onDelete, isDeleting}: Props) {
 
                         {project.handoverDate && (
                             <p className="flex items-center gap-1.5 border-t pt-4 text-xs text-muted-foreground">
-                                <CalendarIcon className="size-3.5 shrink-0" />
+                                <CalendarBlankIcon className="size-3.5 shrink-0" />
                                 {t("form.handoverDateLabel")}:
                                 <span className="font-medium text-foreground">{formatDay(project.handoverDate)}</span>
                             </p>

@@ -1,4 +1,5 @@
-import {ArrowLeftRight, EllipsisVerticalIcon, LayoutGridIcon, Pen, Repeat, Trash2, UserPlusIcon} from "lucide-react";
+import {GridFourIcon, PencilSimpleIcon, TrashIcon, UserPlusIcon} from "@phosphor-icons/react";
+import {ArrowsLeftRightIcon, DotsThreeVerticalIcon, RepeatIcon} from "@/components/ui/line-icons.tsx";
 import {Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
@@ -7,6 +8,7 @@ import type {Lead} from "@/features/leads/api/leads.api.ts";
 import {LeadOverview} from "@/features/leads/components/lead-overview.tsx";
 import {LeadClientTab} from "@/features/leads/components/lead-client-tab.tsx";
 import {LeadActivityTab} from "@/features/leads/components/lead-activity-tab.tsx";
+import {InstagramChat} from "@/features/instagram/components/instagram-chat.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access";
 import {useTranslation} from "react-i18next";
@@ -63,6 +65,9 @@ export function LeadDetailsSheet({
                             <TabsList>
                                 <TabsTrigger value="overview">{t("detailsSheet.overviewTab")}</TabsTrigger>
                                 <TabsTrigger value="activity">{t("detailsSheet.activityTab")}</TabsTrigger>
+                                {lead.instagramConversationId && (
+                                    <TabsTrigger value="instagram">{t("detailsSheet.instagramTab")}</TabsTrigger>
+                                )}
                                 <TabsTrigger value="client">{t("detailsSheet.clientTab")}</TabsTrigger>
                             </TabsList>
 
@@ -73,6 +78,12 @@ export function LeadDetailsSheet({
                             <TabsContent value="activity">
                                 <LeadActivityTab lead={lead} />
                             </TabsContent>
+
+                            {lead.instagramConversationId && (
+                                <TabsContent value="instagram">
+                                    <InstagramChat conversationId={lead.instagramConversationId} />
+                                </TabsContent>
+                            )}
 
                             <TabsContent value="client">
                                 <LeadClientTab lead={lead} onConvert={canEdit ? onRequestConvert : undefined} />
@@ -87,25 +98,25 @@ export function LeadDetailsSheet({
                     <Menu positioning={{placement: "top-start"}}>
                         <MenuTrigger asChild>
                             <Button variant="outline" size="icon-md" aria-label={t("common:actions.moreActions")} title={t("common:actions.moreActions")}>
-                                <EllipsisVerticalIcon className="size-4" />
+                                <DotsThreeVerticalIcon className="size-4" />
                             </Button>
                         </MenuTrigger>
                         <MenuContent className="min-w-52">
                             {canEdit && (
                                 <MenuItem value="edit" onClick={onEdit}>
-                                    <Pen />
+                                    <PencilSimpleIcon />
                                     {t("detailsSheet.edit")}
                                 </MenuItem>
                             )}
                             {canReassign && (
                                 <MenuItem value="reassign" onClick={onRequestReassign}>
-                                    <Repeat />
+                                    <RepeatIcon />
                                     {t("detailsSheet.reassign.action")}
                                 </MenuItem>
                             )}
                             {canTransferBranch && (
                                 <MenuItem value="transfer-branch" onClick={onRequestTransferBranch}>
-                                    <ArrowLeftRight />
+                                    <ArrowsLeftRightIcon />
                                     {t("detailsSheet.transferBranch.action")}
                                 </MenuItem>
                             )}
@@ -113,7 +124,7 @@ export function LeadDetailsSheet({
                                 <>
                                     <MenuSeparator />
                                     <MenuItem value="delete" variant="destructive" onClick={onRequestDelete}>
-                                        <Trash2 />
+                                        <TrashIcon />
                                         {t("common:actions.delete")}
                                     </MenuItem>
                                 </>
@@ -129,7 +140,7 @@ export function LeadDetailsSheet({
                     )}
                     {lead.client && onRequestReserve && canReserve && (
                         <Button onClick={onRequestReserve}>
-                            <LayoutGridIcon className="size-4" />
+                            <GridFourIcon className="size-4" />
                             {t("reserveUnit")}
                         </Button>
                     )}

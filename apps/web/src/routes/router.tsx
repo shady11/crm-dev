@@ -9,6 +9,7 @@ import {usersRoutes} from "@/features/users/users.routes";
 import {branchesRoutes} from "@/features/branches/branches.routes";
 import {paths} from "@/routes/paths";
 import {LeadsPage} from "@/features/leads";
+import {InstagramInboxPage} from "@/features/instagram/pages/instagram-inbox-page";
 import {dealsRoutes} from "@/features/deals/deals.routes.tsx";
 import {paymentsRoutes} from "@/features/payments/payments.routes.tsx";
 import {priceChangesRoutes} from "@/features/units/price-changes.routes.tsx";
@@ -66,7 +67,15 @@ export const router = createBrowserRouter([
                     {
                         path: "leads",
                         element: <RoleGuard feature="leads" />,
-                        children: [{ index: true, element: <LeadsPage /> }],
+                        children: [
+                            { index: true, element: <LeadsPage /> },
+                            // Private chats too, so only for whoever hands leads out.
+                            {
+                                path: "instagram",
+                                element: <RoleGuard feature="instagramInbox" />,
+                                children: [{ index: true, element: <InstagramInboxPage /> }],
+                            },
+                        ],
                     },
                     clientsRoutes,
                     projectsRoutes,

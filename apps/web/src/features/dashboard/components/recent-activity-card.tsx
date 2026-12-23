@@ -1,5 +1,5 @@
 import {Link} from "react-router-dom";
-import {ActivityIcon} from "lucide-react";
+import {PulseIcon} from "@/components/ui/line-icons.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {paths} from "@/routes/paths.ts";
 import type {RecentActivity} from "@/features/dashboard/api/dashboard.api.ts";
@@ -38,7 +38,7 @@ export function RecentActivityCard({ activities }: { activities: RecentActivity[
                         {activities.map((a) => {
                             const row = (
                                 <div className="flex items-start gap-3 py-2.5 text-sm">
-                                    <ActivityIcon size={15} className="mt-0.5 shrink-0 text-muted-foreground" />
+                                    <PulseIcon size={15} className="mt-0.5 shrink-0 text-muted-foreground" />
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate">
                                             <span className="font-medium">{activityActor(a, t("recentActivity.system"))}</span> {asPredicate(activityTitle(a))}

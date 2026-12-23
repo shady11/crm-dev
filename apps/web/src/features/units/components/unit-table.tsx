@@ -1,7 +1,7 @@
 import {useState} from "react";
 import type {UpdateUnitPayload} from "@/features/units/types/unit-payload.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {MoreVertical} from "lucide-react";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -126,7 +126,7 @@ export function UnitTable({ units }: UnitTableProps) {
                                             <Menu>
                                                 <MenuTrigger asChild>
                                                     <Button variant="ghost" size="icon-sm" aria-label={t("common:actions.moreActions")}>
-                                                        <MoreVertical />
+                                                        <DotsThreeVerticalIcon />
                                                     </Button>
                                                 </MenuTrigger>
                                                 <MenuContent>

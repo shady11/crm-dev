@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {TriangleAlert, UserPlusIcon} from "lucide-react";
+import {UserPlusIcon, WarningIcon} from "@phosphor-icons/react";
 import {Alert, AlertTitle} from "@/components/ui/alert.tsx";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -86,8 +86,8 @@ export function ConvertLeadDialog({ lead, isSubmitting = false, errorMessage, on
                                     <div>
                                         <p className="font-medium">{lead.fullName}</p>
                                         <p className="text-sm text-muted-foreground">
-                                            {lead.phone}
-                                            {lead.email ? ` · ${lead.email}` : ""}
+                                            {lead.phone ?? t("convertDialog.phoneMissing")}
+                                            {lead.phone && lead.email ? ` · ${lead.email}` : ""}
                                         </p>
                                     </div>
                                 </div>
@@ -100,7 +100,7 @@ export function ConvertLeadDialog({ lead, isSubmitting = false, errorMessage, on
 
                         {errorMessage && (
                             <Alert variant="destructive">
-                                <TriangleAlert />
+                                <WarningIcon />
                                 <AlertTitle>{errorMessage}</AlertTitle>
                             </Alert>
                         )}
@@ -115,7 +115,7 @@ export function ConvertLeadDialog({ lead, isSubmitting = false, errorMessage, on
                     </DialogClose>
                     <Button
                         className="flex-1"
-                        disabled={isSubmitting || (mode === "existing" && !selectedClient)}
+                        disabled={isSubmitting || (mode === "existing" ? !selectedClient : !lead?.phone)}
                         onClick={handleConfirm}
                     >
                         <UserPlusIcon className="size-4" />

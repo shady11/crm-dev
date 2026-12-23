@@ -32,6 +32,8 @@ enum NotificationType {
   PLAN_LIMIT_REACHED
   SUBSCRIPTION_ENDING
   SUBSCRIPTION_EXPIRED
+  // New Instagram Direct messages: in the inbox, or on a lead.
+  INSTAGRAM_MESSAGE
 }
 
 enum NotificationEntityType {
@@ -45,6 +47,7 @@ enum NotificationEntityType {
   UNIT
   COMPANY
   PLAN_REQUEST
+  INSTAGRAM_CONVERSATION
 }
 
 model Notification {

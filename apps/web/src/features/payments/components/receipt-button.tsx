@@ -1,4 +1,5 @@
-import {Loader2, ReceiptText} from "lucide-react";
+import {ReceiptIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {IconTooltipButton} from "@/components/shared/icon-tooltip-button.tsx";
 import {useReceiptDownload} from "@/features/payments/hooks/use-receipt-download.ts";
@@ -16,7 +17,7 @@ export function ReceiptButton({dealId, paymentId, receiptNumber}: {dealId: strin
             onClick={() => receipt.mutate({dealId, paymentId})}
             label={t("receipt.download", {number: receiptNumber})}
         >
-            {receipt.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <ReceiptText className="size-3.5" />}
+            {receipt.isPending ? <CircleNotchIcon className="size-3.5 animate-spin" /> : <ReceiptIcon className="size-3.5" />}
         </IconTooltipButton>
     );
 }

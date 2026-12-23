@@ -136,6 +136,7 @@
   "autoTitles": {
     "firstContactCall": "Чалуу: {{name}}",
     "confirmDealDocuments": "{{dealNumber}} бүтүмү боюнча документтерди текшерүү",
-    "paymentReminder": "{{name}} кардарга {{dealNumber}} келишими боюнча төлөмдү эскертүү"
+    "paymentReminder": "{{name}} кардарга {{dealNumber}} келишими боюнча төлөмдү эскертүү",
+    "instagramReply": "Instagram'да жооп берүү: {{name}}"
   }
 }

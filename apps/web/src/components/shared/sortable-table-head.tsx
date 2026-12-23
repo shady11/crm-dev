@@ -1,5 +1,5 @@
 import type {ReactNode} from "react";
-import {ArrowDown, ArrowUp, ChevronsUpDown} from "lucide-react";
+import {ArrowDownIcon, ArrowUpIcon, CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {TableHead} from "@/components/ui/table.tsx";
 import {cn} from "@/lib/utils.ts";
 import type {SortOrder} from "@/hooks/use-sort.ts";
@@ -25,7 +25,7 @@ export function SortableTableHead<TField extends string>({
     className,
 }: SortableTableHeadProps<TField>) {
     const isActive = sortBy === field;
-    const Icon = isActive ? (sortOrder === "desc" ? ArrowDown : ArrowUp) : ChevronsUpDown;
+    const Icon = isActive ? (sortOrder === "desc" ? ArrowDownIcon : ArrowUpIcon) : CaretUpDownIcon;
 
     return (
         <TableHead className={className}>

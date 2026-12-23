@@ -3,14 +3,8 @@ import {useQuery} from "@tanstack/react-query";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import type {Block} from "@/features/blocks/types/block.types.ts";
 import {Separator} from "@/components/ui/separator.tsx";
-import {
-    Building2Icon,
-    BuildingIcon,
-    HouseIcon,
-    Layers2Icon,
-    Loader2Icon,
-    SquareArrowRightEnterIcon
-} from "lucide-react";
+import {BuildingIcon, BuildingsIcon, HouseIcon, SignInIcon, StackSimpleIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {getProjectChessboard} from "@/features/projects/api/projects.api.ts";
 import {Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 import {useTranslation} from "react-i18next";
@@ -39,7 +33,7 @@ export function ChessboardBlocks() {
     if (chessboardQuery.isLoading) {
         return (
             <div className="flex h-96 items-center justify-center">
-                <Loader2Icon className="h-8 w-8 animate-spin text-primary" />
+                <CircleNotchIcon className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
@@ -56,7 +50,7 @@ export function ChessboardBlocks() {
             <Empty>
                 <EmptyHeader>
                     <EmptyMedia variant="icon">
-                        <Building2Icon strokeWidth={1.25}/>
+                        <BuildingsIcon/>
                     </EmptyMedia>
                     <EmptyTitle>{t("chessboard.noBlocksTitle")}</EmptyTitle>
                     <EmptyDescription>{t("chessboard.noBlocksDescription")}</EmptyDescription>
@@ -90,7 +84,7 @@ export function ChessboardBlocks() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <div className="rounded-lg bg-primary p-3">
-                                            <BuildingIcon size={32} strokeWidth={1.25} className="text-white" />
+                                            <BuildingIcon size={32} className="text-primary-foreground" />
                                         </div>
                                         <div>
                                             <h3 className="text-lg font-bold">{namedLabel(t, "chessboard.blockLabel", block.name)}</h3>
@@ -113,7 +107,7 @@ export function ChessboardBlocks() {
                                 <div className="flex item-center gap-4 flex-wrap">
                                     <div className="flex items-center gap-2">
                                         <div className="rounded-lg bg-muted p-2">
-                                            <SquareArrowRightEnterIcon size={20} strokeWidth={1.5} className="text-amber-500" />
+                                            <SignInIcon size={20} className="text-amber-500" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-muted-foreground">{t("chessboard.statEntrances")}</p>
@@ -122,7 +116,7 @@ export function ChessboardBlocks() {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="rounded-lg bg-muted p-2">
-                                            <Layers2Icon size={20} strokeWidth={1.5} className="text-rose-500" />
+                                            <StackSimpleIcon size={20} className="text-rose-500" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-muted-foreground">{t("chessboard.statFloors")}</p>
@@ -131,7 +125,7 @@ export function ChessboardBlocks() {
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="rounded-lg bg-muted p-2">
-                                            <HouseIcon size={20} strokeWidth={1.5} className="text-emerald-500" />
+                                            <HouseIcon size={20} className="text-emerald-500" />
                                         </div>
                                         <div>
                                             <p className="text-xs text-muted-foreground">{t("chessboard.statUnits")}</p>

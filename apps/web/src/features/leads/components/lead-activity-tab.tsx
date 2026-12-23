@@ -3,7 +3,7 @@ import {createListCollection} from "@ark-ui/react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {useCan} from "@/features/auth/hooks/use-can.ts";
-import {PhoneCall, MessageCircle, Users} from "lucide-react";
+import {ChatCircleIcon, PhoneCallIcon, UsersIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {Textarea} from "@/components/ui/textarea.tsx";
@@ -20,10 +20,10 @@ import {formatCreatedAt, nextContactToIso} from "@/features/leads/utils/format.t
 import {useActivityTitle} from "@/features/activities/hooks/use-activity-title.ts";
 import {useActivityActor} from "@/features/activities/hooks/use-activity-actor.ts";
 
-const CONTACT_TYPE_ICON: Record<ContactAttemptType, typeof PhoneCall> = {
-    [ContactAttemptType.CALL]: PhoneCall,
-    [ContactAttemptType.MESSAGE]: MessageCircle,
-    [ContactAttemptType.MEETING]: Users,
+const CONTACT_TYPE_ICON: Record<ContactAttemptType, typeof PhoneCallIcon> = {
+    [ContactAttemptType.CALL]: PhoneCallIcon,
+    [ContactAttemptType.MESSAGE]: ChatCircleIcon,
+    [ContactAttemptType.MEETING]: UsersIcon,
 };
 
 interface LeadActivityTabProps {
@@ -134,7 +134,7 @@ export function LeadActivityTab({lead}: LeadActivityTabProps) {
                         const Icon =
                             activity.type in CONTACT_TYPE_ICON
                                 ? CONTACT_TYPE_ICON[activity.type as ContactAttemptType]
-                                : MessageCircle;
+                                : ChatCircleIcon;
                         const created = formatCreatedAt(activity.createdAt, i18n.language);
 
                         return (

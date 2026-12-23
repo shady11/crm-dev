@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {createListCollection} from "@ark-ui/react";
-import {DollarSignIcon, FileSignatureIcon, TrendingUpIcon, UserPlusIcon} from "lucide-react";
+import {SignatureIcon, UserPlusIcon} from "@phosphor-icons/react";
+import {CurrencyDollarIcon, TrendUpIcon} from "@/components/ui/line-icons.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
 import {PeriodDelta} from "@/features/dashboard/components/period-delta.tsx";
@@ -11,22 +12,18 @@ import {InventoryByProjectCard} from "@/features/dashboard/components/inventory-
 import {ManagerPerformanceCard} from "@/features/dashboard/components/manager-performance-card.tsx";
 import {AttentionCard} from "@/features/dashboard/components/attention-card.tsx";
 import {RecentActivityCard} from "@/features/dashboard/components/recent-activity-card.tsx";
-import {BranchComparisonChart} from "@/features/dashboard/components/branch-comparison-chart.tsx";
-import {TeamSnapshotCard} from "@/features/dashboard/components/team-snapshot-card.tsx";
 import {MyWorkTodayCard} from "@/features/dashboard/components/my-work-today-card.tsx";
 import {DealStatusCardsGrid} from "@/features/deals/components/deal-status-cards-grid.tsx";
 import {FunnelCard} from "@/features/dashboard/components/funnel-card.tsx";
 import {FinanceOverviewCard} from "@/features/dashboard/components/finance-overview-card.tsx";
 import {GettingStartedCard} from "@/features/dashboard/components/getting-started-card.tsx";
 import {
-    useBranchComparison,
     useDashboard,
     useFinanceOverview,
     useInventoryByProject,
     useManagerPerformance,
     useMyWorkToday,
     useSalesSummary,
-    useTeamSnapshot,
 } from "@/features/dashboard/hooks/use-dashboard.ts";
 import {type DashboardPeriod, EMPTY_ATTENTION_ITEMS} from "@/features/dashboard/api/dashboard.api.ts";
 import {useProjectsFilter} from "@/features/projects/hooks/use-projects-filter.ts";
@@ -38,14 +35,17 @@ import {useManagers} from "@/features/users/hooks/use-managers.ts";
 import {paths} from "@/routes/paths.ts";
 import {useTranslation} from "react-i18next";
 
-const percent = (value: number) => `${Math.round(value * 100)}%`;
+// Rows per "Needs attention" list for whoever runs a branch or the company:
+// enough to act on, with a link to the rest.
+const ATTENTION_LIMIT = 3;
 
 /**
- * The sales dashboard, top to bottom in the order a director reads it:
- * what needs doing, how the period is going against the last one (sold,
- * collected, new demand), the money still to come in, who's selling, what's
- * left to sell, and the pipeline. A Sales Manager sees the same blocks for
- * their own deals and leads only; the API scopes every number.
+ * The sales dashboard, top to bottom in the order a director reads it: how
+ * the period is going against the last one, what needs doing, the money still
+ * to come in, what's left to sell, who's selling, and the pipeline. A Sales
+ * Manager starts from their own day instead, sees the same numbers for their
+ * own deals and leads only (the API scopes them), and also gets their deals by
+ * stage and recent activity.
  */
 export function DashboardPage() {
     const { t } = useTranslation("dashboard");
@@ -57,24 +57,20 @@ export function DashboardPage() {
     const { formatCurrency, formatNumber } = useCompanyFormatters();
     const projects = useProjectsFilter();
     const selectedBranchId = branchId === "all" ? undefined : branchId;
+    const canViewMyPerformance = hasPermission(user, "dashboard.my_performance");
     const { revenueTrend, attention, recentActivity, dealsStatus, funnel } = useDashboard(
         projectId,
         selectedBranchId,
         funnelManagerId,
+        canViewMyPerformance,
     );
     const salesSummary = useSalesSummary(period, projectId, selectedBranchId);
     const inventory = useInventoryByProject(projectId);
 
-    const canViewBranchComparison = hasPermission(user, "dashboard.branch_comparison");
-    const branchComparison = useBranchComparison(canViewBranchComparison);
     const canViewTeamSnapshot = hasPermission(user, "dashboard.team_snapshot");
-    // The owner sees every branch's managers, by the company-wide
-    // permission, without the team lead's own "My work today".
-    const canViewCompanyTeam = !canViewTeamSnapshot && canViewBranchComparison;
-    const canViewTeam = canViewTeamSnapshot || canViewCompanyTeam;
-    const teamSnapshot = useTeamSnapshot(canViewTeam, canViewCompanyTeam ? selectedBranchId : undefined);
+    // The owner sees every branch's managers, by the company-wide permission.
+    const canViewTeam = canViewTeamSnapshot || hasPermission(user, "dashboard.branch_comparison");
     const managerPerformance = useManagerPerformance(canViewTeam, period, projectId, selectedBranchId);
-    const canViewMyPerformance = hasPermission(user, "dashboard.my_performance");
     // A Sales Head has leads and tasks of their own too.
     const canViewMyWorkToday = canViewMyPerformance || canViewTeamSnapshot;
     const myWorkToday = useMyWorkToday(canViewMyWorkToday);
@@ -97,20 +93,17 @@ export function DashboardPage() {
     });
 
     const attentionCard = (
-        <AttentionCard data={attention.data ?? EMPTY_ATTENTION_ITEMS} showOwner={!canViewMyPerformance} />
+        <AttentionCard
+            data={attention.data ?? EMPTY_ATTENTION_ITEMS}
+            showOwner={!canViewMyPerformance}
+            limit={canViewMyPerformance ? undefined : ATTENTION_LIMIT}
+        />
     );
 
     const countsByStatus = new Map(dealsStatus.data?.map((d) => [d.status, d.count]) ?? []);
     const summary = salesSummary.data;
-    const delta = (key: "contractsSigned" | "salesVolume" | "cashCollected" | "newLeads", money: boolean) =>
-        summary ? (
-            <PeriodDelta
-                current={summary.current[key]}
-                previous={summary.previous[key]}
-                period={period}
-                formatPrevious={money ? formatCurrency : formatNumber}
-            />
-        ) : undefined;
+    const delta = (key: "contractsSigned" | "salesVolume" | "cashCollected" | "newLeads") =>
+        summary ? <PeriodDelta current={summary.current[key]} previous={summary.previous[key]} /> : undefined;
 
     return (
         <div className="space-y-6">
@@ -135,37 +128,30 @@ export function DashboardPage() {
                 </div>
             </div>
 
-            {/* SA-8: what a new company still has to set up, for whoever sets it up. */}
-            {user?.companyId && hasPermission(user, "company_settings.edit") ? (
-                <GettingStartedCard companyId={user.companyId} />
-            ) : null}
-
-            {/* A manager starts from their own day; anyone running a branch or
-                the company from what's waiting on them. */}
+            {/* A manager starts from their own day. */}
             {canViewMyPerformance && myWorkToday.data ? <MyWorkTodayCard data={myWorkToday.data} /> : null}
-            {canViewMyPerformance ? null : attentionCard}
 
             <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${canViewLeads ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                 <KpiCard
-                    icon={FileSignatureIcon}
+                    icon={SignatureIcon}
                     label={t("sales.contractsSigned")}
                     value={summary ? formatNumber(summary.current.contractsSigned) : "—"}
-                    subtext={delta("contractsSigned", false)}
+                    subtext={delta("contractsSigned")}
                     accent="bg-blue-500"
                     to={paths.deals.root}
                 />
                 <KpiCard
-                    icon={TrendingUpIcon}
+                    icon={TrendUpIcon}
                     label={t("sales.salesVolume")}
                     value={summary ? formatCurrency(summary.current.salesVolume) : "—"}
-                    subtext={delta("salesVolume", true)}
+                    subtext={delta("salesVolume")}
                     accent="bg-violet-500"
                 />
                 <KpiCard
-                    icon={DollarSignIcon}
+                    icon={CurrencyDollarIcon}
                     label={t("sales.cashCollected")}
                     value={summary ? formatCurrency(summary.current.cashCollected) : "—"}
-                    subtext={delta("cashCollected", true)}
+                    subtext={delta("cashCollected")}
                     accent="bg-emerald-500"
                 />
                 {canViewLeads ? (
@@ -173,17 +159,20 @@ export function DashboardPage() {
                         icon={UserPlusIcon}
                         label={t("sales.newLeads")}
                         value={summary ? formatNumber(summary.current.newLeads) : "—"}
-                        subtext={summary ? (
-                            <>
-                                {delta("newLeads", false)}
-                                <p className="mt-1">{t("sales.conversion", { percent: percent(summary.current.conversionRate) })}</p>
-                            </>
-                        ) : undefined}
+                        subtext={delta("newLeads")}
                         accent="bg-amber-500"
                         to={paths.leads}
                     />
                 ) : null}
             </div>
+
+            {/* SA-8: what a new company still has to set up, for whoever sets it up. */}
+            {user?.companyId && hasPermission(user, "company_settings.edit") ? (
+                <GettingStartedCard companyId={user.companyId} />
+            ) : null}
+
+            {/* Anyone running a branch or the company: what's waiting on them. */}
+            {canViewMyPerformance ? null : attentionCard}
 
             <div className="grid gap-4 lg:grid-cols-3">
                 <div className="lg:col-span-2">
@@ -194,19 +183,19 @@ export function DashboardPage() {
 
             {canViewFinanceOverview && financeOverview.data ? <FinanceOverviewCard data={financeOverview.data} /> : null}
 
-            {/* Who's selling: results over the period, then today's workload. */}
+            <InventoryByProjectCard data={inventory.data ?? []} isLoading={inventory.isLoading} />
+
             {canViewTeam ? (
                 <ManagerPerformanceCard data={managerPerformance.data?.managers ?? []} isLoading={managerPerformance.isLoading} />
             ) : null}
-            {canViewTeam ? <TeamSnapshotCard data={(teamSnapshot.data ?? []).filter((row) => !row.isViewer)} /> : null}
-            {!canViewMyPerformance && canViewMyWorkToday && myWorkToday.data ? <MyWorkTodayCard data={myWorkToday.data} /> : null}
+            {!canViewMyPerformance && canViewTeamSnapshot && myWorkToday.data ? <MyWorkTodayCard data={myWorkToday.data} /> : null}
 
-            <InventoryByProjectCard data={inventory.data ?? []} isLoading={inventory.isLoading} />
-
-            <div className="space-y-2">
-                <h3 className="text-sm font-medium text-muted-foreground">{t("dealsByStage")}</h3>
-                <DealStatusCardsGrid countsByStatus={countsByStatus} hrefFor={paths.deals.byStatus} />
-            </div>
+            {canViewMyPerformance ? (
+                <div className="space-y-2">
+                    <h3 className="text-sm font-medium text-muted-foreground">{t("dealsByStage")}</h3>
+                    <DealStatusCardsGrid countsByStatus={countsByStatus} hrefFor={paths.deals.byStatus} />
+                </div>
+            ) : null}
 
             {canViewLeads && funnel.data ? (
                 <FunnelCard
@@ -224,11 +213,7 @@ export function DashboardPage() {
                     {attentionCard}
                     <RecentActivityCard activities={recentActivity.data ?? []} />
                 </div>
-            ) : (
-                <RecentActivityCard activities={recentActivity.data ?? []} />
-            )}
-
-            {canViewBranchComparison ? <BranchComparisonChart data={branchComparison.data ?? []} /> : null}
+            ) : null}
         </div>
     );
 }

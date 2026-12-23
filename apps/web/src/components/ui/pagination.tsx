@@ -4,7 +4,7 @@ import {
   Pagination as ArkPagination,
   usePaginationContext,
 } from "@ark-ui/react/pagination";
-import { ChevronLeft, ChevronRight, Ellipsis } from "lucide-react";
+import {CaretLeftIcon, CaretRightIcon, DotsThreeIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -47,7 +47,7 @@ export const PaginationPrevious = (
   return (
     <ArkPagination.PrevTrigger asChild data-slot="pagination-previous" {...props}>
       <Button variant="ghost">
-        <ChevronLeft />
+        <CaretLeftIcon />
         {t("ui.previous")}
       </Button>
     </ArkPagination.PrevTrigger>
@@ -62,7 +62,7 @@ export const PaginationNext = (
     <ArkPagination.NextTrigger asChild data-slot="pagination-next" {...props}>
       <Button variant="ghost">
         {t("ui.next")}
-        <ChevronRight />
+        <CaretRightIcon />
       </Button>
     </ArkPagination.NextTrigger>
   );
@@ -167,7 +167,7 @@ export const PaginationEllipsis = (
       data-slot="pagination-ellipsis"
       {...rest}
     >
-      <Ellipsis />
+      <DotsThreeIcon />
     </ArkPagination.Ellipsis>
   );
 };

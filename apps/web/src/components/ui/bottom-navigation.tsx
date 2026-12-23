@@ -34,7 +34,7 @@ export const BottomNavigationList = (
         "fixed inset-x-0 bottom-0 z-10",
         "flex w-full items-center justify-around",
         "min-h-14 shrink-0",
-        "border-t bg-background/60 backdrop-blur-sm",
+        "border-t bg-background",
         "pb-[env(safe-area-inset-bottom,0px)]",
         className
       )}

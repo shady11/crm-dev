@@ -1,7 +1,7 @@
 import {Link} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {BellRing} from "lucide-react";
+import {BellRingingIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
@@ -29,7 +29,7 @@ export function RemindersToSendCard() {
         <Card className="border pt-0">
             <CardHeader className="border-b py-4">
                 <CardTitle className="flex items-center gap-2">
-                    <BellRing className="size-4" />
+                    <BellRingingIcon className="size-4" />
                     {t("toSend.title", {count: reminders.length})}
                 </CardTitle>
                 <CardDescription>{t("toSend.description")}</CardDescription>

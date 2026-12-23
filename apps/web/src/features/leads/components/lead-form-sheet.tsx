@@ -1,4 +1,4 @@
-import {TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
 import {Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import {Alert, AlertTitle, AlertDescription} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -7,6 +7,7 @@ import type {
     ClientDuplicateMatch,
     CreateLeadPayload,
     Lead,
+    LeadDraft,
     LeadDuplicateMatch,
     UpdateLeadPayload,
 } from "@/features/leads/api/leads.api.ts";
@@ -15,6 +16,9 @@ import {useTranslation} from "react-i18next";
 interface LeadFormSheetProps {
     open: boolean;
     lead: Lead | null;
+    draft?: LeadDraft | null;
+    /** Above the form, e.g. where the draft came from. */
+    notice?: string;
     isSubmitting: boolean;
     hasError: boolean;
     duplicateWarning: { leads: LeadDuplicateMatch[]; clients: ClientDuplicateMatch[] } | null;
@@ -27,6 +31,8 @@ interface LeadFormSheetProps {
 export function LeadFormSheet({
     open,
     lead,
+    draft,
+    notice,
     isSubmitting,
     hasError,
     duplicateWarning,
@@ -43,12 +49,12 @@ export function LeadFormSheet({
                 <SheetHeader>
                     <SheetTitle>{lead ? t("form.editTitle") : t("form.addTitle")}</SheetTitle>
                     <SheetDescription>
-                        {lead ? t("form.editDescription") : t("form.addDescription")}
+                        {notice ?? (lead ? t("form.editDescription") : t("form.addDescription"))}
                     </SheetDescription>
                 </SheetHeader>
                 {duplicateWarning && (
-                    <Alert variant="warning" className="mx-4 mt-2">
-                        <TriangleAlert />
+                    <Alert variant="warning" className="mx-4 mt-2 w-auto">
+                        <WarningIcon />
                         <AlertTitle>{t("form.duplicateWarningTitle")}</AlertTitle>
                         <AlertDescription>
                             <p>
@@ -70,6 +76,7 @@ export function LeadFormSheet({
                 <LeadForm
                     key={`${lead?.id ?? "create-lead"}-${open ? "open" : "closed"}`}
                     lead={lead}
+                    draft={draft}
                     errorMessage={
                         hasError ? t("form.saveError") : undefined
                     }

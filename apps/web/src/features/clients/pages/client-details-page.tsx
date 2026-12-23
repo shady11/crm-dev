@@ -1,7 +1,8 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
 import {Link, useParams} from "react-router-dom";
-import {ArrowLeftRight, EllipsisVertical, LayoutGridIcon, MailIcon, Pen, PhoneIcon} from "lucide-react";
+import {EnvelopeIcon, GridFourIcon, PencilSimpleIcon, PhoneIcon} from "@phosphor-icons/react";
+import {ArrowsLeftRightIcon, DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -118,19 +119,19 @@ export function ClientDetailsPage() {
                         <div className="hidden items-center gap-2 md:flex">
                             {canTransferBranch && (
                                 <Button variant="secondary" onClick={() => setTransferOpen(true)}>
-                                    <ArrowLeftRight className="size-3" />
+                                    <ArrowsLeftRightIcon className="size-3" />
                                     {t("moveDialog.title", { ns: "branches" })}
                                 </Button>
                             )}
                             {canReserve && (
                                 <Button variant="secondary" onClick={() => setReserveOpen(true)}>
-                                    <LayoutGridIcon className="size-3" />
+                                    <GridFourIcon className="size-3" />
                                     {t("reserveUnit", { ns: "deals" })}
                                 </Button>
                             )}
                             {canEdit && (
                                 <Button variant="default" onClick={() => setEditOpen(true)}>
-                                    <Pen className="size-3"/>
+                                    <PencilSimpleIcon className="size-3"/>
                                     {t("actions.edit", { ns: "common" })}
                                 </Button>
                             )}
@@ -139,25 +140,25 @@ export function ClientDetailsPage() {
                             <Menu positioning={{placement: "bottom-end"}}>
                                 <MenuTrigger asChild>
                                     <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("actions.moreActions", { ns: "common" })}>
-                                        <EllipsisVertical className="size-4" />
+                                        <DotsThreeVerticalIcon className="size-4" />
                                     </Button>
                                 </MenuTrigger>
                                 <MenuContent className="w-52">
                                     {canEdit && (
                                         <MenuItem value="edit" onClick={() => setEditOpen(true)}>
-                                            <Pen />
+                                            <PencilSimpleIcon />
                                             {t("actions.edit", { ns: "common" })}
                                         </MenuItem>
                                     )}
                                     {canReserve && (
                                         <MenuItem value="reserve" onClick={() => setReserveOpen(true)}>
-                                            <LayoutGridIcon />
+                                            <GridFourIcon />
                                             {t("reserveUnit", { ns: "deals" })}
                                         </MenuItem>
                                     )}
                                     {canTransferBranch && (
                                         <MenuItem value="transfer" onClick={() => setTransferOpen(true)}>
-                                            <ArrowLeftRight />
+                                            <ArrowsLeftRightIcon />
                                             {t("moveDialog.title", { ns: "branches" })}
                                         </MenuItem>
                                     )}
@@ -195,7 +196,7 @@ export function ClientDetailsPage() {
                                         <DataListItemLabel>{t("detail.email")}</DataListItemLabel>
                                         <DataListItemValue>
                                             <a href={`mailto:${client.email}`} className="flex items-center gap-1.5 hover:text-foreground">
-                                                <MailIcon size={14} />{client.email}
+                                                <EnvelopeIcon size={14} />{client.email}
                                             </a>
                                         </DataListItemValue>
                                     </DataListItem>

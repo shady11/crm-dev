@@ -2,7 +2,8 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Building2, EllipsisVertical, PauseCircle, Pencil, PlayCircle, Plus, RotateCcw, Search, SlidersHorizontal, Trash2} from "lucide-react";
+import {BuildingsIcon, MagnifyingGlassIcon, PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, TrashIcon} from "@phosphor-icons/react";
+import {ArrowCounterClockwiseIcon, DotsThreeVerticalIcon, PlusIcon, SlidersHorizontalIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
@@ -95,7 +96,7 @@ export function CompaniesPage() {
                     variant="outline"
                     onClick={() => actions.request("restore", company)}
                 >
-                    <RotateCcw className="size-3.5" />
+                    <ArrowCounterClockwiseIcon className="size-3.5" />
                     {t("page.rowActions.restore")}
                 </Button>
             ) : (
@@ -106,7 +107,7 @@ export function CompaniesPage() {
                 aria-label={t("page.rowActions.edit", {name: company.name})}
                 onClick={() => actions.request("edit", company)}
             >
-                <Pencil className="size-3.5" />
+                <PencilSimpleIcon className="size-3.5" />
             </Button>
             <Button
                 size="icon-sm"
@@ -119,9 +120,9 @@ export function CompaniesPage() {
                 onClick={() => actions.request(suspended ? "resume" : "suspend", company)}
             >
                 {suspended ? (
-                    <PlayCircle className="size-3.5" />
+                    <PlayCircleIcon className="size-3.5" />
                 ) : (
-                    <PauseCircle className="size-3.5" />
+                    <PauseCircleIcon className="size-3.5" />
                 )}
             </Button>
             <Button
@@ -137,7 +138,7 @@ export function CompaniesPage() {
                 title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {name: company.name})}
                 onClick={() => actions.request("delete", company)}
             >
-                <Trash2 className="text-destructive size-3.5" />
+                <TrashIcon className="text-destructive size-3.5" />
             </Button>
                 </>
             )}
@@ -152,23 +153,23 @@ export function CompaniesPage() {
             <Menu positioning={{placement: "bottom-end"}}>
                 <MenuTrigger asChild>
                     <Button size="icon-sm" variant="ghost" aria-label={t("actions.moreActions", {ns: "common"})}>
-                        <EllipsisVertical className="size-4" />
+                        <DotsThreeVerticalIcon className="size-4" />
                     </Button>
                 </MenuTrigger>
                 <MenuContent className="w-44">
                     {company.deletedAt ? (
                         <MenuItem value="restore" onClick={() => actions.request("restore", company)}>
-                            <RotateCcw />
+                            <ArrowCounterClockwiseIcon />
                             {t("page.rowActions.restore")}
                         </MenuItem>
                     ) : (
                         <>
                             <MenuItem value="edit" onClick={() => actions.request("edit", company)}>
-                                <Pencil />
+                                <PencilSimpleIcon />
                                 {t("detail.actions.edit")}
                             </MenuItem>
                             <MenuItem value="suspend" onClick={() => actions.request(suspended ? "resume" : "suspend", company)}>
-                                {suspended ? <PlayCircle /> : <PauseCircle />}
+                                {suspended ? <PlayCircleIcon /> : <PauseCircleIcon />}
                                 {suspended ? t("confirmDialog.resume.confirm") : t("confirmDialog.suspend.confirm")}
                             </MenuItem>
                             {/* SA-3: only a suspended company can be deleted. */}
@@ -179,7 +180,7 @@ export function CompaniesPage() {
                                 title={suspended ? undefined : t("page.rowActions.deleteNeedsSuspend", {name: company.name})}
                                 onClick={() => actions.request("delete", company)}
                             >
-                                <Trash2 />
+                                <TrashIcon />
                                 {t("confirmDialog.delete.confirm")}
                             </MenuItem>
                         </>
@@ -196,12 +197,12 @@ export function CompaniesPage() {
                 <div className="flex flex-wrap gap-2">
                     <Button variant="secondary" asChild>
                         <Link to="/setting-options">
-                            <SlidersHorizontal className="size-4" />
+                            <SlidersHorizontalIcon className="size-4" />
                             {t("page.manageSettingOptions")}
                         </Link>
                     </Button>
                     <Button onClick={() => setFormOpen(true)}>
-                        <Plus className="size-4" />
+                        <PlusIcon className="size-4" />
                         {t("page.newCompany")}
                     </Button>
                 </div>
@@ -246,7 +247,7 @@ export function CompaniesPage() {
                         onChange={(event) => setSearch(event.target.value)}
                     />
                     <InputGroupAddon>
-                        <Search className="size-4" />
+                        <MagnifyingGlassIcon className="size-4" />
                     </InputGroupAddon>
                 </InputGroup>
                 <Tabs value={view} onValueChange={({value}) => setView(value as View)}>
@@ -260,7 +261,7 @@ export function CompaniesPage() {
             <DataTable
                 isLoading={companies.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<Building2 />}
+                emptyIcon={<BuildingsIcon />}
                 emptyTitle={view === "deleted" ? t("page.empty.deletedTitle") : t("page.empty.title")}
                 emptyDescription={view === "deleted" ? t("page.empty.deletedDescription") : t("page.empty.description")}
                 cards={items.map((company) => (

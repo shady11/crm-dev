@@ -1,7 +1,7 @@
 import {Navigate, Outlet, useLocation} from "react-router-dom";
 import {authStorage} from "@/features/auth/utils/auth-storage.ts";
 import {useAuth} from "../hooks/use-auth.ts";
-import {Loader} from "lucide-react";
+import {SpinnerIcon} from "@/components/ui/line-icons.tsx";
 import {paths} from "@/routes/paths.ts";
 
 export function ProtectedRoute() {
@@ -17,7 +17,7 @@ export function ProtectedRoute() {
     if (isLoading) {
         return (
             <div className="min-h-screen flex items-center justify-center">
-                <Loader size={32} className="animate-spin"/>
+                <SpinnerIcon size={32} className="animate-spin"/>
             </div>
         );
     }

@@ -3,7 +3,7 @@
 import {Dialog as ArkDialog, useDialogContext} from "@ark-ui/react/dialog";
 import {ark} from "@ark-ui/react/factory";
 import {Portal} from "@ark-ui/react/portal";
-import {XIcon} from "lucide-react";
+import {XIcon} from "@/components/ui/line-icons.tsx";
 import React from "react";
 import {tv, type VariantProps} from "tailwind-variants";
 import {cn} from "@/lib/utils";
@@ -51,7 +51,7 @@ export const DialogTrigger = (
 export const dialogOverlayVariants = tv({
   base: [
     "fixed inset-0 z-50",
-    "bg-black/32 backdrop-blur-xs",
+    "bg-black/40",
     "duration-200",
     "peer peer-data-[slot=dialog-overlay]:hidden",
     "data-[state=open]:fade-in-0 data-[state=open]:animate-in",

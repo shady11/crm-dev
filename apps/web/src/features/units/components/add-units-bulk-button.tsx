@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import {LayoutGrid} from "lucide-react";
+import {GridFourIcon} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { api } from "@/lib/api.ts";
@@ -51,7 +51,7 @@ export function AddUnitsBulkButton({
                 variant="outline"
                 onClick={() => setOpen(true)}
             >
-                <LayoutGrid className="size-3" />
+                <GridFourIcon className="size-3" />
                 {/* Icon only on phones, where the row has no room for the label. */}
                 <span className="max-sm:sr-only">{t("actions.bulkUnits")}</span></Button>
 

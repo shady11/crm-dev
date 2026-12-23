@@ -39,6 +39,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.prod}
       FRONTEND_URL: ${FRONTEND_URL:?Set FRONTEND_URL in .env.prod}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-12h}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      INSTAGRAM_LEAD_MODEL: ${INSTAGRAM_LEAD_MODEL:-}
       UPLOADS_DIR: /var/lib/crm/uploads
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}

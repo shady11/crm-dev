@@ -4,7 +4,7 @@ import {
   PasswordInput as ArkPasswordInput,
   usePasswordInputContext,
 } from "@ark-ui/react/password-input";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import {EyeIcon, EyeSlashIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -93,7 +93,7 @@ export const PasswordInputIndicator = (
   return (
     <ArkPasswordInput.Indicator
       data-slot="password-input-indicator"
-      fallback={<EyeOffIcon />}
+      fallback={<EyeSlashIcon />}
       {...rest}
     >
       {children ?? <EyeIcon />}

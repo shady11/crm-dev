@@ -2,7 +2,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {CircleDotIcon, MailIcon, MessageCircleIcon, PhoneCallIcon, UsersIcon} from "lucide-react";
+import {ChatCircleIcon, EnvelopeIcon, PhoneCallIcon, RadioButtonIcon, UsersIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
@@ -15,9 +15,9 @@ import {useActivityActor} from "@/features/activities/hooks/use-activity-actor.t
 // Activity types that are a conversation with the client, as logged from a lead.
 const CONTACT_ICONS: Record<string, typeof PhoneCallIcon> = {
     CALL: PhoneCallIcon,
-    MESSAGE_SENT: MessageCircleIcon,
+    MESSAGE_SENT: ChatCircleIcon,
     MEETING: UsersIcon,
-    EMAIL: MailIcon,
+    EMAIL: EnvelopeIcon,
 };
 
 const PAGE = 10;
@@ -57,7 +57,7 @@ export function ClientHistoryCard({ clientId }: { clientId: string }) {
                     <div className="flex flex-col divide-y">
                         {items.slice(0, shown).map((activity) => {
                             const isContact = activity.type in CONTACT_ICONS;
-                            const Icon = isContact ? CONTACT_ICONS[activity.type] : CircleDotIcon;
+                            const Icon = isContact ? CONTACT_ICONS[activity.type] : RadioButtonIcon;
                             const { date, time } = formatDate(activity.createdAt, i18n.language);
                             return (
                                 <div key={activity.id} className="flex gap-3 py-3 text-sm">

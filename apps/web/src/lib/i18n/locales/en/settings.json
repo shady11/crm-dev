@@ -16,6 +16,15 @@
     "updateErrorTitle": "Could not save settings",
     "updateErrorDescription": "Something went wrong. Please try again."
   },
+  "integrations": {
+    "title": "Integrations",
+    "description": "Services you can connect to the CRM.",
+    "connected": "Connected",
+    "notConnected": "Not connected",
+    "needsAttention": "Needs attention",
+    "comingSoon": "Coming soon",
+    "whatsappDescription": "Client chats from WhatsApp, right in the CRM."
+  },
   "profile": {
     "page": {
       "heading": "My profile",

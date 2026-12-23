@@ -1,5 +1,5 @@
 import type {ReactNode} from "react";
-import {ListFilterIcon} from "lucide-react";
+import {FunnelSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 import {Popover, PopoverContent, PopoverTrigger} from "@/components/ui/popover.tsx";
@@ -27,7 +27,7 @@ export function FilterPopover({activeCount, onReset, children}: FilterPopoverPro
         <Popover modal={false} positioning={{placement: "bottom-end"}}>
             <PopoverTrigger asChild>
                 <Button variant="outline" aria-label={t("filters.title")}>
-                    <ListFilterIcon className="size-4" />
+                    <FunnelSimpleIcon className="size-4" />
                     {t("filters.title")}
                     {activeCount > 0 && (
                         <span className="ms-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground tabular-nums">

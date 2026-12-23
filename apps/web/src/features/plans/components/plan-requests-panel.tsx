@@ -1,7 +1,7 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
-import {ArrowRight} from "lucide-react";
+import {ArrowRightIcon} from "@/components/ui/line-icons.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
@@ -51,7 +51,7 @@ export function PlanRequestsPanel() {
                                     <span className="text-muted-foreground">
                                         {request.company.subscription?.plan.name ?? t("requests.noPlan")}
                                     </span>
-                                    <ArrowRight className="text-muted-foreground size-3.5" />
+                                    <ArrowRightIcon className="text-muted-foreground size-3.5" />
                                     <span className="font-medium">{request.plan.name}</span>
                                 </p>
                                 <p className="text-muted-foreground text-xs">

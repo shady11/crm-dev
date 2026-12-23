@@ -7,13 +7,8 @@ import {
   createToaster,
   useToastContext,
 } from "@ark-ui/react/toast";
-import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react";
+import {CheckCircleIcon, InfoIcon, WarningCircleIcon, WarningIcon} from "@phosphor-icons/react";
+import {XIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -23,7 +18,7 @@ import { useTranslation } from "react-i18next";
 export const useToast = useToastContext;
 
 export const toast = createToaster({
-  placement: "bottom-end",
+  placement: "top",
   overlap: true,
   max: 3,
 });
@@ -48,7 +43,7 @@ export const Toaster = (props: ToasterProps) => {
         className={cn(
           "w-[calc(100%-var(--viewport-offset-left))] sm:w-(--width)",
           "data-[align=center]:left-[calc(var(--viewport-offset-right)/2)]!",
-          "sm:data-[align=center]:w-full",
+          "sm:data-[align=center]:left-0! sm:data-[align=center]:w-full",
           className
         )}
         style={{ "--width": "356px", ...style } as React.CSSProperties}
@@ -63,10 +58,10 @@ export const Toaster = (props: ToasterProps) => {
 
 const TOAST_ICONS = {
   loading: <Spinner />,
-  success: <CircleCheckIcon />,
-  error: <CircleAlertIcon />,
+  success: <CheckCircleIcon />,
+  error: <WarningCircleIcon />,
   info: <InfoIcon />,
-  warning: <TriangleAlertIcon />,
+  warning: <WarningIcon />,
 } as const;
 
 interface ToastItemProps extends React.ComponentProps<typeof ArkToast.Root> {

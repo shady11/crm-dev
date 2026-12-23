@@ -268,6 +268,9 @@ export type NotificationTemplate =
         reason: string;
       };
     }
+  // New Direct messages: in the inbox, and from someone who is a lead.
+  | { templateKey: 'instagramInbox'; params: { username: string } }
+  | { templateKey: 'instagramMessage'; params: { leadName: string } }
   // SH-5: bulk moves and a manager's handover, one notification each.
   | {
       templateKey: 'leadsReassigned';

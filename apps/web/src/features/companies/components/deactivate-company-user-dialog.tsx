@@ -3,7 +3,7 @@ import {useState} from "react";
 import {createListCollection} from "@ark-ui/react";
 import {useMutation, useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {
     AlertDialog,
@@ -152,7 +152,7 @@ export function DeactivateCompanyUserDialog({
 
                             {data.isLastAdmin ? (
                                 <Alert variant="warning">
-                                    <TriangleAlert />
+                                    <WarningIcon />
                                     <AlertTitle>{t("detail.usersCard.deactivate.lastAdminTitle")}</AlertTitle>
                                     <AlertDescription>
                                         <p>{t("detail.usersCard.deactivate.lastAdminBody")}</p>
@@ -169,7 +169,7 @@ export function DeactivateCompanyUserDialog({
 
                             {deactivate.isError ? (
                                 <Alert variant="destructive">
-                                    <TriangleAlert />
+                                    <WarningIcon />
                                     <AlertTitle>{apiErrorMessage(deactivate.error) ?? t("detail.usersCard.toasts.actionError")}</AlertTitle>
                                 </Alert>
                             ) : null}

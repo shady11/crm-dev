@@ -1,6 +1,7 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useTranslation} from "react-i18next";
-import {EllipsisVertical, FolderCog} from "lucide-react";
+import {FolderUserIcon} from "@phosphor-icons/react";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {Avatar, AvatarFallback, AvatarGroupCount} from "@/components/ui/avatar.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -64,7 +65,7 @@ export function RoleCard({
                 <div className="flex items-start justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-3">
                         <div className={`icon-tile flex size-7 shrink-0 items-center justify-center ${ICON_COLORS[colorIndex % ICON_COLORS.length]}`}>
-                            <FolderCog size={16} strokeWidth={2} />
+                            <FolderUserIcon size={16} />
                         </div>
                         <h3 className="font-medium">{roleLabel(t, role.name)}</h3>
                     </div>
@@ -72,7 +73,7 @@ export function RoleCard({
                     <Menu>
                         <MenuTrigger asChild>
                             <Button size="icon-xs" variant="ghost" aria-label={tCommon("actions.moreActions")}>
-                                <EllipsisVertical className="size-3.5" />
+                                <DotsThreeVerticalIcon className="size-3.5" />
                             </Button>
                         </MenuTrigger>
                         <MenuContent className="w-44">

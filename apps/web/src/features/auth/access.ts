@@ -14,6 +14,7 @@ import type {AuthUser} from "@/features/auth/types/auth.types";
 export const FEATURE_PERMISSIONS = {
     dashboard: "dashboard.view",
     leads: "leads.view",
+    instagramInbox: "leads.assign",
     tasks: "tasks.view",
     clients: "clients.view",
     deals: "deals.view",

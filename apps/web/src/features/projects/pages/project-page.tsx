@@ -5,7 +5,8 @@ import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
 import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
-import {EllipsisVertical, Pen, Trash2} from "lucide-react";
+import {PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {useState} from "react";
 import {
@@ -106,23 +107,23 @@ export function ProjectPage() {
                         {/* From md up the actions as buttons; on phones behind one ⋮ menu. */}
                         <div className="hidden items-center gap-2 md:flex">
                             <Button onClick={() => setOpen(true)}>
-                                <Pen className="size-3"/> {t("common:actions.edit")}</Button>
+                                <PencilSimpleIcon className="size-3"/> {t("common:actions.edit")}</Button>
                             <Button variant="destructive" onClick={() => setDeleteOpen(true)}>
-                                <Trash2 className="size-3"/> {t("common:actions.delete")}</Button>
+                                <TrashIcon className="size-3"/> {t("common:actions.delete")}</Button>
                         </div>
                         <Menu positioning={{placement: "bottom-end"}}>
                             <MenuTrigger asChild>
                                 <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={t("common:actions.moreActions")}>
-                                    <EllipsisVertical className="size-4" />
+                                    <DotsThreeVerticalIcon className="size-4" />
                                 </Button>
                             </MenuTrigger>
                             <MenuContent className="w-44">
                                 <MenuItem value="edit" onClick={() => setOpen(true)}>
-                                    <Pen />
+                                    <PencilSimpleIcon />
                                     {t("common:actions.edit")}
                                 </MenuItem>
                                 <MenuItem value="delete" variant="destructive" onClick={() => setDeleteOpen(true)}>
-                                    <Trash2 />
+                                    <TrashIcon />
                                     {t("common:actions.delete")}
                                 </MenuItem>
                             </MenuContent>

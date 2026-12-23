@@ -1,6 +1,7 @@
 import {Component, type ErrorInfo, type ReactNode} from "react";
 import {withTranslation, type WithTranslation} from "react-i18next";
-import {TriangleAlertIcon, RotateCwIcon} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
+import {ArrowClockwiseIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 
@@ -31,14 +32,14 @@ class ErrorBoundaryBase extends Component<ErrorBoundaryProps, ErrorBoundaryState
                 <Empty className="h-[calc(100vh-var(--spacing)*28)]">
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
-                            <TriangleAlertIcon strokeWidth={1.25} />
+                            <WarningIcon />
                         </EmptyMedia>
                         <EmptyTitle>{t("errors.genericTitle")}</EmptyTitle>
                         <EmptyDescription>{t("errors.tryAgain")}</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent className="flex-row justify-center">
                         <Button size="sm" onClick={() => window.location.reload()}>
-                            <RotateCwIcon className="size-3" />
+                            <ArrowClockwiseIcon className="size-3" />
                             {t("actions.reload")}
                         </Button>
                     </EmptyContent>

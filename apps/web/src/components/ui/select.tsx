@@ -3,7 +3,7 @@
 import { Portal } from "@ark-ui/react";
 import { ark } from "@ark-ui/react/factory";
 import { Select as ArkSelect, useSelectContext } from "@ark-ui/react/select";
-import { CheckIcon, ChevronsUpDownIcon, XIcon } from "lucide-react";
+import {CaretUpDownIcon, CheckIcon, XIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import type { VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";
@@ -76,7 +76,7 @@ export const SelectTrigger = (props: SelectTriggerProps) => {
             </SelectClearTrigger>
           )}
           <ArkSelect.Indicator data-slot="select-indicator">
-            <ChevronsUpDownIcon />
+            <CaretUpDownIcon />
           </ArkSelect.Indicator>
         </div>
       </ArkSelect.Trigger>

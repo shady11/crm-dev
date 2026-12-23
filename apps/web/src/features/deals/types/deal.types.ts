@@ -1,4 +1,4 @@
-import {CalendarCheckIcon, CheckCircle2Icon, FileSignatureIcon, HourglassIcon, TimerOffIcon, XCircleIcon} from "lucide-react";
+import {CalendarCheckIcon, CalendarXIcon, CheckCircleIcon, HourglassIcon, SignatureIcon, XCircleIcon} from "@phosphor-icons/react";
 
 export const DealStatus = {
     RESERVED: "RESERVED",
@@ -29,7 +29,7 @@ export const DEAL_STATUS_LABEL_KEYS: Record<DealStatus, string> = {
 // Each stage its own colour and icon, so no two cards or pills look alike.
 export const DEAL_STATUS_VISUALS: Record<
     string,
-    { icon: typeof CheckCircle2Icon; headingKey: string; bg: string}
+    { icon: typeof CheckCircleIcon; headingKey: string; bg: string}
 > = {
     RESERVED: {
         icon: CalendarCheckIcon,
@@ -37,7 +37,7 @@ export const DEAL_STATUS_VISUALS: Record<
         bg: "bg-amber-400",
     },
     CONTRACT_SIGNED: {
-        icon: FileSignatureIcon,
+        icon: SignatureIcon,
         headingKey: "deals:card.headings.contractSigned",
         bg: "bg-blue-400",
     },
@@ -47,7 +47,7 @@ export const DEAL_STATUS_VISUALS: Record<
         bg: "bg-violet-400",
     },
     COMPLETED: {
-        icon: CheckCircle2Icon,
+        icon: CheckCircleIcon,
         headingKey: "deals:card.headings.completed",
         bg: "bg-emerald-400",
     },
@@ -57,7 +57,7 @@ export const DEAL_STATUS_VISUALS: Record<
         bg: "bg-rose-400",
     },
     EXPIRED: {
-        icon: TimerOffIcon,
+        icon: CalendarXIcon,
         headingKey: "deals:card.headings.expired",
         bg: "bg-gray-400",
     },

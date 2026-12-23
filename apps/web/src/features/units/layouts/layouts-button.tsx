@@ -1,7 +1,8 @@
 import {useRef, useState} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
-import {ImageIcon, LayoutTemplateIcon, Trash2Icon, UploadIcon} from "lucide-react";
+import {ImageIcon, LayoutIcon, TrashIcon} from "@phosphor-icons/react";
+import {UploadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 import {
@@ -78,7 +79,7 @@ export function LayoutsButton({projectId}: {projectId: string}) {
     return (
         <>
             <Button variant="outline" onClick={() => setOpen(true)}>
-                <LayoutTemplateIcon />
+                <LayoutIcon />
                 {t("layouts.trigger")}
             </Button>
 
@@ -108,7 +109,7 @@ export function LayoutsButton({projectId}: {projectId: string}) {
                                 onChange={(e) => setImage(e.target.files?.[0] ?? null)}
                             />
                             <Button type="button" variant="outline" onClick={() => newImageRef.current?.click()}>
-                                <UploadIcon />
+                                <UploadSimpleIcon />
                                 <span className="max-w-40 truncate">{image ? image.name : t("layouts.chooseImage")}</span>
                             </Button>
                             <Button type="submit" disabled={!name.trim() || create.isPending} isLoading={create.isPending}>
@@ -188,7 +189,7 @@ function LayoutItem({layout, busy, onReplace, onDelete}: {
                         </span>
                     ) : (
                         <button type="button" className="inline-flex items-center gap-1 text-muted-foreground hover:text-destructive" onClick={() => setConfirming(true)}>
-                            <Trash2Icon className="size-3" />
+                            <TrashIcon className="size-3" />
                             {t("layouts.delete")}
                         </button>
                     )}

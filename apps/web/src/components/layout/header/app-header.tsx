@@ -8,7 +8,7 @@ import {SidebarTrigger} from "@/components/ui/sidebar.tsx";
 import LanguageDropdown from "@/components/layout/header/language-dropdown.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {useTheme} from "@/hooks/use-theme.ts";
-import {Languages, MoonStar, Sun} from "lucide-react";
+import {MoonStarsIcon, SunIcon, TranslateIcon} from "@phosphor-icons/react";
 import {NotificationBell} from "@/features/notifications/components/notification-bell.tsx";
 import {useTranslation} from "react-i18next";
 import {getProject, getProjectChessboard} from "@/features/projects/api/projects.api.ts";
@@ -142,19 +142,19 @@ export function AppHeader() {
                 {user?.companyId || user?.isSuperAdmin ? <NotificationBell /> : null}
                 <LanguageDropdown
                     trigger={
-                        <Button variant="ghost" size="icon-md" className="rounded-lg border border-glass-border bg-control backdrop-blur-md hover:bg-accent" title={t("language.switchLabel")}>
-                            <Languages />
+                        <Button variant="ghost" size="icon-md" className="rounded-lg border border-panel-border bg-card hover:bg-accent" title={t("language.switchLabel")}>
+                            <TranslateIcon />
                         </Button>
                     }
                 />
                 <Button
                     variant="ghost"
                     size="icon-md"
-                    className="rounded-lg border border-glass-border bg-control backdrop-blur-md hover:bg-accent"
+                    className="rounded-lg border border-panel-border bg-card hover:bg-accent"
                     onClick={toggleTheme}
                     title={theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")}
                 >
-                    {theme === "dark" ? <Sun /> : <MoonStar />}
+                    {theme === "dark" ? <SunIcon /> : <MoonStarsIcon />}
                 </Button>
             </div>
         </header>

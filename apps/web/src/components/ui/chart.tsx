@@ -237,9 +237,9 @@ export const ChartTooltipContent = (props: CustomTooltipProps) => {
         "min-w-32",
         "grid items-start gap-1.5",
         "px-2.5 py-1.5",
-        "bg-popover/85 backdrop-blur-xl",
+        "bg-popover",
         "text-xs",
-        "rounded-xl border border-glass-border shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]",
+        "rounded-xl border border-panel-border shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]",
         className
       )}
     >

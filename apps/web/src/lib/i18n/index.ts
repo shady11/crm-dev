@@ -14,6 +14,7 @@ import documentsEn from "./locales/en/documents.json";
 import notificationsEn from "./locales/en/notifications.json";
 import authEn from "./locales/en/auth.json";
 import leadsEn from "./locales/en/leads.json";
+import instagramEn from "./locales/en/instagram.json";
 import tasksEn from "./locales/en/tasks.json";
 import dashboardEn from "./locales/en/dashboard.json";
 import clientsEn from "./locales/en/clients.json";
@@ -41,6 +42,7 @@ import documentsRu from "./locales/ru/documents.json";
 import notificationsRu from "./locales/ru/notifications.json";
 import authRu from "./locales/ru/auth.json";
 import leadsRu from "./locales/ru/leads.json";
+import instagramRu from "./locales/ru/instagram.json";
 import tasksRu from "./locales/ru/tasks.json";
 import dashboardRu from "./locales/ru/dashboard.json";
 import clientsRu from "./locales/ru/clients.json";
@@ -68,6 +70,7 @@ import documentsKy from "./locales/ky/documents.json";
 import notificationsKy from "./locales/ky/notifications.json";
 import authKy from "./locales/ky/auth.json";
 import leadsKy from "./locales/ky/leads.json";
+import instagramKy from "./locales/ky/instagram.json";
 import tasksKy from "./locales/ky/tasks.json";
 import dashboardKy from "./locales/ky/dashboard.json";
 import clientsKy from "./locales/ky/clients.json";
@@ -97,6 +100,7 @@ export const resources = {
         notifications: notificationsEn,
         auth: authEn,
         leads: leadsEn,
+        instagram: instagramEn,
         tasks: tasksEn,
         dashboard: dashboardEn,
         clients: clientsEn,
@@ -125,6 +129,7 @@ export const resources = {
         notifications: notificationsRu,
         auth: authRu,
         leads: leadsRu,
+        instagram: instagramRu,
         tasks: tasksRu,
         dashboard: dashboardRu,
         clients: clientsRu,
@@ -153,6 +158,7 @@ export const resources = {
         notifications: notificationsKy,
         auth: authKy,
         leads: leadsKy,
+        instagram: instagramKy,
         tasks: tasksKy,
         dashboard: dashboardKy,
         clients: clientsKy,

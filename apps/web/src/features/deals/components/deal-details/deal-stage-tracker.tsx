@@ -1,4 +1,4 @@
-import {CheckIcon, XIcon} from "lucide-react";
+import {CheckIcon, XIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {cn} from "@/lib/utils";
 import type {DealDetails} from "@/features/deals/api/deals.api.ts";

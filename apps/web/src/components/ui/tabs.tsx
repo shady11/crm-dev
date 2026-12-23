@@ -47,7 +47,7 @@ const tabsListVariants = tv({
         base: ["seg-surface rounded-[6px] p-[3px]"],
         indicator: ["-z-1 bottom-[3px] rounded-[5px] seg-thumb"],
       },
-      // Page-level tabs, as in the reference design: the segmented glass
+      // Page-level tabs, as in the reference design: the segmented
       // track at a larger size (44px tall, 15px corners, 4px inset).
       page: {
         base: [

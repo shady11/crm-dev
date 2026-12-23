@@ -29,8 +29,8 @@ export function LeadOverview({ lead }: LeadOverviewProps) {
                 <DataListItem>
                     <DataListItemLabel>{t("overview.phone")}</DataListItemLabel>
                     <DataListItemValue className="flex items-center gap-3">
-                        {lead.phone}
-                        <WhatsAppLink phone={lead.phone} />
+                        {lead.phone ?? "—"}
+                        {lead.phone && <WhatsAppLink phone={lead.phone} />}
                     </DataListItemValue>
                 </DataListItem>
                 <DataListItem>

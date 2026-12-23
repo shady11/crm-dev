@@ -1,7 +1,7 @@
 import {Link} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Building2Icon, PauseCircleIcon, PlayCircleIcon, ScrollTextIcon, UserCogIcon, UsersIcon} from "lucide-react";
+import {BuildingsIcon, PauseCircleIcon, PlayCircleIcon, ScrollIcon, UserGearIcon, UsersIcon} from "@phosphor-icons/react";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
@@ -40,7 +40,7 @@ export function SuperAdminDashboardPage() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <KpiCard
-                    icon={Building2Icon}
+                    icon={BuildingsIcon}
                     label={t("kpi.totalCompanies")}
                     value={stats.data ? String(stats.data.companies.total) : "—"}
                     accent="bg-blue-500"
@@ -81,7 +81,7 @@ export function SuperAdminDashboardPage() {
                             <Empty>
                                 <EmptyHeader>
                                     <EmptyMedia variant="icon">
-                                        <UserCogIcon />
+                                        <UserGearIcon />
                                     </EmptyMedia>
                                     <EmptyTitle>{t("activeImpersonations.empty")}</EmptyTitle>
                                 </EmptyHeader>
@@ -126,7 +126,7 @@ export function SuperAdminDashboardPage() {
                             <Empty>
                                 <EmptyHeader>
                                     <EmptyMedia variant="icon">
-                                        <ScrollTextIcon />
+                                        <ScrollIcon />
                                     </EmptyMedia>
                                     <EmptyTitle>{t("recentActivity.empty")}</EmptyTitle>
                                 </EmptyHeader>

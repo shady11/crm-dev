@@ -67,6 +67,8 @@ model User {
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
+  instagramAccountsManaged InstagramAccount[]
+
   notifications Notification[]
 
   auditLogs AuditLog[] @relation("AuditLogActor")

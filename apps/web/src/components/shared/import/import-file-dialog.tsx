@@ -1,7 +1,8 @@
 import {type ReactNode, useRef, useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
-import {DownloadIcon, FileWarning, UploadIcon} from "lucide-react";
+import {FileXIcon} from "@phosphor-icons/react";
+import {DownloadSimpleIcon, UploadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import type {TFunction} from "i18next";
 import {useTranslation} from "react-i18next";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
@@ -91,7 +92,7 @@ export function ImportFileDialog<R extends {preview: boolean}>(props: ImportFile
     return (
         <>
             <Button variant="outline" onClick={() => setOpen(true)}>
-                <UploadIcon />
+                <UploadSimpleIcon />
                 {t("import.trigger")}
             </Button>
             <input ref={fileInput} type="file" accept=".csv,.xlsx" className="hidden" onChange={choose} />
@@ -105,7 +106,7 @@ export function ImportFileDialog<R extends {preview: boolean}>(props: ImportFile
                     <DialogBody className="space-y-4">
                         {missing && (
                             <Alert variant="destructive">
-                                <FileWarning />
+                                <FileXIcon />
                                 <AlertTitle>{t("import.columnsMissing", {columns: missing.missing.map((c) => t(`import.columns.${c}`)).join(", ")})}</AlertTitle>
                                 <AlertDescription>{t("import.columnsFound", {columns: missing.found.join(", ") || "—"})}</AlertDescription>
                             </Alert>
@@ -159,7 +160,7 @@ export function ImportFileDialog<R extends {preview: boolean}>(props: ImportFile
                                     className="h-auto p-0"
                                     onClick={() => props.downloadSample(i18n.language).catch(() => toast.error({title: t("import.error")}))}
                                 >
-                                    <DownloadIcon className="size-4" />
+                                    <DownloadSimpleIcon className="size-4" />
                                     {t("import.sample")}
                                 </Button>
                             </>
@@ -173,7 +174,7 @@ export function ImportFileDialog<R extends {preview: boolean}>(props: ImportFile
                             </Button>
                         ) : (
                             <Button isLoading={check.isPending} onClick={() => fileInput.current?.click()}>
-                                <UploadIcon />
+                                <UploadSimpleIcon />
                                 {t("import.chooseFile")}
                             </Button>
                         ))}

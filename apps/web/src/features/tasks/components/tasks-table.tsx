@@ -1,4 +1,4 @@
-import {CalendarIcon, ClipboardListIcon} from "lucide-react";
+import {CalendarBlankIcon, ClipboardTextIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {DataTable} from "@/components/shared/data-table.tsx";
@@ -36,7 +36,7 @@ export function TasksTable({ tasks, isLoading, sortBy, sortOrder, onSort, onRowC
         <DataTable
             isLoading={isLoading}
             isEmpty={tasks.length === 0}
-            emptyIcon={<ClipboardListIcon strokeWidth={1.25} />}
+            emptyIcon={<ClipboardTextIcon />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={tasks.map((task) => (
@@ -63,7 +63,7 @@ export function TasksTable({ tasks, isLoading, sortBy, sortOrder, onSort, onRowC
                         <span className="truncate">{task.assignedTo.fullName}</span>
                         {task.dueDate ? (
                             <span className={`ml-auto flex items-center gap-1.5 ${isOverdue(task) ? "font-medium text-destructive" : ""}`}>
-                                <CalendarIcon size={14} />
+                                <CalendarBlankIcon size={14} />
                                 {formatDay(task.dueDate)}
                             </span>
                         ) : <span className="ml-auto">—</span>}
@@ -100,7 +100,7 @@ export function TasksTable({ tasks, isLoading, sortBy, sortOrder, onSort, onRowC
                         <TableCell>
                             {task.dueDate ? (
                                 <span className={`flex items-center gap-1.5 ${isOverdue(task) ? "font-medium text-destructive" : ""}`}>
-                                    <CalendarIcon size={14} />
+                                    <CalendarBlankIcon size={14} />
                                     {formatDay(task.dueDate)}
                                 </span>
                             ) : "—"}

@@ -2,7 +2,7 @@
 
 import {useTranslation} from "react-i18next";
 import {DatePicker as ArkCalendar} from "@ark-ui/react/date-picker";
-import {ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon,} from "lucide-react";
+import {CaretDownIcon, CaretLeftIcon, CaretRightIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button";
@@ -116,7 +116,7 @@ export const CalendarYearSelect = (
         data-slot="calendar-year-select"
         {...rest}
       />
-      <ChevronDownIcon
+      <CaretDownIcon
         className={cn(
           "absolute inset-e-2.5 top-1/2 -translate-y-1/2",
           "size-4",
@@ -144,7 +144,7 @@ export const CalendarMonthSelect = (
         data-slot="calendar-month-select"
         {...rest}
       />
-      <ChevronDownIcon
+      <CaretDownIcon
         className={cn(
           "absolute inset-e-2.5 top-1/2 -translate-y-1/2",
           "size-4",
@@ -199,7 +199,7 @@ export const CalendarPrevTrigger = (
 ) => (
   <ArkCalendar.PrevTrigger asChild data-slot="calendar-prev-trigger" {...props}>
     <Button className="me-auto" size="icon-sm" variant="ghost">
-      <ChevronLeftIcon aria-hidden className="rtl:rotate-180" />
+      <CaretLeftIcon aria-hidden className="rtl:rotate-180" />
     </Button>
   </ArkCalendar.PrevTrigger>
 );
@@ -209,7 +209,7 @@ export const CalendarNextTrigger = (
 ) => (
   <ArkCalendar.NextTrigger asChild data-slot="calendar-next-trigger" {...props}>
     <Button className="ms-auto" size="icon-sm" variant="ghost">
-      <ChevronRightIcon aria-hidden className="rtl:rotate-180" />
+      <CaretRightIcon aria-hidden className="rtl:rotate-180" />
     </Button>
   </ArkCalendar.NextTrigger>
 );

@@ -7,7 +7,7 @@ import {
 } from "@ark-ui/react/drawer";
 import { ark } from "@ark-ui/react/factory";
 import { Portal } from "@ark-ui/react/portal";
-import { XIcon } from "lucide-react";
+import {XIcon} from "@/components/ui/line-icons.tsx";
 import React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";
@@ -92,9 +92,9 @@ export const DrawerTrigger = (
 
 const drawerOverlayVariants = tv({
   base: [
-    "[--bg:rgb(0_0_0/calc(0.32*(1-var(--drawer-swipe-progress,0))))] [--blur:calc(4px*(1-var(--drawer-swipe-progress,0)))]",
+    "[--bg:rgb(0_0_0/calc(0.4*(1-var(--drawer-swipe-progress,0))))]",
     "fixed inset-0 z-50",
-    "bg-(--bg) backdrop-blur-(--blur)",
+    "bg-(--bg)",
     "data-[has-nested=drawer]:pointer-events-none",
     "duration-200",
     "data-[state=open]:fade-in-0 data-[state=open]:animate-in",

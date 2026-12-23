@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Pen } from "lucide-react";
+import {PencilSimpleIcon} from "@phosphor-icons/react";
 import { IconTooltipButton } from "@/components/shared/icon-tooltip-button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { updateFloor } from "@/features/floors/api/floors.api.ts";
@@ -48,7 +48,7 @@ export function EditFloorButton({ floor }: EditFloorButtonProps) {
                 onClick={() => setOpen(true)}
                 label={t("common:actions.edit")}
             >
-                <Pen className="size-3" />
+                <PencilSimpleIcon className="size-3" />
             </IconTooltipButton>
 
             <Sheet

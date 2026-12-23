@@ -4,7 +4,7 @@ import {
   Splitter as ArkSplitter,
   useSplitterContext,
 } from "@ark-ui/react/splitter";
-import { GripVertical } from "lucide-react";
+import {DotsSixVerticalIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,7 @@ export const ResizableResizeTrigger = (props: ResizableResizeTriggerProps) => {
             "rounded-xs border"
           )}
         >
-          <GripVertical className="size-2.5" />
+          <DotsSixVerticalIcon className="size-2.5" />
         </div>
       )}
     </ArkSplitter.ResizeTrigger>

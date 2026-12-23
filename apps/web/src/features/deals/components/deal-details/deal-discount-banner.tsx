@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {BadgePercentIcon} from "lucide-react";
+import {SealPercentIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Alert, AlertAction, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -75,7 +75,7 @@ export function DealDiscountBanner({deal, canApprove, decision, isDeciding, onAp
 
         return (
             <Alert variant="warning">
-                <BadgePercentIcon />
+                <SealPercentIcon />
                 <AlertTitle>{t("discountBanner.pendingTitle", requested)}</AlertTitle>
                 <AlertDescription>
                     {description}
@@ -131,7 +131,7 @@ export function DealDiscountBanner({deal, canApprove, decision, isDeciding, onAp
     if (deal.discountApprovalStatus === "REJECTED" && deal.status === "RESERVED") {
         return (
             <Alert variant="info">
-                <BadgePercentIcon />
+                <SealPercentIcon />
                 <AlertTitle>{t("discountBanner.rejectedTitle", requested)}</AlertTitle>
                 {deal.discountRejectionReason && (
                     <AlertDescription>{t("discountBanner.reason", {reason: deal.discountRejectionReason})}</AlertDescription>

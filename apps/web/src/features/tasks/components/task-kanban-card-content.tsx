@@ -1,4 +1,4 @@
-import {CalendarIcon, User} from "lucide-react";
+import {CalendarBlankIcon, UserIcon} from "@phosphor-icons/react";
 import {CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import type {Task} from "@/features/tasks/api/tasks.api.ts";
 import {Separator} from "@/components/ui/separator.tsx";
@@ -39,12 +39,12 @@ export function TaskKanbanCardContent({ task }: { task: Task }) {
                 <Separator />
                 <div className="flex items-center justify-between gap-2 pt-3 text-xs text-muted-foreground">
                     <span className="flex shrink-0 items-center gap-1 truncate">
-                        <User size={15}/>
+                        <UserIcon size={15}/>
                         {task.assignedTo.fullName}
                     </span>
                     {task.dueDate && (
                         <span className={`flex shrink-0 items-center gap-1 ${isOverdue(task) ? "font-medium text-destructive" : ""}`}>
-                            <CalendarIcon size={15}/>
+                            <CalendarBlankIcon size={15}/>
                             {formatDate(task.dueDate, i18n.language).date}
                         </span>
                     )}

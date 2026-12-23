@@ -1,4 +1,4 @@
-import {ChevronLeftIcon, ChevronRightIcon, Dot} from "lucide-react";
+import {CaretLeftIcon, CaretRightIcon, DotIcon} from "@/components/ui/line-icons.tsx";
 import {type ReactNode, useEffect, useRef, useState} from "react";
 import {createListCollection} from "@ark-ui/react";
 import {Badge} from "@/components/ui/badge";
@@ -103,7 +103,7 @@ export function ChessboardCard({
 
                     <Badge variant="secondary" className="text-xs">
                         {t("chessboard.floors", { count: totalFloors })}
-                        <Dot />
+                        <DotIcon />
                         {t("chessboard.units", { count: totalUnits })}
                     </Badge>
                 </div>
@@ -144,7 +144,7 @@ export function ChessboardCard({
                                     onClick={() => scrollBy(-1)}
                                     className="pointer-events-auto flex size-9 items-center justify-center rounded-full border bg-card shadow-sm hover:bg-secondary"
                                 >
-                                    <ChevronLeftIcon className="size-4" />
+                                    <CaretLeftIcon className="size-4" />
                                 </button>
                             </div>
                         ) : null}
@@ -156,7 +156,7 @@ export function ChessboardCard({
                                     onClick={() => scrollBy(1)}
                                     className="pointer-events-auto flex size-9 items-center justify-center rounded-full border bg-card shadow-sm hover:bg-secondary"
                                 >
-                                    <ChevronRightIcon className="size-4" />
+                                    <CaretRightIcon className="size-4" />
                                 </button>
                             </div>
                         ) : null}

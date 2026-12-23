@@ -10,6 +10,7 @@ type Breadcrumb = {
 const ROUTE_LABEL_KEYS: Record<string, string> = {
     dashboard: "nav.dashboard",
     leads: "nav.leads",
+    instagram: "instagram:inbox.title",
     clients: "nav.clients",
     projects: "nav.projects",
     chessboard: "nav.chessboard",

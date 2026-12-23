@@ -1,20 +1,20 @@
 import {type RefObject, useCallback, useEffect, useImperativeHandle, useRef, useState} from "react";
 import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {useTranslation} from "react-i18next";
+import {type Icon as PhosphorIcon} from "@phosphor-icons/react";
 import {
-    Bold,
-    Italic,
-    List,
-    ListOrdered,
-    Redo2,
-    RemoveFormatting,
-    TextAlignCenter,
-    TextAlignEnd,
-    TextAlignStart,
-    Underline,
-    Undo2,
-    type LucideIcon,
-} from "lucide-react";
+    ArrowUUpLeftIcon,
+    ArrowUUpRightIcon,
+    ListBulletsIcon,
+    ListNumbersIcon,
+    TextAlignCenterIcon,
+    TextAlignLeftIcon,
+    TextAlignRightIcon,
+    TextBIcon,
+    TextItalicIcon,
+    TextTSlashIcon,
+    TextUnderlineIcon,
+} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {NativeSelect, NativeSelectOption} from "@/components/ui/native-select.tsx";
 import {Separator} from "@/components/ui/separator.tsx";
@@ -126,28 +126,28 @@ body { outline: none; min-height: 100%; }
 .hb-chip {
   display: inline-block; padding: 0 4px; margin: 0 1px; border-radius: 4px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82em; line-height: 1.4;
-  background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+  background: #e4f7ed; color: #106a3e; border: 1px solid #b7e9cf;
   white-space: nowrap; cursor: default; vertical-align: baseline; text-transform: none; letter-spacing: 0;
 }
 .hb-chip.hb-open, .hb-chip.hb-close, .hb-chip.hb-else { background: #fef3c7; color: #92400e; border-color: #fde68a; }
 .hb-chip.hb-comment { background: #f4f4f5; color: #71717a; border-color: #e4e4e7; }
 `;
 
-type Command = {command: string; icon: LucideIcon; labelKey: string};
+type Command = {command: string; icon: PhosphorIcon; labelKey: string};
 
 const INLINE: Command[] = [
-    {command: "bold", icon: Bold, labelKey: "templates.toolbar.bold"},
-    {command: "italic", icon: Italic, labelKey: "templates.toolbar.italic"},
-    {command: "underline", icon: Underline, labelKey: "templates.toolbar.underline"},
+    {command: "bold", icon: TextBIcon, labelKey: "templates.toolbar.bold"},
+    {command: "italic", icon: TextItalicIcon, labelKey: "templates.toolbar.italic"},
+    {command: "underline", icon: TextUnderlineIcon, labelKey: "templates.toolbar.underline"},
 ];
 const LISTS: Command[] = [
-    {command: "insertUnorderedList", icon: List, labelKey: "templates.toolbar.bulletList"},
-    {command: "insertOrderedList", icon: ListOrdered, labelKey: "templates.toolbar.numberedList"},
+    {command: "insertUnorderedList", icon: ListBulletsIcon, labelKey: "templates.toolbar.bulletList"},
+    {command: "insertOrderedList", icon: ListNumbersIcon, labelKey: "templates.toolbar.numberedList"},
 ];
 const ALIGN: Command[] = [
-    {command: "justifyLeft", icon: TextAlignStart, labelKey: "templates.toolbar.alignLeft"},
-    {command: "justifyCenter", icon: TextAlignCenter, labelKey: "templates.toolbar.alignCenter"},
-    {command: "justifyRight", icon: TextAlignEnd, labelKey: "templates.toolbar.alignRight"},
+    {command: "justifyLeft", icon: TextAlignLeftIcon, labelKey: "templates.toolbar.alignLeft"},
+    {command: "justifyCenter", icon: TextAlignCenterIcon, labelKey: "templates.toolbar.alignCenter"},
+    {command: "justifyRight", icon: TextAlignRightIcon, labelKey: "templates.toolbar.alignRight"},
 ];
 const STATEFUL = [...INLINE, ...LISTS, ...ALIGN].map((c) => c.command);
 const BLOCKS = ["p", "h1", "h2", "h3"] as const;
@@ -384,8 +384,8 @@ export function VisualTemplateEditor({
                 aria-label={t("templates.toolbar.label")}
                 className="bg-background flex flex-wrap items-center gap-1 border-b px-2 py-1.5"
             >
-                {toolButton({command: "undo", icon: Undo2, labelKey: "templates.toolbar.undo"})}
-                {toolButton({command: "redo", icon: Redo2, labelKey: "templates.toolbar.redo"})}
+                {toolButton({command: "undo", icon: ArrowUUpLeftIcon, labelKey: "templates.toolbar.undo"})}
+                {toolButton({command: "redo", icon: ArrowUUpRightIcon, labelKey: "templates.toolbar.redo"})}
                 <Separator orientation="vertical" className="mx-1 h-5" />
                 <NativeSelect
                     size="sm"
@@ -406,7 +406,7 @@ export function VisualTemplateEditor({
                 <Separator orientation="vertical" className="mx-1 h-5" />
                 {ALIGN.map(toolButton)}
                 <Separator orientation="vertical" className="mx-1 h-5" />
-                {toolButton({command: "removeFormat", icon: RemoveFormatting, labelKey: "templates.toolbar.clearFormatting"})}
+                {toolButton({command: "removeFormat", icon: TextTSlashIcon, labelKey: "templates.toolbar.clearFormatting"})}
             </div>
             <ScrollArea className="bg-muted/50 max-h-[52rem] [&>[data-slot=scroll-area-viewport]]:max-h-[inherit]">
                 <div className="p-4 sm:p-6">

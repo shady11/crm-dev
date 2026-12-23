@@ -1,7 +1,6 @@
 import {useQuery} from "@tanstack/react-query";
 import {
     getAttentionItems,
-    getBranchComparison,
     getFinanceOverview,
     getFunnel,
     getInventoryByProject,
@@ -17,15 +16,16 @@ import {
 import {getDealStatusSummary} from "@/features/deals/api/deals.api.ts";
 
 // funnelManagerId narrows only the funnel — the one widget a Sales Head
-// can split by manager.
-export function useDashboard(projectId?: string, branchId?: string, funnelManagerId?: string) {
+// can split by manager. ownWork adds what only a Sales Manager's dashboard
+// shows: their deals by stage and recent activity.
+export function useDashboard(projectId?: string, branchId?: string, funnelManagerId?: string, ownWork = false) {
     return {
         revenueTrend: useQuery({ queryKey: ["dashboard", "revenue-trend", { projectId, branchId }], queryFn: () => getRevenueTrend(projectId, branchId) }),
         attention: useQuery({ queryKey: ["dashboard", "attention", { projectId, branchId }], queryFn: () => getAttentionItems(projectId, branchId) }),
-        recentActivity: useQuery({ queryKey: ["dashboard", "recent-activity", { projectId, branchId }], queryFn: () => getRecentActivity(projectId, branchId) }),
+        recentActivity: useQuery({ queryKey: ["dashboard", "recent-activity", { projectId, branchId }], queryFn: () => getRecentActivity(projectId, branchId), enabled: ownWork }),
         // mine: true — a self-scoped viewer (SALES_MANAGER) sees only their
         // own deals here; ignored server-side for every other role.
-        dealsStatus: useQuery({ queryKey: ["deals", "status-summary", { projectId, branchId }], queryFn: () => getDealStatusSummary(projectId, branchId, true) }),
+        dealsStatus: useQuery({ queryKey: ["deals", "status-summary", { projectId, branchId }], queryFn: () => getDealStatusSummary(projectId, branchId, true), enabled: ownWork }),
         funnel: useQuery({
             queryKey: ["dashboard", "funnel", { projectId, branchId, funnelManagerId }],
             queryFn: () => getFunnel(projectId, branchId, funnelManagerId),
@@ -33,24 +33,12 @@ export function useDashboard(projectId?: string, branchId?: string, funnelManage
     };
 }
 
-// BR-E1, COMPANY_ADMIN only — kept as its own hook since it's a separate
-// admin-only endpoint, not part of the per-viewer dashboard query set above.
-export function useBranchComparison(enabled: boolean) {
+// SH-A2, SALES_HEAD only — kept as its own hook since it's a separate
+// role-gated endpoint, not part of the shared dashboard query set.
+export function useTeamSnapshot(enabled: boolean) {
     return useQuery({
-        queryKey: ["dashboard", "branch-comparison"],
-        queryFn: getBranchComparison,
-        enabled,
-    });
-}
-
-// SH-A2, SALES_HEAD only — same reasoning as useBranchComparison above: a
-// separate role-gated endpoint, not part of the shared dashboard query set.
-// branchId narrows the owner's company-wide snapshot; a Sales Head's is
-// always their own branch.
-export function useTeamSnapshot(enabled: boolean, branchId?: string) {
-    return useQuery({
-        queryKey: ["dashboard", "team-snapshot", { branchId }],
-        queryFn: () => getTeamSnapshot(branchId),
+        queryKey: ["dashboard", "team-snapshot"],
+        queryFn: getTeamSnapshot,
         enabled,
     });
 }
@@ -73,7 +61,7 @@ export function useMyWorkToday(enabled: boolean) {
     });
 }
 
-// FIN-A1, FINANCE only — same reasoning as useBranchComparison above.
+// FIN-A1, FINANCE only — same reasoning as useTeamSnapshot above.
 export function useFinanceOverview(enabled: boolean, branchId?: string, projectId?: string) {
     return useQuery({
         queryKey: ["dashboard", "finance-overview", { branchId, projectId }],

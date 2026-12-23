@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { createEntrance } from "@/features/entrances/api/entrances.api.ts";
@@ -54,7 +54,7 @@ export function AddEntranceButton({ block }: AddEntranceButtonProps) {
                 variant="outline"
                 onClick={() => setOpen(true)}
             >
-                <Plus className="size-3" /> {t("actions.addEntrance")}</Button>
+                <PlusIcon className="size-3" /> {t("actions.addEntrance")}</Button>
 
             <Sheet
                 onOpenChange={({ open: isOpen }) => setOpen(isOpen)}
