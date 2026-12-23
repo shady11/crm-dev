@@ -20,13 +20,7 @@
     "readingChat": "Reading the chat..."
   },
   "chat": {
-    "attachment": "Attachment without text",
-    "placeholder": "Reply on Instagram",
-    "send": "Send",
-    "sendError": "Message not sent",
-    "tooLong": "Too long: Instagram accepts up to 1000 bytes.",
-    "windowClosed": "More than 24 hours have passed since the client's last message. Instagram won't take a reply from here until they write again.",
-    "disconnected": "This Instagram account is disconnected, so you can't reply from here."
+    "attachment": "Attachment without text"
   },
   "settings": {
     "title": "Instagram",

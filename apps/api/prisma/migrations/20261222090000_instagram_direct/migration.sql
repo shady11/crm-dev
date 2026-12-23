@@ -58,7 +58,6 @@ CREATE TABLE "InstagramMessage" (
     "direction" "InstagramMessageDirection" NOT NULL,
     "text" TEXT,
     "sentAt" TIMESTAMP(3) NOT NULL,
-    "sentById" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "InstagramMessage_pkey" PRIMARY KEY ("id")
@@ -102,9 +101,6 @@ ALTER TABLE "InstagramConversation" ADD CONSTRAINT "InstagramConversation_accoun
 
 -- AddForeignKey
 ALTER TABLE "InstagramMessage" ADD CONSTRAINT "InstagramMessage_conversationId_fkey" FOREIGN KEY ("conversationId") REFERENCES "InstagramConversation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "InstagramMessage" ADD CONSTRAINT "InstagramMessage_sentById_fkey" FOREIGN KEY ("sentById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Lead" ADD CONSTRAINT "Lead_instagramConversationId_fkey" FOREIGN KEY ("instagramConversationId") REFERENCES "InstagramConversation"("id") ON DELETE SET NULL ON UPDATE CASCADE;

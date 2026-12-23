@@ -68,7 +68,6 @@ model User {
   deletedAt DateTime?
 
   instagramAccountsManaged InstagramAccount[]
-  instagramMessagesSent    InstagramMessage[]
 
   notifications Notification[]
 

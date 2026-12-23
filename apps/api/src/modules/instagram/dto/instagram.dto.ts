@@ -75,11 +75,3 @@ export class CreateInstagramLeadDto extends OmitType(CreateLeadDto, [
   @MinLength(5)
   phone?: string;
 }
-
-export class SendInstagramMessageDto {
-  @Trim()
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(1000)
-  text!: string;
-}

@@ -3,10 +3,12 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   InstagramAccount,
   InstagramMessageDirection,
+  Lead,
   Prisma,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';
 import { openSecret } from '@/common/utils/secret-box.util';
+import { TasksService } from '@/modules/tasks/tasks.service';
 import {
   IgConversationRef,
   IgMessage,
@@ -22,8 +24,6 @@ const READABLE_MESSAGES = 20;
 const OVERLAP_MS = 5 * 60 * 1000;
 /** How far back the first sync goes, so the inbox doesn't start empty. */
 const HISTORY_MS = 30 * 24 * 60 * 60 * 1000;
-/** How far apart a sent message and its copy from Instagram can be dated. */
-const SAME_MESSAGE_MS = 10 * 60 * 1000;
 
 /**
  * Reads new Direct messages every minute. Asking Instagram, rather than
@@ -42,6 +42,7 @@ export class InstagramSyncService {
     private readonly prisma: PrismaService,
     private readonly api: InstagramApiService,
     private readonly notifier: InstagramNotifierService,
+    private readonly tasks: TasksService,
   ) {}
 
   @Cron(CronExpression.EVERY_MINUTE)
@@ -145,27 +146,28 @@ export class InstagramSyncService {
       }
     }
     if (fresh.length > 0) {
-      await this.store(account, ref.id, fresh.reverse(), listedIds);
+      await this.store(account, ref.id, fresh.reverse());
     }
   }
 
-  /** `messages` are oldest first; `listedIds` all Instagram has just listed. */
+  /** `messages` are oldest first. */
   private async store(
     account: InstagramAccount,
     igConversationId: string,
     messages: IgMessage[],
-    listedIds: string[],
   ) {
     const isOurs = (person?: { id: string; username?: string }) =>
       person?.id === account.igUserId || person?.username === account.username;
     const participant = messages
       .flatMap((m) => [m.from, ...m.to])
       .find((person) => person && !isOurs(person));
-    // Notes to self, or nobody we could answer.
+    // Notes to self, or an unknown sender.
     if (!participant) return;
 
     const inbound = messages.filter((m) => m.from && !isOurs(m.from));
     const lastInbound = inbound[inbound.length - 1]?.createdAt;
+    const answers = messages.filter((m) => !m.from || isOurs(m.from));
+    const lastAnswer = answers[answers.length - 1]?.createdAt;
     // History read on connecting is not news to anyone.
     const hasNews = !!lastInbound && lastInbound >= account.connectedAt;
 
@@ -199,23 +201,11 @@ export class InstagramSyncService {
         });
 
         for (const message of messages) {
-          const out = !message.from || isOurs(message.from);
-          if (
-            out &&
-            (await this.claimSentFromCrm(
-              db,
-              conversation.id,
-              message,
-              listedIds,
-            ))
-          ) {
-            continue;
-          }
           await db.instagramMessage.createMany({
             data: {
               conversationId: conversation.id,
               igMessageId: message.id,
-              direction: out
+              direction: answers.includes(message)
                 ? InstagramMessageDirection.OUT
                 : InstagramMessageDirection.IN,
               text: message.text,
@@ -224,7 +214,9 @@ export class InstagramSyncService {
             skipDuplicates: true,
           });
         }
-        return { conversation, lead: await currentLead(db, conversation.id) };
+        const lead = await currentLead(db, conversation.id);
+        if (lead && lastAnswer) await this.markAnswered(db, lead, lastAnswer);
+        return { conversation, lead };
       },
     );
 
@@ -237,37 +229,26 @@ export class InstagramSyncService {
   }
 
   /**
-   * A reply sent from the CRM is stored right away under the ID the Send
-   * API returned. Should this API list it under another one, that row
-   * takes the listed ID instead of the reply showing twice.
+   * People answer in Instagram itself, so an answer read from there is what
+   * marks the lead as contacted and closes its "reply" task.
    */
-  private async claimSentFromCrm(
+  private async markAnswered(
     db: Prisma.TransactionClient,
-    conversationId: string,
-    message: IgMessage,
-    listedIds: string[],
-  ): Promise<boolean> {
-    const at = message.createdAt.getTime();
-    const sent = await db.instagramMessage.findFirst({
-      where: {
-        conversationId,
-        direction: InstagramMessageDirection.OUT,
-        sentById: { not: null },
-        text: message.text,
-        igMessageId: { notIn: listedIds },
-        sentAt: {
-          gte: new Date(at - SAME_MESSAGE_MS),
-          lte: new Date(at + SAME_MESSAGE_MS),
-        },
-      },
-      orderBy: { sentAt: 'asc' },
+    lead: Lead,
+    answeredAt: Date,
+  ) {
+    await db.lead.update({
+      where: { id: lead.id },
+      data: { lastContactAt: latest(lead.lastContactAt, answeredAt) },
     });
-    if (!sent) return false;
-    await db.instagramMessage.update({
-      where: { id: sent.id },
-      data: { igMessageId: message.id },
+    if (!lead.managerId) return;
+    await this.tasks.completeAutomatedTasks(db, {
+      companyId: lead.companyId,
+      templateKey: 'instagramReply',
+      leadId: lead.id,
+      // Instagram doesn't say who answered; the task was the manager's.
+      actorId: lead.managerId,
     });
-    return true;
   }
 
   private pause() {

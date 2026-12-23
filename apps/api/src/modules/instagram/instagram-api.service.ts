@@ -124,25 +124,6 @@ export class InstagramApiService {
     };
   }
 
-  async sendText(
-    token: string,
-    recipientId: string,
-    text: string,
-  ): Promise<{ messageId: string }> {
-    const body = await this.request(`${API_VERSION}/me/messages`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        recipient: { id: recipientId },
-        message: { text },
-      }),
-    });
-    return { messageId: str(body.message_id) };
-  }
-
   /** Works on a token at least 24 hours old that hasn't expired yet. */
   async refreshToken(
     token: string,
@@ -162,11 +143,10 @@ export class InstagramApiService {
   }
 
   // Errors never carry the URL: it has the token in it.
-  private async request(path: string, init?: RequestInit): Promise<Json> {
+  private async request(path: string): Promise<Json> {
     let response: Response;
     try {
       response = await fetch(`${BASE_URL}/${path}`, {
-        ...init,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
     } catch {

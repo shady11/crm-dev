@@ -13,7 +13,7 @@ const TASK_TEMPLATES = {
   // Made when a lead is created; done once the lead converts.
   firstContactCall: (p: { name: string }) => `Call ${p.name}`,
   // Made instead with a lead from an unanswered Instagram Direct message;
-  // done once someone answers from the CRM or the lead converts.
+  // done once someone answers there or the lead converts.
   instagramReply: (p: { name: string }) => `Reply to ${p.name} on Instagram`,
   // Made at reservation; done once the contract is signed.
   confirmDealDocuments: (p: { dealNumber: string }) =>

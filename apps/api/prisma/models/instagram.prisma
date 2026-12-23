@@ -61,7 +61,6 @@ model InstagramConversation {
   username         String?
 
   lastMessageAt DateTime?
-  // Instagram accepts a reply for 24 hours after this.
   lastInboundAt DateTime?
 
   messages InstagramMessage[]
@@ -85,10 +84,6 @@ model InstagramMessage {
   // Null for a photo, voice message, sticker and the like.
   text        String?
   sentAt      DateTime
-
-  // Set when it was sent from the CRM.
-  sentById String?
-  sentBy   User?   @relation(fields: [sentById], references: [id])
 
   createdAt DateTime @default(now())
 

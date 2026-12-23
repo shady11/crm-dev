@@ -36,8 +36,6 @@ export type InstagramConversation = {
     id: string;
     username: string | null;
     accountUsername: string;
-    connected: boolean;
-    replyUntil: string | null;
     lead: ConversationLead;
     messages: {
         id: string;
@@ -45,7 +43,6 @@ export type InstagramConversation = {
         /** null: a photo, voice message or the like. */
         text: string | null;
         sentAt: string;
-        sentBy: {id: string; fullName: string} | null;
     }[];
 };
 
@@ -75,11 +72,6 @@ export async function getInstagramConversations(params: {page: number; limit: nu
 
 export async function getInstagramConversation(id: string) {
     const response = await api.get<InstagramConversation>(`/instagram/conversations/${id}`);
-    return response.data;
-}
-
-export async function sendInstagramMessage(id: string, text: string) {
-    const response = await api.post<InstagramConversation>(`/instagram/conversations/${id}/messages`, {text});
     return response.data;
 }
 

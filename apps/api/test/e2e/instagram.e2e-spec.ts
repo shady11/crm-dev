@@ -315,51 +315,22 @@ describe('Instagram Direct (e2e)', () => {
       .expect(201);
   });
 
-  it('sends a reply once, however Instagram lists it back', async () => {
-    const { id, lead } = await row('aigul');
-    const send = jest
-      .spyOn(api, 'sendText')
-      .mockResolvedValue({ messageId: 'send-api-id' });
-    await manager
-      .post(`/api/instagram/conversations/${id}/messages`)
-      .send({ text: 'Добрый день! Перезвоню.' })
-      .expect(201);
-    expect(send).toHaveBeenCalledWith(
-      'IGAA-secret',
-      'igsid-aigul',
-      'Добрый день! Перезвоню.',
+  it('counts an answer given in Instagram as contact with the lead', async () => {
+    const { lead } = await row('aigul');
+    const replyTask = () =>
+      prisma.task.findFirstOrThrow({
+        where: { leadId: lead.id, templateKey: 'instagramReply' },
+      });
+    expect((await replyTask()).status).toBe('TODO');
+    expect((await leadOf('aigul')).lastContactAt).toBeNull();
+
+    const answer = write('c-buyer', 'aigul', 'Добрый день! Перезвоню.', true);
+    await sync();
+    expect((await row('aigul')).unanswered).toBe(false);
+    expect((await leadOf('aigul')).lastContactAt).toBe(
+      answer.createdAt.toISOString(),
     );
-    write('c-buyer', 'aigul', 'Добрый день! Перезвоню.', true);
-    await sync();
-    await sync();
-
-    const chat = (
-      await manager.get(`/api/instagram/conversations/${id}`).expect(200)
-    ).body as { messages: { direction: string; sentBy: unknown }[] };
-    const ours = chat.messages.filter((m) => m.direction === 'OUT');
-    expect(ours).toHaveLength(1);
-    expect(ours[0].sentBy).toMatchObject({ id: ALPHA.users.manager.id });
-
-    expect((await leadOf('aigul')).lastContactAt).not.toBeNull();
-    const task = await prisma.task.findFirstOrThrow({
-      where: { leadId: lead.id, templateKey: 'instagramReply' },
-    });
-    expect(task.status).toBe('DONE');
-
-    // Past the 24 hours Instagram allows, and past its length limit.
-    await manager
-      .post(`/api/instagram/conversations/${id}/messages`)
-      .send({ text: 'я'.repeat(501) })
-      .expect(400);
-    await prisma.instagramConversation.update({
-      where: { id },
-      data: { lastInboundAt: new Date(Date.now() - 25 * 3600_000) },
-    });
-    await manager
-      .post(`/api/instagram/conversations/${id}/messages`)
-      .send({ text: 'Ещё актуально?' })
-      .expect(400);
-    expect(send).toHaveBeenCalledTimes(1);
+    expect((await replyTask()).status).toBe('DONE');
   });
 
   it('shows why the sync stopped, and stops reading once disconnected', async () => {

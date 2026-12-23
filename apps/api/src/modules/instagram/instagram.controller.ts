@@ -23,7 +23,6 @@ import {
   CreateInstagramLeadDto,
   InstagramRoutingDto,
   QueryInstagramConversationsDto,
-  SendInstagramMessageDto,
 } from './dto/instagram.dto';
 
 @UseGuards(JwtAuthGuard, CompanyGuard, BranchGuard, PermissionsGuard)
@@ -76,16 +75,6 @@ export class InstagramController {
   @Get('conversations/:id')
   findConversation(@CurrentUser() user: AuthUser, @Param('id') id: string) {
     return this.conversations.findOne(user, id);
-  }
-
-  @RequirePermissions('leads.edit')
-  @Post('conversations/:id/messages')
-  reply(
-    @CurrentUser() user: AuthUser,
-    @Param('id') id: string,
-    @Body() dto: SendInstagramMessageDto,
-  ) {
-    return this.conversations.reply(user, id, dto.text);
   }
 
   // A POST because each call is paid for: nothing should prefetch it.

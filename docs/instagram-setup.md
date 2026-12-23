@@ -44,7 +44,7 @@ If ordinary people's messages don't come through, or the CRM is to serve account
 
 ## Limits
 
-- Instagram allows a reply for 24 hours after the client's last message, up to 1000 bytes (about 500 Cyrillic letters).
+- The CRM only reads Direct. Answer clients in Instagram; the answer appears in the CRM within a minute or two, marks the lead as contacted and closes its "Reply on Instagram" task.
 - Photos and voice messages are shown as "Attachment without text". The agent doesn't look inside them.
 - A lead from Instagram has no phone number until the client writes one. Add it with Edit. A lead can't be turned into a new client without it.
 
