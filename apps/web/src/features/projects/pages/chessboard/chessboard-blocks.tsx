@@ -90,7 +90,7 @@ export function ChessboardBlocks() {
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         <div className="rounded-lg bg-primary p-3">
-                                            <BuildingIcon size={32} strokeWidth={1.25} className="text-white" />
+                                            <BuildingIcon size={32} strokeWidth={1.25} className="text-primary-foreground" />
                                         </div>
                                         <div>
                                             <h3 className="text-lg font-bold">{namedLabel(t, "chessboard.blockLabel", block.name)}</h3>

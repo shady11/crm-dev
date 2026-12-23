@@ -159,7 +159,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 </NavActivePill>
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="border-t border-sidebar-border">
                 <NavUser user={{
                     name: user?.name ?? t("labels.loading"),
                     email: user?.email ?? "",

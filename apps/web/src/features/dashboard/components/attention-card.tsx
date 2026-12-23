@@ -38,8 +38,9 @@ function Section({title, viewAll, children}: {title: string; viewAll?: {to: stri
  * installments, reservations about to lapse and tasks coming due. Every row
  * opens the record it's about. `showOwner` adds whose deal or task it is,
  * for a viewer looking at a whole branch rather than their own work.
+ * `limit` caps each list; a list cut short links to the rest.
  */
-export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwner: boolean}) {
+export function AttentionCard({data, showOwner, limit}: {data: AttentionItems; showOwner: boolean; limit?: number}) {
     const {t} = useTranslation("dashboard");
     const taskTitle = useTaskTitle();
     const {formatCurrency, formatDate} = useCompanyFormatters();
@@ -54,6 +55,7 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
         && expiringDeals.length === 0
         && urgentTasks.length === 0;
 
+    const shown = <T,>(items: T[]) => items.slice(0, limit);
     const owner = (name: string | undefined) => (showOwner && name ? `${name} · ` : "");
 
     return (
@@ -69,12 +71,12 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
                         {pendingApprovals.deals.length > 0 ? (
                             <Section
                                 title={t("attention.approvalsHeading", {count: pendingApprovals.total})}
-                                viewAll={pendingApprovals.total > pendingApprovals.deals.length
+                                viewAll={pendingApprovals.total > shown(pendingApprovals.deals).length
                                     ? {to: paths.deals.attention("discount_pending"), label: t("attention.viewAll")}
                                     : undefined}
                             >
                                 {/* Ones the viewer can decide first; each group stays oldest first. */}
-                                {[...pendingApprovals.deals].sort((x, y) => Number(!!x.aboveYourLimit) - Number(!!y.aboveYourLimit)).map((deal) => {
+                                {[...pendingApprovals.deals].sort((x, y) => Number(!!x.aboveYourLimit) - Number(!!y.aboveYourLimit)).slice(0, limit).map((deal) => {
                                     const waitingDays = deal.reservedAt ? daysSince(deal.reservedAt) : 0;
                                     return (
                                         <Link key={deal.id} to={paths.deals.detail(deal.id)} className={ROW_CLASS}>
@@ -103,7 +105,7 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
                                 title={t("attention.priceChangesHeading", {count: priceChanges.total})}
                                 viewAll={{to: paths.priceChanges, label: t("attention.review")}}
                             >
-                                {priceChanges.requests.map((r) => {
+                                {shown(priceChanges.requests).map((r) => {
                                     const pct = priceChangePercent(r.currentPrice, r.requestedPrice);
                                     return (
                                         <Link key={r.id} to={paths.priceChanges} className={ROW_CLASS}>
@@ -129,7 +131,7 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
                                 })}
                                 viewAll={{to: paths.deals.attention("overdue_payments"), label: t("attention.viewAll")}}
                             >
-                                {overduePayments.deals.map((deal) => (
+                                {shown(overduePayments.deals).map((deal) => (
                                     <Link key={deal.id} to={paths.deals.payments(deal.id)} className={ROW_CLASS}>
                                         <WalletIcon size={16} className="shrink-0 text-destructive" />
                                         <div className="min-w-0 flex-1">
@@ -150,11 +152,11 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
                         {scheduleNeeded.deals.length > 0 ? (
                             <Section
                                 title={t("attention.scheduleNeededHeading", {count: scheduleNeeded.total})}
-                                viewAll={scheduleNeeded.total > scheduleNeeded.deals.length
+                                viewAll={scheduleNeeded.total > shown(scheduleNeeded.deals).length
                                     ? {to: paths.deals.attention("schedule_needed"), label: t("attention.viewAll")}
                                     : undefined}
                             >
-                                {scheduleNeeded.deals.map((deal) => (
+                                {shown(scheduleNeeded.deals).map((deal) => (
                                     <Link key={deal.id} to={paths.deals.payments(deal.id)} className={ROW_CLASS}>
                                         <CalendarRangeIcon size={16} className="shrink-0 text-amber-500" />
                                         <div className="min-w-0 flex-1">
@@ -171,8 +173,13 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
                         ) : null}
 
                         {expiringDeals.length > 0 ? (
-                            <Section title={t("attention.reservationsHeading")}>
-                                {expiringDeals.map((deal) => {
+                            <Section
+                                title={t("attention.reservationsHeading")}
+                                viewAll={expiringDeals.length > shown(expiringDeals).length
+                                    ? {to: paths.deals.byStatus("RESERVED"), label: t("attention.viewAll")}
+                                    : undefined}
+                            >
+                                {shown(expiringDeals).map((deal) => {
                                     const days = daysUntil(deal.reservationExpiresAt);
                                     return (
                                         <Link key={deal.id} to={paths.deals.detail(deal.id)} className={ROW_CLASS}>
@@ -192,11 +199,11 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
                         {overdueFollowUps.leads.length > 0 ? (
                             <Section
                                 title={t("attention.followUpsHeading", {count: overdueFollowUps.total})}
-                                viewAll={overdueFollowUps.total > overdueFollowUps.leads.length
+                                viewAll={overdueFollowUps.total > shown(overdueFollowUps.leads).length
                                     ? {to: paths.overdueFollowUps(), label: t("attention.viewAll")}
                                     : undefined}
                             >
-                                {overdueFollowUps.leads.map((lead) => (
+                                {shown(overdueFollowUps.leads).map((lead) => (
                                     <Link key={lead.id} to={paths.leadDetail(lead.id)} className={ROW_CLASS}>
                                         <PhoneMissedIcon size={16} className="shrink-0 text-destructive" />
                                         <div className="min-w-0 flex-1">
@@ -212,8 +219,13 @@ export function AttentionCard({data, showOwner}: {data: AttentionItems; showOwne
                         ) : null}
 
                         {urgentTasks.length > 0 ? (
-                            <Section title={t("attention.tasksHeading")}>
-                                {urgentTasks.map((task) => {
+                            <Section
+                                title={t("attention.tasksHeading")}
+                                viewAll={urgentTasks.length > shown(urgentTasks).length
+                                    ? {to: paths.tasks.root, label: t("attention.viewAll")}
+                                    : undefined}
+                            >
+                                {shown(urgentTasks).map((task) => {
                                     const days = daysUntil(task.dueDate);
                                     return (
                                         <Link key={task.id} to={paths.tasks.root} className={ROW_CLASS}>

@@ -23,7 +23,7 @@ import { useTranslation } from "react-i18next";
 export const useToast = useToastContext;
 
 export const toast = createToaster({
-  placement: "bottom-end",
+  placement: "top",
   overlap: true,
   max: 3,
 });
@@ -48,7 +48,7 @@ export const Toaster = (props: ToasterProps) => {
         className={cn(
           "w-[calc(100%-var(--viewport-offset-left))] sm:w-(--width)",
           "data-[align=center]:left-[calc(var(--viewport-offset-right)/2)]!",
-          "sm:data-[align=center]:w-full",
+          "sm:data-[align=center]:left-0! sm:data-[align=center]:w-full",
           className
         )}
         style={{ "--width": "356px", ...style } as React.CSSProperties}

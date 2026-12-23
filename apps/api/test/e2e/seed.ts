@@ -15,7 +15,13 @@ import {
 } from '@/generated/prisma/client';
 import { RbacService } from '@/modules/rbac/rbac.service';
 import { DEFAULT_ROLES } from '@/modules/rbac/default-role-permissions';
-import { ALPHA, BETA, PASSWORD, alphaUnit } from './fixtures';
+import {
+  ALPHA,
+  BETA,
+  COMPANY_TIME_ZONE,
+  PASSWORD,
+  alphaUnit,
+} from './fixtures';
 import { e2eDatabaseUrl } from './test-database';
 
 const prisma = new PrismaClient({
@@ -136,7 +142,7 @@ async function main() {
       name: 'Alpha Development',
       currency: 'KGS',
       locale: 'ru-RU',
-      timezone: 'Asia/Bishkek',
+      timezone: COMPANY_TIME_ZONE,
     },
   });
   await seedInventory(
@@ -198,7 +204,7 @@ async function main() {
       name: 'Beta Construction',
       currency: 'USD',
       locale: 'en-US',
-      timezone: 'Asia/Bishkek',
+      timezone: COMPANY_TIME_ZONE,
     },
   });
   await prisma.plan.create({

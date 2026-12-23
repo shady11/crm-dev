@@ -8,9 +8,6 @@
     "year": "Жыл"
   },
   "compare": {
-    "month": "өткөн айдын ушул күндөрүндө {{value}} болгон",
-    "quarter": "өткөн чейректин ушул мезгилинде {{value}} болгон",
-    "year": "өткөн жылдын ушул мезгилинде {{value}} болгон",
     "new": "жаңы",
     "noChange": "өзгөрүүсүз"
   },
@@ -18,8 +15,7 @@
     "contractsSigned": "Кол коюлган келишимдер",
     "salesVolume": "Сатуу көлөмү",
     "cashCollected": "Түшкөн акча",
-    "newLeads": "Жаңы лиддер",
-    "conversion": "{{percent}} бүтүмгө өттү"
+    "newLeads": "Жаңы лиддер"
   },
   "salesTrend": {
     "title": "Акыркы 6 айдагы сатуу жана түшүүлөр",
@@ -80,12 +76,6 @@
     "title": "Жайлардын калдыгы",
     "totalUnits": "Бардык жайлар: {{count}}"
   },
-  "branchComparison": {
-    "title": "Филиалдарды салыштыруу",
-    "dealCountLabel": "Активдүү бүтүмдөр",
-    "revenueLabel": "Киреше",
-    "empty": "Азырынча филиал жок."
-  },
   "dealsByStage": "Баскычтар боюнча бүтүмдөр",
   "funnel": {
     "title": "Конверсия тунели",
@@ -142,26 +132,7 @@
     "daysAgo": "{{count}} күн мурун"
   },
   "teamSnapshot": {
-    "title": "Команда боюнча жыйынтык",
-    "empty": "Сиздин командаңызда азырынча менеджер жок.",
-    "openLeads_one": "{{count}} ачык лид",
-    "openLeads_few": "{{count}} ачык лид",
-    "openLeads_many": "{{count}} ачык лид",
-    "openLeads_other": "{{count}} ачык лид",
-    "activeDeals_one": "{{count}} активдүү бүтүм",
-    "activeDeals_few": "{{count}} активдүү бүтүм",
-    "activeDeals_many": "{{count}} активдүү бүтүм",
-    "activeDeals_other": "{{count}} активдүү бүтүм",
-    "tasksDue_one": "{{count}} мөөнөттүү тапшырма",
-    "tasksDue_few": "{{count}} мөөнөттүү тапшырма",
-    "tasksDue_many": "{{count}} мөөнөттүү тапшырма",
-    "tasksDue_other": "{{count}} мөөнөттүү тапшырма",
-    "noActivity": "Азырынча активдүүлүк жок",
-    "openTeam": "Команданы ачуу",
-    "followUpsOverdue_one": "{{count}} байланыш өткөрүлдү",
-    "followUpsOverdue_few": "{{count}} байланыш өткөрүлдү",
-    "followUpsOverdue_many": "{{count}} байланыш өткөрүлдү",
-    "followUpsOverdue_other": "{{count}} байланыш өткөрүлдү"
+    "noActivity": "Азырынча активдүүлүк жок"
   },
   "myWorkToday": {
     "title": "Менин бүгүнкү ишим",

@@ -3,7 +3,8 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import * as request from 'supertest';
 import { AppModule } from '@/app.module';
 import { configureApp } from '@/app.setup';
-import { PASSWORD } from './fixtures';
+import { todayAsDate } from '@/common/utils/day-bounds.util';
+import { COMPANY_TIME_ZONE, PASSWORD } from './fixtures';
 
 export type E2eApp = NestExpressApplication;
 
@@ -51,7 +52,17 @@ export function as(app: E2eApp, token: string) {
   };
 }
 
-export const today = () => new Date().toISOString().slice(0, 10);
+// The day it is for the seeded companies, not in UTC: the API checks dates
+// against the company's own day, which starts six hours earlier in Bishkek.
+const companyDay = () => todayAsDate(COMPANY_TIME_ZONE);
+
+export const today = () => companyDay().toISOString().slice(0, 10);
+
+export const tomorrow = () => {
+  const day = companyDay();
+  day.setUTCDate(day.getUTCDate() + 1);
+  return day.toISOString().slice(0, 10);
+};
 
 type Agent = ReturnType<typeof as>;
 

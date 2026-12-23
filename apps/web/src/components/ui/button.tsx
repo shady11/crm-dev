@@ -23,11 +23,10 @@ export const buttonVariants = tv({
   variants: {
     variant: {
       default: [
-        "bg-primary bg-linear-to-b from-white/18 to-transparent",
-        "border border-white/10",
-        "shadow-[0_1px_0_0_rgb(255_255_255/0.25)_inset,0_8px_20px_-8px_var(--primary)]",
+        "bg-primary",
+        "border border-transparent",
         "text-primary-foreground",
-        "hover:bg-primary/90 hover:shadow-[0_1px_0_0_rgb(255_255_255/0.25)_inset,0_10px_24px_-8px_var(--primary)]",
+        "hover:bg-primary/90",
         "focus-visible:border-background",
       ],
       outline: [
@@ -38,14 +37,12 @@ export const buttonVariants = tv({
         "dark:hover:bg-white/10",
         "focus-visible:field-focus focus-visible:ring-0",
       ],
-      // Soft red at rest (tinted fill, red text), solid red on hover, so a
-      // delete action reads clearly without shouting from every row.
       destructive: [
-        "bg-destructive/10 dark:bg-destructive/15",
-        "text-destructive dark:text-destructive-foreground",
-        "border border-destructive/15",
-        "hover:bg-destructive hover:text-white hover:border-transparent",
-        "focus-visible:border-background focus-visible:ring-destructive-foreground/32",
+        "bg-destructive",
+        "text-white",
+        "border border-transparent",
+        "hover:bg-destructive/90",
+        "focus-visible:border-background focus-visible:ring-destructive/32",
       ],
       secondary: [
         "bg-secondary",

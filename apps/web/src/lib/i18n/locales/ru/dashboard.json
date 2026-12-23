@@ -8,9 +8,6 @@
     "year": "Год"
   },
   "compare": {
-    "month": "к {{value}} за те же дни прошлого месяца",
-    "quarter": "к {{value}} на ту же дату прошлого квартала",
-    "year": "к {{value}} на ту же дату прошлого года",
     "new": "впервые",
     "noChange": "без изменений"
   },
@@ -18,8 +15,7 @@
     "contractsSigned": "Подписано договоров",
     "salesVolume": "Объём продаж",
     "cashCollected": "Поступления",
-    "newLeads": "Новые лиды",
-    "conversion": "{{percent}} уже со сделкой"
+    "newLeads": "Новые лиды"
   },
   "salesTrend": {
     "title": "Продажи и поступления за 6 месяцев",
@@ -80,12 +76,6 @@
     "title": "Остатки помещений",
     "totalUnits": "Всего помещений: {{count}}"
   },
-  "branchComparison": {
-    "title": "Сравнение филиалов",
-    "dealCountLabel": "Активные сделки",
-    "revenueLabel": "Выручка",
-    "empty": "Пока нет филиалов."
-  },
   "dealsByStage": "Сделки по этапам",
   "funnel": {
     "title": "Воронка конверсии",
@@ -142,26 +132,7 @@
     "daysAgo": "{{count}} дн. назад"
   },
   "teamSnapshot": {
-    "title": "Сводка по команде",
-    "empty": "В вашей команде пока нет менеджеров.",
-    "openLeads_one": "{{count}} открытый лид",
-    "openLeads_few": "{{count}} открытых лида",
-    "openLeads_many": "{{count}} открытых лидов",
-    "openLeads_other": "{{count}} открытых лида",
-    "activeDeals_one": "{{count}} активная сделка",
-    "activeDeals_few": "{{count}} активные сделки",
-    "activeDeals_many": "{{count}} активных сделок",
-    "activeDeals_other": "{{count}} активной сделки",
-    "tasksDue_one": "{{count}} задача к сроку",
-    "tasksDue_few": "{{count}} задачи к сроку",
-    "tasksDue_many": "{{count}} задач к сроку",
-    "tasksDue_other": "{{count}} задачи к сроку",
-    "noActivity": "Пока нет активности",
-    "openTeam": "Открыть команду",
-    "followUpsOverdue_one": "{{count}} пропущенный контакт",
-    "followUpsOverdue_few": "{{count}} пропущенных контакта",
-    "followUpsOverdue_many": "{{count}} пропущенных контактов",
-    "followUpsOverdue_other": "{{count}} пропущенного контакта"
+    "noActivity": "Пока нет активности"
   },
   "myWorkToday": {
     "title": "Моя работа сегодня",

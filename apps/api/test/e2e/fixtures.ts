@@ -12,6 +12,8 @@
 
 export const PASSWORD = 'E2e-Passw0rd';
 
+export const COMPANY_TIME_ZONE = 'Asia/Bishkek';
+
 const id = (n: number) =>
   `00000000-0000-4000-8000-${n.toString().padStart(12, '0')}`;
 

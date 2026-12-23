@@ -45,6 +45,50 @@
     --color-amber-950: #2E1C00;
 }
 
+/* Status colours: the default Tailwind hues are more vivid than the brand
+   green, so these ramps are toned down to its strength. Lightness differs
+   between hues so colour-blind users can still tell them apart. Emerald is the
+   brand green itself (400 = --primary). */
+@theme {
+    --color-emerald-300: #92DBAC;
+    --color-emerald-400: #17B169;
+    --color-emerald-500: #06A35F;
+    --color-emerald-600: #00844C;
+    --color-emerald-700: #016A3B;
+    --color-cyan-300: #8CD5E2;
+    --color-cyan-400: #00ABC0;
+    --color-cyan-500: #059EB1;
+    --color-cyan-600: #057D8C;
+    --color-cyan-700: #006470;
+    --color-blue-300: #99CEFB;
+    --color-blue-400: #449FE6;
+    --color-blue-500: #3693D8;
+    --color-blue-600: #1C74B1;
+    --color-blue-700: #155C8E;
+    --color-indigo-300: #B9C3FF;
+    --color-indigo-400: #5E65C7;
+    --color-indigo-500: #5359BA;
+    --color-indigo-600: #4F55AD;
+    --color-indigo-700: #494F98;
+    --color-violet-300: #D1B9FD;
+    --color-violet-400: #8961C7;
+    --color-violet-500: #7E55BA;
+    --color-violet-600: #7752AE;
+    --color-violet-700: #634591;
+    --color-rose-300: #FFAEB1;
+    --color-rose-400: #D44859;
+    --color-rose-500: #C63A4E;
+    --color-rose-600: #B93C4C;
+    --color-rose-700: #952F3C;
+    --color-orange-300: #FBB594;
+    --color-orange-400: #E57A43;
+    --color-orange-500: #D76D35;
+    --color-orange-600: #AD4F1A;
+    --color-orange-700: #8B3F13;
+    --color-gray-400: #79837D;
+    --color-slate-400: #54615A;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Kerege Som', 'Onest Variable', 'Onest', sans-serif;
@@ -57,6 +101,7 @@
     --color-popover-foreground: var(--popover-foreground);
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+    --text-color-primary: var(--primary-text);
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
     --color-muted: var(--muted);
@@ -81,10 +126,6 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-panel-border: var(--panel-border);
-    --color-glass: var(--glass);
-    --color-glass-strong: var(--glass-strong);
-    --color-glass-border: var(--glass-border);
-    --color-control: var(--control);
 
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
@@ -196,79 +237,63 @@
 :root {
     --spacing: 0.3rem;
     --radius: 0.3rem;
+    /* Space around and between the sidebar, header and content panels. */
+    --layout-gap: calc(var(--spacing) * 4);
 
-    /* App backdrop behind the floating glass panels: a soft wash of the
-       brand blues over a pale base (see the body rule below). */
-    --shell: #ECEFFB;
-    /* Soft colour blobs in the brand blues: strong ones in the corners,
-       two fainter ones mid-page. */
-    --backdrop-image:
-      radial-gradient(circle 34rem at 6% 12%, rgb(74 95 212 / 0.75), transparent 70%),
-      radial-gradient(circle 28rem at 98% 6%, rgb(124 140 232 / 0.95), transparent 70%),
-      radial-gradient(circle 30rem at 24% 100%, rgb(150 165 240 / 0.95), transparent 70%),
-      radial-gradient(circle 34rem at 96% 96%, rgb(58 76 176 / 0.70), transparent 70%),
-      radial-gradient(circle 20rem at 62% 28%, rgb(124 140 232 / 0.55), transparent 70%),
-      radial-gradient(circle 18rem at 38% 60%, rgb(74 95 212 / 0.28), transparent 70%),
-      linear-gradient(160deg, #E4E8FA 0%, #F1F2FB 55%, #E7EAF8 100%);
-
-    /* Frosted-glass surfaces. --glass is the big layout panels (sidebar,
-       header, page), --glass-strong the cards that sit on them. */
-    --glass: rgb(255 255 255 / 0.26);
-    --glass-strong: rgb(255 255 255 / 0.5);
-    --glass-border: rgb(255 255 255 / 0.85);
-    --glass-shadow: 0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 12px 32px -12px rgb(35 42 77 / 0.14), 0 0 0 1px rgb(74 95 212 / 0.06);
-    --control: rgb(255 255 255 / 0.7);
-    /* Form fields: translucent fill, bright top edge, faint outline ring
-       and a soft drop; focus is a 1.5px brand ring with a 4px halo. */
-    --field-bg: rgb(255 255 255 / 0.5);
-    --field-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.35), 0 0 0 1px rgb(35 42 77 / 0.10), 0 2px 6px -3px rgb(35 42 77 / 0.16);
-    --field-focus: inset 0 0 0 1.5px var(--primary), 0 0 0 4px rgb(74 95 212 / 0.12);
+    /* Solid, flat surfaces: the page (--shell), the layout panels on it
+       (sidebar, header, content), and the cards on those. */
+    --shell: oklch(0.968 0.007 277);
+    --panel: oklch(0.986 0.003 277);
+    --panel-border: oklch(0.911 0.012 277);
+    --card-border: oklch(0.911 0.012 277);
+    /* Form fields: a 1px outline; focus is a 1.5px brand ring with a
+       4px halo. */
+    --field-bg: #FFFFFF;
+    --field-shadow: inset 0 0 0 1px oklch(0.850 0.012 277);
+    --field-focus: inset 0 0 0 1.5px var(--primary), 0 0 0 4px rgb(23 177 105 / 0.12);
     --field-invalid: inset 0 0 0 1.5px var(--destructive), 0 0 0 4px color-mix(in oklab, var(--destructive) 12%, transparent);
-    --check-bg: rgb(255 255 255 / 0.58);
-    --check-ring: inset 0 0 0 1.5px rgb(35 42 77 / 0.20);
-    --seg-bg: rgb(74 95 212 / 0.07);
-    --seg-thumb-bg: rgb(255 255 255 / 0.78);
-    --seg-thumb-shadow: inset 0 1px 0 0 rgb(255 255 255 / 1), 0 0 0 1px rgb(255 255 255 / 0.5), 0 6px 16px -8px rgb(35 42 77 / 0.35);
-    /* Cards: a diagonal white wash, brightest top-left, letting the
-       backdrop colour through toward the bottom-right. */
-    --card-fill: linear-gradient(135deg, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.30) 100%);
-    --card-border: rgb(255 255 255 / 0.78);
-    --card-shadow: 0 1px 0 0 rgb(255 255 255 / 0.7) inset, 0 6px 18px -12px rgb(35 42 77 / 0.18);
+    --check-bg: #FFFFFF;
+    --check-ring: inset 0 0 0 1.5px oklch(0.795 0.020 277);
+    --seg-bg: oklch(0.945 0.007 277);
+    --seg-thumb-bg: #FFFFFF;
+    --seg-thumb-shadow: 0 0 0 1px oklch(0.911 0.012 277);
 
     --background: oklch(1 0 0);
-    --foreground: #1A1F3A;
+    --foreground: #13251D;
     --card: oklch(1 0 0);
-    --card-foreground: #1A1F3A;
+    --card-foreground: #13251D;
     --popover: oklch(1.00 0 0);
-    --popover-foreground: #1A1F3A;
-    --primary: #4A5FD4;
-    --primary-foreground: oklch(1.00 0 0);
-    --secondary: rgb(74 95 212 / 0.10);
-    --secondary-foreground: #2A3263;
-    --muted: rgb(74 95 212 / 0.07);
-    --muted-foreground: #6B7194;
-    --accent: rgb(74 95 212 / 0.09);
-    --accent-foreground: #4A5FD4;
+    --popover-foreground: #13251D;
+    --primary: #17B169;
+    --primary-foreground: #FFFFFF;
+    /* The brand green is too light to read as text on a light page, so
+       text-primary uses this deeper shade (see --text-color-primary). */
+    --primary-text: #106A3E;
+    --secondary: rgb(23 177 105 / 0.10);
+    --secondary-foreground: #1D3F2E;
+    --muted: rgb(23 177 105 / 0.07);
+    --muted-foreground: #576F63;
+    --accent: rgb(23 177 105 / 0.09);
+    --accent-foreground: #106A3E;
     --destructive: oklch(0.58 0.22 27.33);
-    --border: rgb(74 95 212 / 0.13);
-    --input: rgb(74 95 212 / 0.18);
-    --ring: #4A5FD4;
-    --chart-1: #4A5FD4;
-    --chart-2: #7C8CE8;
-    --chart-3: #3A4CB0;
-    --chart-4: #B8C0EF;
-    --chart-5: #232A4D;
-    --panel-border: var(--glass-border);
-    /* The sidebar is a glass panel like the rest; the brand shows on the
+    --border: rgb(23 177 105 / 0.13);
+    --input: rgb(23 177 105 / 0.18);
+    --ring: #17B169;
+    --chart-1: #17B169;
+    --chart-2: #147948;
+    --chart-3: #83D9AE;
+    --chart-4: #B7E9CF;
+    --chart-5: #163325;
+    /* The sidebar is a panel like the rest; the brand shows on the
        active item. */
-    --sidebar: var(--glass);
-    --sidebar-foreground: #3C4369;
-    --sidebar-primary: #4A5FD4;
-    --sidebar-primary-foreground: oklch(1 0 0);
-    --sidebar-accent: rgb(74 95 212 / 0.10);
-    --sidebar-accent-foreground: #3A4CB0;
-    --sidebar-border: var(--glass-border);
-    --sidebar-ring: #4A5FD4;
+    --sidebar: var(--panel);
+    --sidebar-foreground: #34483E;
+    --sidebar-primary: #106A3E;
+    --sidebar-primary-foreground: #FFFFFF;
+    --sidebar-accent: rgb(23 177 105 / 0.10);
+    --sidebar-accent-foreground: #106A3E;
+    --sidebar-border: var(--panel-border);
+    --sidebar-ring: #17B169;
 
     --shadow-2xs: 0 1px 3px 0px oklch(0.00 0 0 / 0.05);
     --shadow-xs: 0 1px 3px 0px oklch(0.00 0 0 / 0.05);
@@ -289,61 +314,51 @@
 }
 
 .dark {
-    --shell: #090C1A;
-    --backdrop-image:
-      radial-gradient(60rem 40rem at 0% 0%, rgb(74 95 212 / 0.38), transparent 60%),
-      radial-gradient(50rem 36rem at 100% 10%, rgb(124 140 232 / 0.20), transparent 60%),
-      radial-gradient(56rem 40rem at 60% 110%, rgb(58 76 176 / 0.30), transparent 60%);
+    --shell: oklch(0.204 0.020 280);
+    --panel: oklch(0.249 0.022 280);
+    --panel-border: oklch(0.345 0.022 280);
+    --card-border: oklch(0.382 0.022 280);
+    --field-bg: oklch(0.323 0.022 280);
+    --field-shadow: inset 0 0 0 1px oklch(0.438 0.022 280);
+    --field-focus: inset 0 0 0 1.5px var(--primary), 0 0 0 4px rgb(116 212 164 / 0.16);
+    --check-bg: oklch(0.323 0.022 280);
+    --check-ring: inset 0 0 0 1.5px oklch(0.510 0.022 280);
+    --seg-bg: oklch(0.297 0.022 280);
+    --seg-thumb-bg: oklch(0.401 0.022 280);
+    --seg-thumb-shadow: none;
 
-    --glass: rgb(20 25 52 / 0.55);
-    --glass-strong: rgb(255 255 255 / 0.045);
-    --glass-border: rgb(255 255 255 / 0.09);
-    --glass-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 20px 40px -20px rgb(0 0 0 / 0.6);
-    --control: rgb(255 255 255 / 0.05);
-    --field-bg: rgb(255 255 255 / 0.06);
-    --field-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.22), inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 1px rgb(232 236 250 / 0.09), 0 2px 6px -3px rgb(0 0 0 / 0.3);
-    --field-focus: inset 0 0 0 1.5px var(--primary), 0 0 0 4px rgb(124 140 232 / 0.16);
-    --check-bg: rgb(255 255 255 / 0.12);
-    --check-ring: inset 0 0 0 1.5px rgb(232 236 250 / 0.20);
-    --seg-bg: rgb(255 255 255 / 0.07);
-    --seg-thumb-bg: rgb(255 255 255 / 0.16);
-    --seg-thumb-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.25), 0 0 0 1px rgb(255 255 255 / 0.06), 0 6px 16px -8px rgb(0 0 0 / 0.6);
-    --card-fill: linear-gradient(135deg, rgb(255 255 255 / 0.085) 0%, rgb(255 255 255 / 0.025) 100%);
-    --card-border: rgb(255 255 255 / 0.13);
-    --card-shadow: 0 1px 0 0 rgb(255 255 255 / 0.05) inset;
-
-    --background: #11152B;
-    --foreground: #E9EBF7;
-    --card: #151A35;
-    --card-foreground: #E9EBF7;
-    --popover: #151A35;
-    --popover-foreground: #E9EBF7;
-    --primary: #7C8CE8;
-    --primary-foreground: #0E1226;
+    --background: oklch(0.249 0.022 280);
+    --foreground: #E8F5EE;
+    --card: oklch(0.280 0.022 280);
+    --card-foreground: #E8F5EE;
+    --popover: oklch(0.280 0.022 280);
+    --popover-foreground: #E8F5EE;
+    --primary: #17B169;
+    --primary-foreground: #FFFFFF;
+    --primary-text: #17B169;
     --secondary: rgb(255 255 255 / 0.07);
-    --secondary-foreground: #E9EBF7;
+    --secondary-foreground: #E8F5EE;
     --muted: rgb(255 255 255 / 0.05);
-    --muted-foreground: #9AA0C3;
-    --accent: rgb(124 140 232 / 0.14);
-    --accent-foreground: #E9EBF7;
+    --muted-foreground: #98B2A5;
+    --accent: rgb(116 212 164 / 0.14);
+    --accent-foreground: #E8F5EE;
     --destructive: oklch(0.64 0.21 25.33);
     --border: rgb(255 255 255 / 0.09);
     --input: rgb(255 255 255 / 0.12);
-    --ring: #7C8CE8;
-    --chart-1: #7C8CE8;
-    --chart-2: #4A5FD4;
-    --chart-3: #B8C0EF;
-    --chart-4: #3A4CB0;
-    --chart-5: #DCE0F7;
-    --panel-border: var(--glass-border);
-    --sidebar: var(--glass);
-    --sidebar-foreground: #C9CDE6;
-    --sidebar-primary: #7C8CE8;
-    --sidebar-primary-foreground: #0E1226;
+    --ring: #17B169;
+    --chart-1: #17B169;
+    --chart-2: #A9E7C7;
+    --chart-3: #147948;
+    --chart-4: #83D9AE;
+    --chart-5: #DEF4E9;
+    --sidebar: var(--panel);
+    --sidebar-foreground: #C7DBD0;
+    --sidebar-primary: #17B169;
+    --sidebar-primary-foreground: #FFFFFF;
     --sidebar-accent: rgb(255 255 255 / 0.08);
     --sidebar-accent-foreground: #FFFFFF;
-    --sidebar-border: var(--glass-border);
-    --sidebar-ring: #7C8CE8;
+    --sidebar-border: var(--panel-border);
+    --sidebar-ring: #17B169;
 
     --shadow-2xs: 0 1px 3px 0px oklch(0.00 0 0 / 0.05);
     --shadow-xs: 0 1px 3px 0px oklch(0.00 0 0 / 0.05);
@@ -372,8 +387,6 @@
   body {
     @apply text-foreground;
     background-color: var(--shell);
-    background-image: var(--backdrop-image);
-    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     }
   h1, h2, h3 {
@@ -384,22 +397,17 @@
     }
 }
 
-/* Frosted panel: translucent fill, hairline light border, soft drop. */
-@utility glass-panel {
-    background-color: var(--glass);
-    border: 1px solid var(--glass-border);
-    box-shadow: var(--glass-shadow);
-    backdrop-filter: blur(24px) saturate(170%);
-    -webkit-backdrop-filter: blur(24px) saturate(170%);
+/* Layout panel and card surfaces. isolate keeps the sliding pills inside
+   them (-z-1) above the surface's own fill. */
+@utility panel-surface {
+    background-color: var(--panel);
+    border: 1px solid var(--panel-border);
+    isolation: isolate;
 }
-
-/* Card surface: see --card-fill. */
-@utility glass-card {
-    background-image: var(--card-fill);
+@utility card-surface {
+    background-color: var(--card);
     border-color: var(--card-border);
-    box-shadow: var(--card-shadow);
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    isolation: isolate;
 }
 
 /* Form field surface and states (see --field-*). */
@@ -423,46 +431,29 @@
 /* Segmented control track and its sliding thumb. */
 @utility seg-surface {
     background-color: var(--seg-bg);
-    box-shadow: var(--field-shadow);
+    isolation: isolate;
 }
 @utility seg-thumb {
     background-color: var(--seg-thumb-bg);
     box-shadow: var(--seg-thumb-shadow);
 }
 
-/* A table set flush in a frosted card, as in the reference design. */
+/* A table set flush in a card. */
 @utility table-card {
-    background-image: var(--card-fill);
+    background-color: var(--card);
     border: 1px solid var(--card-border);
-    box-shadow: var(--card-shadow);
     border-radius: 9px;
     overflow: hidden;
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    isolation: isolate;
 }
 
-/* Coloured icon tile (pair with a bg-* colour), as in the reference
-   design: flat fill, white top edge, and a glow in the tile's own colour
-   underneath (the ::after copies the background). Light icon on light
+/* Coloured icon tile (pair with a bg-* colour). Light icon on light
    themes, dark icon on the dark theme. */
 @utility icon-tile {
-    position: relative;
     color: white;
     border-radius: 6px;
-    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.4);
-    &::after {
-        content: "";
-        position: absolute;
-        inset: 45% 18% -6px;
-        z-index: -1;
-        border-radius: inherit;
-        background-color: inherit;
-        filter: blur(7px);
-        opacity: 0.85;
-        pointer-events: none;
-    }
     &:where(.dark *) {
-        color: #0E1226;
+        color: #072113;
     }
 }
 
