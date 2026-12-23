@@ -28,7 +28,7 @@ Meta moves and renames these pages now and then; look for the same words nearby.
 
 ## 4. Connect it in the CRM
 
-Company settings, **Instagram**: paste the token. The branch decides whose inbox the messages are in (company-wide roles see every one); the manager is suggested in the form of a new lead. The CRM encrypts the token and renews it before its 60 days run out.
+Company settings, **Integrations**, **Instagram**: paste the token. The branch decides whose inbox the messages are in (company-wide roles see every one); the manager is suggested in the form of a new lead. The CRM encrypts the token and renews it before its 60 days run out.
 
 The encryption key is derived from `JWT_SECRET`. After changing that secret, connect the account again.
 

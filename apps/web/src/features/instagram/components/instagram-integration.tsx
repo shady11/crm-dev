@@ -4,7 +4,9 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {TriangleAlert} from "lucide-react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
+import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
+import {Collapsible, CollapsibleContent, CollapsibleIndicator, CollapsibleTrigger} from "@/components/ui/collapsible.tsx";
 import {
     Dialog,
     DialogClose,
@@ -19,7 +21,6 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/c
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {PageError} from "@/components/shared/page-query-state.tsx";
-import {SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {useCan} from "@/features/auth/hooks/use-can.ts";
 import {useBranchesFilter} from "@/features/branches/hooks/use-branches-filter.ts";
 import {useManagers} from "@/features/users/hooks/use-managers.ts";
@@ -37,18 +38,61 @@ import {formatDate} from "@/utils/date-formatter.ts";
 const ACCOUNTS_KEY = ["instagram", "accounts"];
 const NOBODY = "none";
 
-export function InstagramSettingsSection() {
+/** Instagram in the list of integrations; opens to its accounts. */
+export function InstagramIntegration() {
     const {t} = useTranslation("instagram");
-    const canEdit = useCan()("company_settings.edit");
     const query = useQuery({queryKey: ACCOUNTS_KEY, queryFn: getInstagramAccounts});
 
-    if (query.isLoading) return <Spinner className="mx-auto my-10 size-5" />;
-    if (!query.data) return <PageError onRetry={() => void query.refetch()} />;
-    const {accounts, agentConfigured} = query.data;
+    return (
+        <Collapsible className="rounded-lg border">
+            <CollapsibleTrigger className="flex w-full items-start gap-3 p-4 text-left">
+                <InstagramIcon />
+                <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{t("settings.title")}</span>
+                        {query.data && <StatusBadge accounts={query.data.accounts} />}
+                    </span>
+                    <span className="block text-sm text-muted-foreground">{t("settings.description")}</span>
+                </span>
+                <CollapsibleIndicator className="text-muted-foreground [&_svg]:size-5" />
+            </CollapsibleTrigger>
+            <CollapsibleContent className="space-y-5 border-t p-4">
+                {query.isLoading ? (
+                    <Spinner className="mx-auto my-10 size-5" />
+                ) : !query.data ? (
+                    <PageError onRetry={() => void query.refetch()} />
+                ) : (
+                    <Accounts {...query.data} />
+                )}
+            </CollapsibleContent>
+        </Collapsible>
+    );
+}
+
+function StatusBadge({accounts}: {accounts: InstagramAccount[]}) {
+    const {t} = useTranslation("settings");
+    if (accounts.length === 0) return <Badge variant="secondary">{t("integrations.notConnected")}</Badge>;
+    if (accounts.some((account) => account.lastError)) return <Badge variant="destructive">{t("integrations.needsAttention")}</Badge>;
+    return <Badge variant="success">{t("integrations.connected")}</Badge>;
+}
+
+/** lucide-react has no brand icons. */
+function InstagramIcon() {
+    return (
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="mt-0.5 size-5 shrink-0">
+            <rect x="2" y="2" width="20" height="20" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <path d="M17.5 6.5h.01" />
+        </svg>
+    );
+}
+
+function Accounts({accounts, agentConfigured}: {accounts: InstagramAccount[]; agentConfigured: boolean}) {
+    const {t} = useTranslation("instagram");
+    const canEdit = useCan()("company_settings.edit");
 
     return (
-        <div className="space-y-5">
-            <SettingsSectionHeader title={t("settings.title")} description={t("settings.description")} />
+        <>
             {agentConfigured ? (
                 <p className="text-sm text-muted-foreground">{t("settings.agentOn")}</p>
             ) : (
@@ -62,7 +106,7 @@ export function InstagramSettingsSection() {
                 <AccountCard key={account.id} account={account} canEdit={canEdit} />
             ))}
             {canEdit && <ConnectForm hasAccounts={accounts.length > 0} />}
-        </div>
+        </>
     );
 }
 

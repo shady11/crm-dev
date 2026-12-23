@@ -16,6 +16,15 @@
     "updateErrorTitle": "Тууралоолорду сактоо мүмкүн болбоду",
     "updateErrorDescription": "Бир нерсе туура эмес болду. Кайра аракет кылыңыз."
   },
+  "integrations": {
+    "title": "Интеграциялар",
+    "description": "CRM'ге туташтырса боло турган кызматтар.",
+    "connected": "Туташкан",
+    "notConnected": "Туташкан эмес",
+    "needsAttention": "Көңүл буруу керек",
+    "comingSoon": "Жакында",
+    "whatsappDescription": "Кардарлар менен WhatsApp жазышуулары түз CRM'де."
+  },
   "profile": {
     "page": {
       "heading": "Менин профилим",
