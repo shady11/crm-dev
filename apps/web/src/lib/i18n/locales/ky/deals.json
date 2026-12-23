@@ -41,6 +41,7 @@
     "attention": {
       "discount_pending": "Арзандатуу макулдатууда",
       "overdue_payments": "Мөөнөтү өткөн төлөмдөр",
+      "expiring_reservations": "Бүтүп жаткан брондор",
       "schedule_needed": "Төлөм графиги керек"
     }
   },

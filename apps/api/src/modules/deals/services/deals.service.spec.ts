@@ -2150,6 +2150,22 @@ describe('DealsService', () => {
       ]);
     });
 
+    it('narrows findAll to reservations that run out within three days', async () => {
+      const { service, prisma } = buildBase();
+      await service.findAll(managerUser, {
+        attention: 'expiring_reservations',
+      });
+
+      const [filter] = prisma.deal.findMany.mock.calls[0][0].where.AND;
+      expect(filter).toMatchObject({
+        deletedAt: null,
+        status: DealStatus.RESERVED,
+      });
+      const daysAhead =
+        (filter.reservationExpiresAt.lte.getTime() - Date.now()) / 86_400_000;
+      expect(daysAhead).toBeCloseTo(3, 2);
+    });
+
     it('adds what is overdue on each listed deal, and null where nothing is', async () => {
       const { service, prisma } = buildBase();
       prisma.deal.findMany.mockResolvedValue([

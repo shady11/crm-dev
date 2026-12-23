@@ -481,6 +481,9 @@ describe('DashboardOverviewService', () => {
           _count: { _all: 2 },
         },
       ]);
+      prisma.deal.count.mockImplementation(({ where }: any) =>
+        Promise.resolve(where.paymentSchedules?.some ? 4 : 0),
+      );
       prisma.paymentSchedule.aggregate.mockResolvedValue({
         _sum: { amount: 90000, paidAmount: 5000 },
         _count: { _all: 6 },
@@ -504,6 +507,7 @@ describe('DashboardOverviewService', () => {
 
       expect(result.overduePayments).toEqual({
         installments: 6,
+        dealsTotal: 4,
         amount: 85000,
         deals: [
           expect.objectContaining({

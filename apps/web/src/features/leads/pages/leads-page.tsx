@@ -15,11 +15,16 @@ import {ReserveForClientDialog} from "@/features/deals/components/reserve-for-cl
 import {MoveToBranchDialog} from "@/features/branches/components/move-to-branch-dialog.tsx";
 import {ReassignManagerDialog} from "@/features/users/components/reassign-manager-dialog.tsx";
 import {useLeadsList} from "@/features/leads/hooks/use-leads-list.ts";
+import {useFilterLinkKey} from "@/hooks/use-filter-link-key.ts";
 import {useTranslation} from "react-i18next";
 import {paths} from "@/routes/paths.ts";
 import {useCan} from "@/features/auth/hooks/use-can.ts";
 
 export function LeadsPage() {
+    return <LeadsList key={useFilterLinkKey(["status", "managerId"])} />;
+}
+
+function LeadsList() {
     const { t } = useTranslation("leads");
     const can = useCan();
     const {

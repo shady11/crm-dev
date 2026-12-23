@@ -50,7 +50,7 @@ export type AttentionItems = {
     /** Those of them due before today. */
     overdueTasksTotal: number;
     pendingApprovals: { total: number; deals: AttentionApproval[] };
-    overduePayments: { installments: number; amount: number; deals: AttentionOverdueDeal[] };
+    overduePayments: { installments: number; dealsTotal: number; amount: number; deals: AttentionOverdueDeal[] };
     /** SH-2: list-price changes waiting on this viewer (approvers only). */
     pendingPriceChanges?: { total: number; requests: AttentionPriceChange[] };
     /** Open leads whose next contact was due on an earlier day (SH-6). */
@@ -83,7 +83,7 @@ export const EMPTY_ATTENTION_ITEMS: AttentionItems = {
     urgentTasksTotal: 0,
     overdueTasksTotal: 0,
     pendingApprovals: { total: 0, deals: [] },
-    overduePayments: { installments: 0, amount: 0, deals: [] },
+    overduePayments: { installments: 0, dealsTotal: 0, amount: 0, deals: [] },
     pendingPriceChanges: { total: 0, requests: [] },
     overdueFollowUps: { total: 0, leads: [] },
     scheduleNeeded: { total: 0, deals: [] },

@@ -21,13 +21,14 @@ describe("islandItems", () => {
             expiringDealsTotal: 1,
             overduePayments: {
                 installments: 7,
+                dealsTotal: 1,
                 amount: 900,
                 deals: [{...deal(2), manager: null, installments: 7, amount: 900, oldestDueDate: "2026-11-23"}],
             },
         });
 
         expect(items.map((i) => i.key)).toEqual(["overduePayments", "reservations"]);
-        expect(items[0]).toMatchObject({count: 7, amount: 900});
+        expect(items[0]).toMatchObject({count: 7, amount: 900, deals: 1});
     });
 
     it("counts everything, not just the first few the API sends", () => {
@@ -37,11 +38,23 @@ describe("islandItems", () => {
     });
 });
 
+describe("islandItems links", () => {
+    const data = {...EMPTY_ATTENTION_ITEMS, expiringDealsTotal: 1, overdueFollowUps: {total: 1, leads: []}};
+
+    it("opens only the viewer's own records when the numbers are their own", () => {
+        expect(islandItems(data, "u1").map((i) => i.to)).toEqual([
+            "/deals?attention=expiring_reservations&managerId=u1",
+            "/leads?status=FOLLOW_UP_OVERDUE&managerId=u1",
+        ]);
+        expect(islandItems(data)[0].to).toBe("/deals?attention=expiring_reservations");
+    });
+});
+
 describe("pillItems", () => {
     it("always has the tasks, before the three most urgent kinds", () => {
         const items = islandItems({
             ...EMPTY_ATTENTION_ITEMS,
-            overduePayments: {installments: 2, amount: 10, deals: []},
+            overduePayments: {installments: 2, dealsTotal: 1, amount: 10, deals: []},
             expiringDealsTotal: 1,
             overdueFollowUps: {total: 1, leads: []},
             pendingApprovals: {total: 1, deals: []},

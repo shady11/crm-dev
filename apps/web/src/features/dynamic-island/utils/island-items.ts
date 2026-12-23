@@ -21,6 +21,8 @@ export type IslandItem = {
     first?: string;
     /** The whole sum, shown instead of the first one. */
     amount?: number;
+    /** With the sum: how many deals its link opens, as the count is of payments. */
+    deals?: number;
 };
 
 const dealName = (deal?: {dealNumber: string; client: {fullName: string}}) =>
@@ -28,9 +30,10 @@ const dealName = (deal?: {dealNumber: string; client: {fullName: string}}) =>
 
 /**
  * What the island lists, most urgent first; anything empty is left out. Each
- * link opens the list behind its number.
+ * link opens the list behind its number: for someone whose numbers are only
+ * their own (`ownId`), only their own part of it, as the lists show the branch.
  */
-export function islandItems(data: AttentionItems): IslandItem[] {
+export function islandItems(data: AttentionItems, ownId?: string): IslandItem[] {
     const {overduePayments, expiringDeals, overdueFollowUps, pendingApprovals, pendingPriceChanges, scheduleNeeded} = data;
     const priceChange = pendingPriceChanges?.requests[0];
 
@@ -39,28 +42,29 @@ export function islandItems(data: AttentionItems): IslandItem[] {
             key: "overduePayments",
             feature: "deals",
             count: overduePayments.installments,
-            to: paths.deals.attention("overdue_payments"),
+            to: paths.deals.attention("overdue_payments", ownId),
             amount: overduePayments.amount,
+            deals: overduePayments.dealsTotal,
         },
         {
             key: "reservations",
             feature: "deals",
             count: data.expiringDealsTotal,
-            to: paths.deals.byStatus("RESERVED"),
+            to: paths.deals.attention("expiring_reservations", ownId),
             first: dealName(expiringDeals[0]),
         },
         {
             key: "followUps",
             feature: "leads",
             count: overdueFollowUps.total,
-            to: paths.overdueFollowUps(),
+            to: paths.overdueFollowUps(ownId),
             first: overdueFollowUps.leads[0]?.fullName,
         },
         {
             key: "discounts",
             feature: "deals",
             count: pendingApprovals.total,
-            to: paths.deals.attention("discount_pending"),
+            to: paths.deals.attention("discount_pending", ownId),
             first: dealName(pendingApprovals.deals[0]),
         },
         {
@@ -74,7 +78,7 @@ export function islandItems(data: AttentionItems): IslandItem[] {
             key: "schedules",
             feature: "deals",
             count: scheduleNeeded?.total ?? 0,
-            to: paths.deals.attention("schedule_needed"),
+            to: paths.deals.attention("schedule_needed", ownId),
             first: dealName(scheduleNeeded?.deals[0]),
         },
         {

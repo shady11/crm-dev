@@ -1,6 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
-  DealStatus,
   Prisma,
   TaskStatus,
   UnitPriceRequestStatus,
@@ -217,8 +216,7 @@ export class DashboardOverviewService {
     };
     const expiringWhere: Prisma.DealWhereInput = {
       ...dealScope,
-      status: DealStatus.RESERVED,
-      reservationExpiresAt: { lte: in3Days },
+      ...dealAttentionWhere('expiring_reservations'),
     };
     const taskWhere: Prisma.TaskWhereInput = {
       companyId,
@@ -248,6 +246,7 @@ export class DashboardOverviewService {
       pendingTotal,
       overdueByDeal,
       overdueTotals,
+      overdueDealsTotal,
     ] = await Promise.all([
       this.prisma.deal.findMany({
         where: expiringWhere,
@@ -311,6 +310,9 @@ export class DashboardOverviewService {
         where: overdueWhere,
         _sum: { amount: true, paidAmount: true },
         _count: { _all: true },
+      }),
+      this.prisma.deal.count({
+        where: { ...dealScope, ...dealAttentionWhere('overdue_payments') },
       }),
     ]);
 
@@ -399,6 +401,7 @@ export class DashboardOverviewService {
 
     const overduePayments = {
       installments: overdueTotals._count._all,
+      dealsTotal: overdueDealsTotal,
       amount: remaining(overdueTotals._sum),
       deals: overdueByDeal.flatMap((row) => {
         const deal = overdueDeals.find((d) => d.id === row.dealId);

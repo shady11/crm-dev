@@ -98,7 +98,9 @@ export function DynamicIsland() {
 
     if (!data) return null;
 
-    const items = islandItems(data).filter((item) => canAccess(user, item.feature));
+    // The API counts only their own work for whoever has a dashboard of their own.
+    const ownId = hasPermission(user, "dashboard.my_performance") ? user?.id : undefined;
+    const items = islandItems(data, ownId).filter((item) => canAccess(user, item.feature));
     const matters = items.filter((item) => item.key !== "tasks");
     const top = items[0];
     const TopIcon = top ? VISUALS[top.key].icon : CheckCircleIcon;
@@ -275,7 +277,9 @@ export function DynamicIsland() {
                                 <p className="px-2 py-1.5 text-sm text-white/65">{t("attention.empty")}</p>
                             ) : matters.map((item) => {
                                 const {icon: ItemIcon, bg} = VISUALS[item.key];
-                                const detail = item.amount ? formatCurrency(item.amount) : item.first;
+                                const detail = item.amount
+                                    ? t("island.amountOnDeals", {amount: formatCurrency(item.amount), count: item.deals ?? 0})
+                                    : item.first;
 
                                 return (
                                     <Link key={item.key} to={item.to} onClick={() => show("closed")} className={ROW_CLASS}>
