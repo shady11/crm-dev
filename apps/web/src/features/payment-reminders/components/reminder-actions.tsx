@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Copy, MessageCircle, Phone} from "lucide-react";
+import {WhatsappLogoIcon, CopyIcon, PhoneIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
@@ -74,18 +74,18 @@ export function ReminderActions({reminder: initial, compact}: Props) {
                             rel="noreferrer"
                             onClick={() => mark.mutate("WHATSAPP")}
                         >
-                            <MessageCircle className="size-4" />
+                            <WhatsappLogoIcon className="size-4" />
                             {t("actions.whatsapp")}
                         </a>
                     </Button>
                     <Button size="sm" variant="outline" asChild>
                         <a href={phoneLink(client.phone)} onClick={() => mark.mutate("PHONE_CALL")}>
-                            <Phone className="size-4" />
+                            <PhoneIcon className="size-4" />
                             {t("actions.call")}
                         </a>
                     </Button>
                     <Button size="sm" variant="ghost" disabled={mark.isPending} onClick={() => void copy()}>
-                        <Copy className="size-4" />
+                        <CopyIcon className="size-4" />
                         {t("actions.copy")}
                     </Button>
                 </div>

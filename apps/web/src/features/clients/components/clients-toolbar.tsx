@@ -1,4 +1,4 @@
-import {Plus, Search} from "lucide-react";
+import {MagnifyingGlassIcon, PlusIcon} from "@phosphor-icons/react";
 import {createListCollection} from "@ark-ui/react";
 import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
@@ -57,7 +57,7 @@ export function ClientsToolbar({
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
                 <InputGroupAddon>
-                    <Search className="size-4" />
+                    <MagnifyingGlassIcon className="size-4" />
                 </InputGroupAddon>
             </InputGroup>
 
@@ -85,7 +85,7 @@ export function ClientsToolbar({
 
                 {onAddClient && (
                     <Button onClick={onAddClient}>
-                        <Plus className="size-3" />
+                        <PlusIcon className="size-3" />
                         {t("toolbar.addClient")}
                     </Button>
                 )}

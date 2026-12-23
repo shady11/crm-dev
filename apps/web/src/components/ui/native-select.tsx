@@ -2,7 +2,7 @@
 
 import { ark } from "@ark-ui/react/factory";
 import { Field as ArkField } from "@ark-ui/react/field";
-import { ChevronsUpDownIcon } from "lucide-react";
+import {CaretUpDownIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";
@@ -65,7 +65,7 @@ export const NativeSelect = (props: NativeSelectProps) => {
         data-slot="native-select"
         {...rest}
       />
-      <ChevronsUpDownIcon
+      <CaretUpDownIcon
         aria-hidden="true"
         className={cn("absolute inset-e-2.5 top-1/2 -translate-y-1/2")}
         data-slot="native-select-icon"

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import {Building2, Plus} from "lucide-react";
+import {BuildingsIcon, PlusIcon} from "@phosphor-icons/react";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
@@ -111,7 +111,7 @@ export function ProjectStructure() {
                     <ImportUnitsButton projectId={projectId!} />
                     {canCreateBlock && (
                         <Button onClick={() => setOpen(true)}>
-                            <Plus /> {t("actions.addBlock", { ns: "blocks" })}</Button>
+                            <PlusIcon /> {t("actions.addBlock", { ns: "blocks" })}</Button>
                     )}
                 </div>
             </div>
@@ -130,7 +130,7 @@ export function ProjectStructure() {
                     <Empty>
                         <EmptyHeader>
                             <EmptyMedia variant="icon">
-                                <Building2 strokeWidth={1.25}/>
+                                <BuildingsIcon weight="light"/>
                             </EmptyMedia>
                             <EmptyTitle>{t("structure.emptyTitle")}</EmptyTitle>
                             <EmptyDescription>
@@ -140,7 +140,7 @@ export function ProjectStructure() {
                         </EmptyHeader>
                         <EmptyContent className="flex-row justify-center gap-2">
                             <Button size="sm" onClick={() => setOpen(true)}>
-                                <Plus className="size-3" /> {t("actions.addBlock", { ns: "blocks" })}</Button>
+                                <PlusIcon className="size-3" /> {t("actions.addBlock", { ns: "blocks" })}</Button>
                         </EmptyContent>
                     </Empty>
                 )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { ark } from "@ark-ui/react/factory";
-import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
+import {CaretRightIcon, DotsThreeIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
@@ -97,7 +97,7 @@ export const BreadcrumbSeparator = (
       role="presentation"
       {...rest}
     >
-      {children ?? <ChevronRightIcon />}
+      {children ?? <CaretRightIcon />}
     </ark.li>
   );
 };
@@ -111,6 +111,6 @@ export const BreadcrumbEllipsis = (
     role="presentation"
     {...props}
   >
-    <MoreHorizontalIcon className="size-4" />
+    <DotsThreeIcon className="size-4" />
   </ark.span>
 );

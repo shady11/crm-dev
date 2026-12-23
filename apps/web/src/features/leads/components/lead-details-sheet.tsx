@@ -1,4 +1,12 @@
-import {ArrowLeftRight, EllipsisVerticalIcon, LayoutGridIcon, Pen, Repeat, Trash2, UserPlusIcon} from "lucide-react";
+import {
+    ArrowsLeftRightIcon,
+    DotsThreeVerticalIcon,
+    GridFourIcon,
+    PencilSimpleIcon,
+    RepeatIcon,
+    TrashIcon,
+    UserPlusIcon,
+} from "@phosphor-icons/react";
 import {Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
@@ -97,25 +105,25 @@ export function LeadDetailsSheet({
                     <Menu positioning={{placement: "top-start"}}>
                         <MenuTrigger asChild>
                             <Button variant="outline" size="icon-md" aria-label={t("common:actions.moreActions")} title={t("common:actions.moreActions")}>
-                                <EllipsisVerticalIcon className="size-4" />
+                                <DotsThreeVerticalIcon className="size-4" />
                             </Button>
                         </MenuTrigger>
                         <MenuContent className="min-w-52">
                             {canEdit && (
                                 <MenuItem value="edit" onClick={onEdit}>
-                                    <Pen />
+                                    <PencilSimpleIcon />
                                     {t("detailsSheet.edit")}
                                 </MenuItem>
                             )}
                             {canReassign && (
                                 <MenuItem value="reassign" onClick={onRequestReassign}>
-                                    <Repeat />
+                                    <RepeatIcon />
                                     {t("detailsSheet.reassign.action")}
                                 </MenuItem>
                             )}
                             {canTransferBranch && (
                                 <MenuItem value="transfer-branch" onClick={onRequestTransferBranch}>
-                                    <ArrowLeftRight />
+                                    <ArrowsLeftRightIcon />
                                     {t("detailsSheet.transferBranch.action")}
                                 </MenuItem>
                             )}
@@ -123,7 +131,7 @@ export function LeadDetailsSheet({
                                 <>
                                     <MenuSeparator />
                                     <MenuItem value="delete" variant="destructive" onClick={onRequestDelete}>
-                                        <Trash2 />
+                                        <TrashIcon />
                                         {t("common:actions.delete")}
                                     </MenuItem>
                                 </>
@@ -139,7 +147,7 @@ export function LeadDetailsSheet({
                     )}
                     {lead.client && onRequestReserve && canReserve && (
                         <Button onClick={onRequestReserve}>
-                            <LayoutGridIcon className="size-4" />
+                            <GridFourIcon className="size-4" />
                             {t("reserveUnit")}
                         </Button>
                     )}

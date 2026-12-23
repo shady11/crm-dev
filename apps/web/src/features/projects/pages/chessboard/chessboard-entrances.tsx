@@ -1,6 +1,6 @@
 import {Navigate, useLocation, useNavigate, useParams} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
-import {ArrowLeftIcon, Building2Icon, ChevronDownIcon, DoorOpenIcon, Loader2Icon} from "lucide-react";
+import {ArrowLeftIcon, BuildingsIcon, CaretDownIcon, CircleNotchIcon, DoorOpenIcon} from "@phosphor-icons/react";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import type {Block} from "@/features/blocks/types/block.types.ts";
@@ -28,7 +28,7 @@ export function ChessboardEntrances() {
     if (chessboardQuery.isLoading) {
         return (
             <div className="flex h-96 items-center justify-center">
-                <Loader2Icon className="h-8 w-8 animate-spin text-primary" />
+                <CircleNotchIcon className="h-8 w-8 animate-spin text-primary" />
             </div>
         );
     }
@@ -40,7 +40,7 @@ export function ChessboardEntrances() {
         return (
             <div className="flex h-96 items-center justify-center text-muted-foreground">
                 <div className="text-center">
-                    <Building2Icon className="mx-auto h-12 w-12 mb-4" />
+                    <BuildingsIcon className="mx-auto h-12 w-12 mb-4" />
                     <p className="text-lg font-medium">{t("chessboard.blockNotFound")}</p>
                 </div>
             </div>
@@ -69,7 +69,7 @@ export function ChessboardEntrances() {
                             <MenuTrigger asChild>
                                 <Button variant="outline" size="sm" className="flex gap-3 font-medium">
                                     {namedLabel(t, "chessboard.blockLabel", block.name)}
-                                    <ChevronDownIcon className="size-3" />
+                                    <CaretDownIcon className="size-3" />
                                 </Button>
                             </MenuTrigger>
                             <MenuContent>
@@ -99,7 +99,7 @@ export function ChessboardEntrances() {
                             <CardContent>
                                 <div className="flex items-center gap-3">
                                     <div className="rounded-lg bg-muted p-2.5">
-                                        <DoorOpenIcon size={32} strokeWidth={1.25} className="text-primary"/>
+                                        <DoorOpenIcon size={32} weight="light" className="text-primary"/>
                                     </div>
                                     <div>
                                         <h3 className="font-medium">{namedLabel(t, "chessboard.entranceLabel", entrance.name)}</h3>

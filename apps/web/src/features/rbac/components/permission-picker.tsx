@@ -1,6 +1,6 @@
 import {useMemo} from "react";
 import {useTranslation} from "react-i18next";
-import {Check} from "lucide-react";
+import {CheckIcon} from "@phosphor-icons/react";
 import {cn} from "@/lib/utils";
 import type {Permission} from "../types/rbac.types";
 
@@ -82,7 +82,7 @@ export function PermissionPicker({
                                             : "border-input text-muted-foreground hover:bg-accent",
                                     )}
                                 >
-                                    {isSelected && <Check className="size-3 shrink-0" />}
+                                    {isSelected && <CheckIcon className="size-3 shrink-0" />}
                                     {text.label}
                                 </button>
                             );

@@ -1,5 +1,5 @@
 import type {DateValue} from "@ark-ui/react";
-import {CalendarIcon} from "lucide-react";
+import {CalendarBlankIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button";
 import {DatePicker, DatePickerContent, DatePickerTrigger} from "@/components/ui/date-picker.tsx";
@@ -32,7 +32,7 @@ export function DealDatePicker({ value, onValueChange, min, max }: DealDatePicke
             <DatePickerTrigger asChild>
                 <Button className="w-full flex justify-between" variant="outline">
                     {formatDate(value[0].toString(), i18n.language).date}
-                    <CalendarIcon />
+                    <CalendarBlankIcon />
                 </Button>
             </DatePickerTrigger>
             <DatePickerContent>

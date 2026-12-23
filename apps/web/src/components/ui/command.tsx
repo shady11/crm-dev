@@ -3,7 +3,7 @@
 import { Portal } from "@ark-ui/react";
 import { Combobox as ArkCombobox } from "@ark-ui/react/combobox";
 import { Dialog as ArkDialog } from "@ark-ui/react/dialog";
-import { SearchIcon } from "lucide-react";
+import {MagnifyingGlassIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -164,7 +164,7 @@ export const CommandInput = (props: CommandInputProps) => {
         {...rest}
       >
         <InputGroupAddon>
-          <SearchIcon aria-hidden className="opacity-64" />
+          <MagnifyingGlassIcon aria-hidden className="opacity-64" />
         </InputGroupAddon>
         <ArkCombobox.Input asChild data-slot="command-input">
           <InputGroupInput autoFocus />

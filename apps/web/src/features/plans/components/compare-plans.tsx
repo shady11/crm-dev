@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Clock} from "lucide-react";
+import {ClockIcon} from "@phosphor-icons/react";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
@@ -77,7 +77,7 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
 
             {pending && (
                 <Alert variant="info">
-                    <Clock />
+                    <ClockIcon />
                     <AlertTitle>{t("compare.pending.title", {plan: pending.plan.name})}</AlertTitle>
                     <AlertDescription>
                         {t("compare.pending.body", {

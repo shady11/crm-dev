@@ -4,7 +4,7 @@ import {
   Carousel as ArkCarousel,
   useCarouselContext,
 } from "@ark-ui/react/carousel";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import {CaretLeftIcon, CaretRightIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,7 @@ export const CarouselPrevious = (
         size="icon-md"
         variant="outline"
       >
-        <ChevronLeftIcon aria-hidden />
+        <CaretLeftIcon aria-hidden />
       </Button>
     </ArkCarousel.PrevTrigger>
   );
@@ -103,7 +103,7 @@ export const CarouselNext = (
         size="icon-md"
         variant="outline"
       >
-        <ChevronRightIcon aria-hidden />
+        <CaretRightIcon aria-hidden />
       </Button>
     </ArkCarousel.NextTrigger>
   );

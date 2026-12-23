@@ -1,7 +1,7 @@
 import type {ReactNode} from "react";
 import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
-import {Building2Icon, CheckSquareIcon, HandshakeIcon, HouseIcon, UserRoundIcon, UserRoundSearchIcon} from "lucide-react";
+import {BuildingsIcon, CheckSquareIcon, HandshakeIcon, HouseIcon, UserFocusIcon, UserIcon} from "@phosphor-icons/react";
 import type {Activity} from "@/features/activities/types/activity.types.ts";
 import {paths} from "@/routes/paths.ts";
 import {useTaskTitle} from "@/features/tasks/hooks/use-task-title.ts";
@@ -29,10 +29,10 @@ export function ActivitySubjects({activity}: {activity: Activity}) {
         chips.push(<Chip key="deal" icon={<HandshakeIcon />} to={paths.deals.detail(deal.id)}>{t("subjects.deal", {number: deal.dealNumber})}</Chip>);
     }
     if (client) {
-        chips.push(<Chip key="client" icon={<UserRoundIcon />} to={paths.clients.detail(client.id)}>{client.fullName}</Chip>);
+        chips.push(<Chip key="client" icon={<UserIcon />} to={paths.clients.detail(client.id)}>{client.fullName}</Chip>);
     } else if (lead) {
         // A converted lead also carries its client; the client is the one to open.
-        chips.push(<Chip key="lead" icon={<UserRoundSearchIcon />}>{t("subjects.lead", {name: lead.fullName})}</Chip>);
+        chips.push(<Chip key="lead" icon={<UserFocusIcon />}>{t("subjects.lead", {name: lead.fullName})}</Chip>);
     }
     if (task) {
         chips.push(<Chip key="task" icon={<CheckSquareIcon />} to={paths.tasks.root}>{taskTitle(task)}</Chip>);
@@ -44,7 +44,7 @@ export function ActivitySubjects({activity}: {activity: Activity}) {
             </Chip>,
         );
     } else if (project) {
-        chips.push(<Chip key="project" icon={<Building2Icon />} to={paths.projects.detail(project.id)}>{project.name}</Chip>);
+        chips.push(<Chip key="project" icon={<BuildingsIcon />} to={paths.projects.detail(project.id)}>{project.name}</Chip>);
     }
 
     if (chips.length === 0) return null;

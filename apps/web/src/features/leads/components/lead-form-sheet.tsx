@@ -1,4 +1,4 @@
-import {TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
 import {Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import {Alert, AlertTitle, AlertDescription} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -54,7 +54,7 @@ export function LeadFormSheet({
                 </SheetHeader>
                 {duplicateWarning && (
                     <Alert variant="warning" className="mx-4 mt-2 w-auto">
-                        <TriangleAlert />
+                        <WarningIcon />
                         <AlertTitle>{t("form.duplicateWarningTitle")}</AlertTitle>
                         <AlertDescription>
                             <p>

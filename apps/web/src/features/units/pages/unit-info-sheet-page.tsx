@@ -1,7 +1,7 @@
 import {useSearchParams, useParams} from "react-router-dom";
 import {createListCollection} from "@ark-ui/react";
 import {useTranslation} from "react-i18next";
-import {LinkIcon, PrinterIcon, TriangleAlertIcon} from "lucide-react";
+import {LinkIcon, PrinterIcon, WarningIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardFooter, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
@@ -227,7 +227,7 @@ export function UnitInfoSheetPage() {
                     )}
                     {unit.status !== "AVAILABLE" && (
                         <Alert variant="warning">
-                            <TriangleAlertIcon />
+                            <WarningIcon />
                             <AlertTitle className="font-normal">
                                 {t("offer.notAvailable", {status: t(UNIT_STATUS_LABEL_KEYS[unit.status])})}
                             </AlertTitle>

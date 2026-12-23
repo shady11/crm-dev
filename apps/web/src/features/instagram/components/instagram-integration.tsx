@@ -2,7 +2,7 @@ import {useState} from "react";
 import {createListCollection} from "@ark-ui/react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {TriangleAlert} from "lucide-react";
+import {InstagramLogoIcon, WarningIcon} from "@phosphor-icons/react";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -46,7 +46,7 @@ export function InstagramIntegration() {
     return (
         <Collapsible className="rounded-lg border">
             <CollapsibleTrigger className="flex w-full items-start gap-3 p-4 text-left">
-                <InstagramIcon />
+                <InstagramLogoIcon className="mt-0.5 size-5 shrink-0" />
                 <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{t("settings.title")}</span>
@@ -76,17 +76,6 @@ function StatusBadge({accounts}: {accounts: InstagramAccount[]}) {
     return <Badge variant="success">{t("integrations.connected")}</Badge>;
 }
 
-/** lucide-react has no brand icons. */
-function InstagramIcon() {
-    return (
-        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" className="mt-0.5 size-5 shrink-0">
-            <rect x="2" y="2" width="20" height="20" rx="5" />
-            <circle cx="12" cy="12" r="4" />
-            <path d="M17.5 6.5h.01" />
-        </svg>
-    );
-}
-
 function Accounts({accounts, agentConfigured}: {accounts: InstagramAccount[]; agentConfigured: boolean}) {
     const {t} = useTranslation("instagram");
     const canEdit = useCan()("company_settings.edit");
@@ -97,7 +86,7 @@ function Accounts({accounts, agentConfigured}: {accounts: InstagramAccount[]; ag
                 <p className="text-sm text-muted-foreground">{t("settings.agentOn")}</p>
             ) : (
                 <Alert variant="warning">
-                    <TriangleAlert />
+                    <WarningIcon />
                     <AlertTitle>{t("settings.agentOffTitle")}</AlertTitle>
                     <AlertDescription>{t("settings.agentOffDescription")}</AlertDescription>
                 </Alert>
@@ -152,7 +141,7 @@ function AccountCard({account, canEdit}: {account: InstagramAccount; canEdit: bo
             </div>
             {account.lastError && (
                 <Alert variant="destructive">
-                    <TriangleAlert />
+                    <WarningIcon />
                     <AlertTitle>{t("settings.syncError")}</AlertTitle>
                     <AlertDescription>{account.lastError}</AlertDescription>
                 </Alert>

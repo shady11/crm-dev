@@ -1,4 +1,4 @@
-import {ScrollTextIcon} from "lucide-react";
+import {ScrollIcon} from "@phosphor-icons/react";
 import {Link} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {Alert, AlertAction, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
@@ -23,7 +23,7 @@ export function DealLegalDetailsBanner() {
 
     return (
         <Alert variant="warning">
-            <ScrollTextIcon />
+            <ScrollIcon />
             <AlertTitle>{t("legalDetailsBanner.title")}</AlertTitle>
             <AlertDescription>
                 {t(canEdit ? "legalDetailsBanner.descriptionAdmin" : "legalDetailsBanner.description", {fields})}

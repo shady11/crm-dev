@@ -2,7 +2,7 @@ import {useMemo, useState} from "react";
 import {useNavigate} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {createListCollection} from "@ark-ui/react";
-import {LayoutGridIcon} from "lucide-react";
+import {GridFourIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {
     Dialog,
@@ -160,7 +160,7 @@ function ReserveForClientForm({client, prefill, onClose}: {
                         <Button variant="secondary" className="flex-1" onClick={onClose}>{t("reserveFor.cancel")}</Button>
                     </DialogClose>
                     <Button className="flex-1" disabled={!projectId} onClick={open}>
-                        <LayoutGridIcon className="size-4" />
+                        <GridFourIcon className="size-4" />
                         {t("reserveFor.open")}
                     </Button>
                 </DialogFooter>

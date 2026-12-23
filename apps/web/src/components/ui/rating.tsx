@@ -4,7 +4,7 @@ import {
   RatingGroup as ArkRatingGroup,
   useRatingGroupContext,
 } from "@ark-ui/react/rating-group";
-import { StarIcon } from "lucide-react";
+import {StarIcon} from "@phosphor-icons/react";
 import React from "react";
 import { cn } from "@/lib/utils";
 

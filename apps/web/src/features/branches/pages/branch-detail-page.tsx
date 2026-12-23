@@ -4,7 +4,7 @@ import {useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {EllipsisVertical, PauseCircle, Pencil, PlayCircle, Users} from "lucide-react";
+import {DotsThreeVerticalIcon, PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, UsersIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {DetailPageHeader} from "@/components/shared/detail-page-header.tsx";
@@ -124,26 +124,26 @@ export function BranchDetailPage() {
                             {/* From md up the actions as buttons; on phones behind one ⋮ menu, as on the company page. */}
                             <div className="hidden items-center gap-2 md:flex">
                                 <Button variant="default" onClick={() => setFormOpen(true)}>
-                                    <Pencil className="size-3.5" />
+                                    <PencilSimpleIcon className="size-3.5" />
                                     {t("detail.edit")}
                                 </Button>
                                 <Button
                                     variant={deactivated ? "secondary" : "destructive"}
                                     onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
                                 >
-                                    {deactivated ? <PlayCircle className="size-3.5" /> : <PauseCircle className="size-3.5" />}
+                                    {deactivated ? <PlayCircleIcon className="size-3.5" /> : <PauseCircleIcon className="size-3.5" />}
                                     {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
                                 </Button>
                             </div>
                             <Menu positioning={{placement: "bottom-end"}}>
                                 <MenuTrigger asChild>
                                     <Button size="icon-sm" variant="outline" className="md:hidden" aria-label={tCommon("actions.moreActions")}>
-                                        <EllipsisVertical className="size-4" />
+                                        <DotsThreeVerticalIcon className="size-4" />
                                     </Button>
                                 </MenuTrigger>
                                 <MenuContent className="w-44">
                                     <MenuItem value="edit" onClick={() => setFormOpen(true)}>
-                                        <Pencil />
+                                        <PencilSimpleIcon />
                                         {t("detail.edit")}
                                     </MenuItem>
                                     <MenuItem
@@ -151,7 +151,7 @@ export function BranchDetailPage() {
                                         variant={deactivated ? "default" : "destructive"}
                                         onClick={() => setPending(deactivated ? "reactivate" : "deactivate")}
                                     >
-                                        {deactivated ? <PlayCircle /> : <PauseCircle />}
+                                        {deactivated ? <PlayCircleIcon /> : <PauseCircleIcon />}
                                         {deactivated ? t("detail.reactivate") : t("detail.deactivate")}
                                     </MenuItem>
                                 </MenuContent>
@@ -193,7 +193,7 @@ export function BranchDetailPage() {
                             <Empty>
                                 <EmptyHeader>
                                     <EmptyMedia variant="icon">
-                                        <Users strokeWidth={1.25} />
+                                        <UsersIcon weight="light" />
                                     </EmptyMedia>
                                     <EmptyTitle>{t("detail.usersCard.empty")}</EmptyTitle>
                                     {/*<EmptyDescription>{t("detail.usersCard.emptyDescription")}</EmptyDescription>*/}

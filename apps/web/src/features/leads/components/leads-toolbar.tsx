@@ -1,4 +1,4 @@
-import {Search, UserRoundIcon} from "lucide-react";
+import {MagnifyingGlassIcon, UserIcon} from "@phosphor-icons/react";
 import {createListCollection} from "@ark-ui/react";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
 import {Toggle} from "@/components/ui/toggle.tsx";
@@ -103,7 +103,7 @@ export function LeadsToolbar({
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
                 <InputGroupAddon>
-                    <Search className="size-4" />
+                    <MagnifyingGlassIcon className="size-4" />
                 </InputGroupAddon>
             </InputGroup>
 
@@ -114,7 +114,7 @@ export function LeadsToolbar({
                     pressed={mineOnly}
                     onPressedChange={onMineOnlyChange}
                 >
-                    <UserRoundIcon className="size-4" />
+                    <UserIcon className="size-4" />
                     {t("toolbar.mineOnly")}
                 </Toggle>
 

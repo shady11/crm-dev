@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Pencil, Plus, Trash2, WalletCards} from "lucide-react";
+import {CardholderIcon, PencilSimpleIcon, PlusIcon, TrashIcon} from "@phosphor-icons/react";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -93,7 +93,7 @@ export function PlansPage() {
                         setFormOpen(true);
                     }}
                 >
-                    <Plus className="size-4" />
+                    <PlusIcon className="size-4" />
                     {t("page.newPlan")}
                 </Button>
             </div>
@@ -108,7 +108,7 @@ export function PlansPage() {
                 <Empty>
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
-                            <WalletCards />
+                            <CardholderIcon />
                         </EmptyMedia>
                         <EmptyTitle>{t("page.empty.title")}</EmptyTitle>
                         <EmptyDescription>{t("page.empty.description")}</EmptyDescription>
@@ -163,7 +163,7 @@ export function PlansPage() {
                                             setFormOpen(true);
                                         }}
                                     >
-                                        <Pencil className="size-3.5" />
+                                        <PencilSimpleIcon className="size-3.5" />
                                     </Button>
                                     <Button
                                         size="icon-sm"
@@ -171,7 +171,7 @@ export function PlansPage() {
                                         aria-label={t("page.rowActions.delete", {name: plan.name})}
                                         onClick={() => setDeleting(plan)}
                                     >
-                                        <Trash2 className="text-destructive size-3.5" />
+                                        <TrashIcon className="text-destructive size-3.5" />
                                     </Button>
                                 </div>
                             </CardFooter>

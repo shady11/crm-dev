@@ -2,7 +2,7 @@ import {useEffect, useState, type ReactNode} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {useCan} from "@/features/auth/hooks/use-can.ts";
-import {Building2, CalendarClock, Plug, ScrollText, WalletCards} from "lucide-react";
+import {BuildingsIcon, CalendarDotsIcon, CardholderIcon, PlugsIcon, ScrollIcon} from "@phosphor-icons/react";
 import {SettingsLayout, SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {useSettingsSection} from "@/components/shared/use-settings-section.ts";
 import {Button} from "@/components/ui/button.tsx";
@@ -157,11 +157,11 @@ export function CompanySettingsPage() {
 
             <SettingsLayout
                 sections={[
-                    {id: "general", label: t("page.formTitle"), icon: Building2},
-                    {id: "reservations", label: t("reservations.title"), icon: CalendarClock},
-                    {id: "legal", label: t("legal.title"), icon: ScrollText},
-                    {id: "integrations", label: t("integrations.title"), icon: Plug},
-                    {id: "plan", label: t("own.title", {ns: "plans"}), icon: WalletCards},
+                    {id: "general", label: t("page.formTitle"), icon: BuildingsIcon},
+                    {id: "reservations", label: t("reservations.title"), icon: CalendarDotsIcon},
+                    {id: "legal", label: t("legal.title"), icon: ScrollIcon},
+                    {id: "integrations", label: t("integrations.title"), icon: PlugsIcon},
+                    {id: "plan", label: t("own.title", {ns: "plans"}), icon: CardholderIcon},
                 ]}
                 activeSection={activeSection}
                 onSelect={selectSection}

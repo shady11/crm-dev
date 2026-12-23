@@ -1,6 +1,6 @@
 import {DatePicker as ArkDatePicker} from "@ark-ui/react/date-picker";
 import {type DateValue, getLocalTimeZone, parseDate} from "@internationalized/date";
-import {CalendarIcon, XIcon} from "lucide-react";
+import {CalendarBlankIcon, XIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {cn} from "@/lib/utils";
 import {Button} from "@/components/ui/button.tsx";
@@ -75,7 +75,7 @@ export function DateField({
                     disabled={disabled}
                 >
                     <span className={cn("truncate", !dateValue && "text-muted-foreground")}>{label}</span>
-                    <CalendarIcon className={cn(showClear && "invisible")} />
+                    <CalendarBlankIcon className={cn(showClear && "invisible")} />
                 </Button>
             </DatePickerTrigger>
             {showClear ? (

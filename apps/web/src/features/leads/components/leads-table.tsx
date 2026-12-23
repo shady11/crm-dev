@@ -1,4 +1,4 @@
-import {UsersRoundIcon} from "lucide-react";
+import {UsersThreeIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
@@ -57,7 +57,7 @@ export function LeadsTable({
         <DataTable
             isLoading={isLoading}
             isEmpty={leads.length === 0}
-            emptyIcon={<UsersRoundIcon strokeWidth={1.25} />}
+            emptyIcon={<UsersThreeIcon weight="light" />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={leads.map((lead) => {

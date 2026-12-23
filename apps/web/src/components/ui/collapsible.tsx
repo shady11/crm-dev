@@ -4,7 +4,7 @@ import {
   Collapsible as ArkCollapsible,
   useCollapsibleContext,
 } from "@ark-ui/react/collapsible";
-import { ChevronDownIcon } from "lucide-react";
+import {CaretDownIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
@@ -88,7 +88,7 @@ export const CollapsibleIndicator = (
       data-slot="collapsible-indicator"
       {...rest}
     >
-      <ChevronDownIcon className="transition-transform duration-200 motion-reduce:transition-none!" />
+      <CaretDownIcon className="transition-transform duration-200 motion-reduce:transition-none!" />
     </ArkCollapsible.Indicator>
   );
 };

@@ -1,4 +1,4 @@
-import {CheckCircle2Icon} from "lucide-react";
+import {CheckCircleIcon} from "@phosphor-icons/react";
 import {Link} from "react-router-dom";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import {DEAL_STATUS_LABEL_KEYS, DEAL_STATUS_VISUALS, type DealStatus} from "@/features/deals/types/deal.types";
@@ -18,7 +18,7 @@ export function DealStatusCard({ status, count, to, onSelect, selected }: DealSt
     const { t } = useTranslation("deals");
 
     const visual = DEAL_STATUS_VISUALS[status];
-    const Icon = visual?.icon ?? CheckCircle2Icon;
+    const Icon = visual?.icon ?? CheckCircleIcon;
 
     const interactive = Boolean(to || onSelect);
     const label = t(DEAL_STATUS_LABEL_KEYS[status]);
@@ -33,7 +33,7 @@ export function DealStatusCard({ status, count, to, onSelect, selected }: DealSt
                 </div>
                 {/* Hidden on a phone, where two cards share a row and the label needs the room. */}
                 <div className={`icon-tile hidden size-7 shrink-0 items-center justify-center sm:flex ${visual?.bg}`}>
-                    <Icon size={16} strokeWidth={2} />
+                    <Icon size={16} />
                 </div>
             </CardContent>
         </Card>

@@ -1,4 +1,4 @@
-import {CheckCircle2Icon, Dot} from "lucide-react";
+import {CheckCircleIcon, DotIcon} from "@phosphor-icons/react";
 import {DEAL_STATUS_VISUALS, type UnitDealHistoryEntry} from "@/features/deals/types/deal.types.ts";
 import {daysUntil} from "@/features/deals/utils/days-until.ts";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list";
@@ -12,7 +12,7 @@ export function DealCard({ deal }: { deal: UnitDealHistoryEntry }) {
     const { t, i18n } = useTranslation("deals");
     const { formatCurrency } = useCompanyFormatters();
     const visual = DEAL_STATUS_VISUALS[deal.status];
-    const Icon = visual?.icon ?? CheckCircle2Icon;
+    const Icon = visual?.icon ?? CheckCircleIcon;
     const daysLeft = deal.status === "RESERVED" ? daysUntil(deal.reservationExpiresAt) : null;
 
     return (
@@ -20,7 +20,7 @@ export function DealCard({ deal }: { deal: UnitDealHistoryEntry }) {
             <div className="flex items-center">
                 <div className="flex items-center gap-4">
                     <div className={`icon-tile flex size-7 shrink-0 items-center justify-center ${visual?.bg}`}>
-                        <Icon size={16} strokeWidth={2}/>
+                        <Icon size={16}/>
                     </div>
                     <div className="flex flex-col">
                         <div className="text-lg font-medium">
@@ -30,7 +30,7 @@ export function DealCard({ deal }: { deal: UnitDealHistoryEntry }) {
                             <p>#{deal.dealNumber}</p>
                             {daysLeft !== null && (
                                 <>
-                                    <Dot size={16}/>
+                                    <DotIcon size={16}/>
                                     <p>
                                         {daysLeft > 0 ? t("card.daysLeft", { count: daysLeft }) : daysLeft === 0 ? t("card.expiresToday") : t("card.expired")}
                                     </p>

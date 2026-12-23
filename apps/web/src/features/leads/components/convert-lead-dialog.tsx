@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {TriangleAlert, UserPlusIcon} from "lucide-react";
+import {UserPlusIcon, WarningIcon} from "@phosphor-icons/react";
 import {Alert, AlertTitle} from "@/components/ui/alert.tsx";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -100,7 +100,7 @@ export function ConvertLeadDialog({ lead, isSubmitting = false, errorMessage, on
 
                         {errorMessage && (
                             <Alert variant="destructive">
-                                <TriangleAlert />
+                                <WarningIcon />
                                 <AlertTitle>{errorMessage}</AlertTitle>
                             </Alert>
                         )}

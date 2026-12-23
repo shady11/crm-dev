@@ -1,7 +1,7 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useEffect, useMemo, useState} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Loader2, TriangleAlert} from "lucide-react";
+import {CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
 import {Controller, useForm} from "react-hook-form";
 import {useQuery} from "@tanstack/react-query";
 import {z} from "zod";
@@ -347,7 +347,7 @@ export function UserForm({
 
                 {errorMessage && (
                     <Alert variant="destructive" className="mt-4">
-                        <TriangleAlert />
+                        <WarningIcon />
                         <AlertTitle>{errorMessage}</AlertTitle>
                     </Alert>
                 )}
@@ -361,7 +361,7 @@ export function UserForm({
                     )}
                 </SheetClose>
                 <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="animate-spin" />}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin" />}
                     {submitLabel ?? (user ? tCommon("actions.saveChanges") : t("form.submit.createUser"))}
                 </Button>
             </SheetFooter>

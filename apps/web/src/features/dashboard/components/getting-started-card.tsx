@@ -2,7 +2,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {ArrowRightIcon, CheckCircle2Icon, CircleIcon, XIcon} from "lucide-react";
+import {ArrowRightIcon, CheckCircleIcon, CircleIcon, XIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {paths} from "@/routes/paths.ts";
@@ -79,7 +79,7 @@ export function GettingStartedCard({companyId}: {companyId: string}) {
                                     className="flex h-full items-start gap-3 rounded-md border border-secondary p-3 text-sm transition-colors hover:bg-secondary/40"
                                 >
                                     {isDone ? (
-                                        <CheckCircle2Icon className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                                        <CheckCircleIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                                     ) : (
                                         <CircleIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                                     )}

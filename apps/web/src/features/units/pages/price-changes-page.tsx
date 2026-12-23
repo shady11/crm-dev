@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
-import {TagIcon} from "lucide-react";
+import {TagIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -197,7 +197,7 @@ export function PriceChangesPage() {
             <DataTable
                 isLoading={requests.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<TagIcon strokeWidth={1.25} />}
+                emptyIcon={<TagIcon weight="light" />}
                 emptyTitle={view === "PENDING" ? t("priceChanges.emptyPendingTitle") : t("priceChanges.emptyTitle")}
                 emptyDescription={view === "PENDING" ? t("priceChanges.emptyPendingDescription") : t("priceChanges.emptyDescription")}
                 cards={items.map((r) => (

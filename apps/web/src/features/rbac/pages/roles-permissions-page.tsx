@@ -3,7 +3,7 @@ import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {Plus} from "lucide-react";
+import {PlusIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
@@ -126,7 +126,7 @@ export function RolesPermissionsPage() {
                         setFormOpen(true);
                     }}
                 >
-                    <Plus className="size-4" />
+                    <PlusIcon className="size-4" />
                     {t("page.newRole")}
                 </Button>
             </div>

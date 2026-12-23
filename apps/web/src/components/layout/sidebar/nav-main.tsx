@@ -11,7 +11,7 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from "@/components/ui/sidebar.tsx"
-import {ChevronRight, type LucideIcon} from "lucide-react";
+import {type Icon as PhosphorIcon, CaretRightIcon} from "@phosphor-icons/react";
 import {Link, useLocation} from "react-router-dom";
 
 // A nav item is active on its own page and on any page nested under it
@@ -29,7 +29,7 @@ export function NavMain({
         title: string
         url: string
         feature?: string
-        icon?: LucideIcon
+        icon?: PhosphorIcon
         isActive?: boolean
         items?: {
             title: string
@@ -60,7 +60,7 @@ export function NavMain({
                                     <SidebarMenuButton className="h-9.5" tooltip={item.title}>
                                         {item.icon && <item.icon />}
                                         <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
-                                        {item.items?.length && <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden"/>}
+                                        {item.items?.length && <CaretRightIcon className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden"/>}
                                     </SidebarMenuButton>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent>

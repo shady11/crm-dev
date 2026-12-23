@@ -16,25 +16,25 @@ import {useTranslation} from "react-i18next";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {canAccess, type Feature, navTitleKey} from "@/features/auth/access";
 import {
-    Building2,
-    GalleryVerticalEnd,
-    Landmark,
-    Handshake,
-    History,
-    LayoutDashboard,
-    ListTodo,
-    MapPin,
-    ScrollText,
-    FileText,
-    Settings,
-    ShieldCheck,
-    SlidersHorizontal,
-    WalletCards,
-    SquareUser,
+    BankIcon,
+    BuildingsIcon,
+    CardholderIcon,
+    CardsThreeIcon,
+    ClockCounterClockwiseIcon,
+    FileTextIcon,
+    GearIcon,
+    HandshakeIcon,
+    ListChecksIcon,
+    MapPinIcon,
+    ScrollIcon,
+    ShieldCheckIcon,
+    SlidersHorizontalIcon,
+    SquaresFourIcon,
     TagIcon,
-    Users,
-    Wallet
-} from "lucide-react";
+    UserSquareIcon,
+    UsersIcon,
+    WalletIcon,
+} from "@phosphor-icons/react";
 import {Link} from "react-router-dom";
 import {KeregeLogo, KeregeMark} from "@/components/shared/kerege-logo.tsx";
 
@@ -45,7 +45,7 @@ type NavItem = {
     titleKey: string;
     feature: Feature;
     url: string;
-    icon: typeof LayoutDashboard;
+    icon: typeof SquaresFourIcon;
 };
 
 // Sidebar sections, in display order. labelKey (under "navGroup") is shown
@@ -54,51 +54,51 @@ type NavItem = {
 const NAV_GROUPS: {labelKey?: string; items: NavItem[]}[] = [
     {
         items: [
-            { titleKey: "nav.dashboard", feature: "dashboard", url: "/dashboard", icon: LayoutDashboard },
-            { titleKey: "nav.superAdminDashboard", feature: "superAdminDashboard", url: "/super-admin-dashboard", icon: LayoutDashboard },
+            { titleKey: "nav.dashboard", feature: "dashboard", url: "/dashboard", icon: SquaresFourIcon },
+            { titleKey: "nav.superAdminDashboard", feature: "superAdminDashboard", url: "/super-admin-dashboard", icon: SquaresFourIcon },
         ],
     },
     {
         labelKey: "navGroup.sales",
         items: [
-            { titleKey: "nav.leads", feature: "leads", url: "/leads", icon: GalleryVerticalEnd },
-            { titleKey: "nav.tasks", feature: "tasks", url: "/tasks", icon: ListTodo },
-            { titleKey: "nav.clients", feature: "clients", url: "/clients", icon: SquareUser },
-            { titleKey: "nav.deals", feature: "deals", url: "/deals", icon: Handshake },
-            { titleKey: "nav.payments", feature: "payments", url: "/payments", icon: Wallet },
+            { titleKey: "nav.leads", feature: "leads", url: "/leads", icon: CardsThreeIcon },
+            { titleKey: "nav.tasks", feature: "tasks", url: "/tasks", icon: ListChecksIcon },
+            { titleKey: "nav.clients", feature: "clients", url: "/clients", icon: UserSquareIcon },
+            { titleKey: "nav.deals", feature: "deals", url: "/deals", icon: HandshakeIcon },
+            { titleKey: "nav.payments", feature: "payments", url: "/payments", icon: WalletIcon },
         ],
     },
     {
         labelKey: "navGroup.properties",
         items: [
-            { titleKey: "nav.projects", feature: "projects", url: "/projects", icon: Building2 },
+            { titleKey: "nav.projects", feature: "projects", url: "/projects", icon: BuildingsIcon },
             { titleKey: "nav.priceChanges", feature: "priceChanges", url: "/price-changes", icon: TagIcon },
         ],
     },
     {
         labelKey: "navGroup.company",
         items: [
-            { titleKey: "nav.users", feature: "users", url: "/users", icon: Users },
-            { titleKey: "nav.rolesPermissions", feature: "rolesPermissions", url: "/roles-permissions", icon: ShieldCheck },
-            { titleKey: "nav.branches", feature: "branches", url: "/branches", icon: MapPin },
-            { titleKey: "nav.documentTemplates", feature: "documentTemplates", url: "/document-templates", icon: FileText },
-            { titleKey: "nav.settings", feature: "companySettings", url: "/settings", icon: Settings },
+            { titleKey: "nav.users", feature: "users", url: "/users", icon: UsersIcon },
+            { titleKey: "nav.rolesPermissions", feature: "rolesPermissions", url: "/roles-permissions", icon: ShieldCheckIcon },
+            { titleKey: "nav.branches", feature: "branches", url: "/branches", icon: MapPinIcon },
+            { titleKey: "nav.documentTemplates", feature: "documentTemplates", url: "/document-templates", icon: FileTextIcon },
+            { titleKey: "nav.settings", feature: "companySettings", url: "/settings", icon: GearIcon },
         ],
     },
     {
         labelKey: "navGroup.platform",
         items: [
-            { titleKey: "nav.companies", feature: "companies", url: "/companies", icon: Landmark },
-            { titleKey: "nav.plans", feature: "plans", url: "/plans", icon: WalletCards },
-            { titleKey: "nav.settingOptions", feature: "settingOptions", url: "/setting-options", icon: SlidersHorizontal },
+            { titleKey: "nav.companies", feature: "companies", url: "/companies", icon: BankIcon },
+            { titleKey: "nav.plans", feature: "plans", url: "/plans", icon: CardholderIcon },
+            { titleKey: "nav.settingOptions", feature: "settingOptions", url: "/setting-options", icon: SlidersHorizontalIcon },
         ],
     },
     {
         labelKey: "navGroup.logs",
         items: [
-            { titleKey: "nav.activityLog", feature: "activities", url: "/activity-log", icon: History },
-            { titleKey: "nav.auditLog", feature: "auditLog", url: "/audit-log", icon: ScrollText },
-            { titleKey: "nav.loginActivity", feature: "loginActivity", url: "/login-activity", icon: ShieldCheck },
+            { titleKey: "nav.activityLog", feature: "activities", url: "/activity-log", icon: ClockCounterClockwiseIcon },
+            { titleKey: "nav.auditLog", feature: "auditLog", url: "/audit-log", icon: ScrollIcon },
+            { titleKey: "nav.loginActivity", feature: "loginActivity", url: "/login-activity", icon: ShieldCheckIcon },
         ],
     },
 ];

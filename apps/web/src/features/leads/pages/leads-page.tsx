@@ -1,5 +1,5 @@
 import {Link} from "react-router-dom";
-import {MessageCircle, Plus} from "lucide-react";
+import {InstagramLogoIcon, PlusIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {LeadsToolbar} from "@/features/leads/components/leads-toolbar.tsx";
 import {LeadsTable} from "@/features/leads/components/leads-table.tsx";
@@ -45,14 +45,14 @@ export function LeadsPage() {
                     {can("leads.assign") ? (
                         <Button asChild variant="outline">
                             <Link to={paths.instagramInbox}>
-                                <MessageCircle className="size-4" />
+                                <InstagramLogoIcon className="size-4" />
                                 {t("page.instagram")}
                             </Link>
                         </Button>
                     ) : null}
                     {can("leads.create") ? (
                         <Button onClick={form.openCreateForm}>
-                            <Plus className="size-3" />
+                            <PlusIcon className="size-3" />
                             {t("toolbar.addLead")}
                         </Button>
                     ) : null}

@@ -1,5 +1,5 @@
 import {useNavigate} from "react-router-dom";
-import {BriefcaseIcon} from "lucide-react";
+import {BriefcaseIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {DataTable} from "@/components/shared/data-table.tsx";
@@ -60,7 +60,7 @@ export function DealsTable({ deals, isLoading, sortBy, sortOrder, onSort }: Deal
         <DataTable
             isLoading={isLoading}
             isEmpty={deals.length === 0}
-            emptyIcon={<BriefcaseIcon strokeWidth={1.25} />}
+            emptyIcon={<BriefcaseIcon weight="light" />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={deals.map((deal) => {

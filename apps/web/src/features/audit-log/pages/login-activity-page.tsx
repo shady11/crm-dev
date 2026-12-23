@@ -1,7 +1,7 @@
 import {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {ShieldCheck} from "lucide-react";
+import {ShieldCheckIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {DataTable} from "@/components/shared/data-table.tsx";
@@ -51,7 +51,7 @@ export function LoginActivityPage() {
             <DataTable
                 isLoading={logins.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<ShieldCheck />}
+                emptyIcon={<ShieldCheckIcon />}
                 emptyTitle={t("loginActivity.empty.title")}
                 emptyDescription={t("loginActivity.empty.description")}
                 // On phones a card per sign-in, so the result isn't cut off.

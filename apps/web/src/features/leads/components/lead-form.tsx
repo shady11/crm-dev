@@ -1,6 +1,6 @@
 import {useEffect, useMemo} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Loader2, TriangleAlert} from "lucide-react";
+import {CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
 import {Controller, useForm, useWatch} from "react-hook-form";
 import {z} from "zod";
 import {createListCollection} from "@ark-ui/react";
@@ -517,7 +517,7 @@ export function LeadForm({
 
                 {errorMessage && (
                     <Alert variant="destructive" className="mt-4">
-                        <TriangleAlert />
+                        <WarningIcon />
                         <AlertTitle>{errorMessage}</AlertTitle>
                     </Alert>
                 )}
@@ -531,7 +531,7 @@ export function LeadForm({
                     )}
                 </SheetClose>
                 <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="animate-spin" />}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin" />}
                     {submitLabel ?? (lead ? t("form.saveChanges") : t("form.create"))}
                 </Button>
             </SheetFooter>

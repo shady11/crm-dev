@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import {PlusIcon} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button.tsx";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet.tsx";
 import { createFloor } from "@/features/floors/api/floors.api.ts";
@@ -59,7 +59,7 @@ export function AddFloorButton({ entrance }: AddFloorButtonProps) {
                 variant="outline"
                 onClick={() => setOpen(true)}
             >
-                <Plus className="size-3" />
+                <PlusIcon className="size-3" />
                 {/* Icon only on phones, where the row has no room for the label. */}
                 <span className="max-sm:sr-only">{t("actions.addFloor")}</span></Button>
 

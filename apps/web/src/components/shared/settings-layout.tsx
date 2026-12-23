@@ -1,10 +1,10 @@
 import {type ReactNode, useEffect, useRef} from "react";
-import type {LucideIcon} from "lucide-react";
+import type {Icon as PhosphorIcon} from "@phosphor-icons/react";
 import {Card} from "@/components/ui/card.tsx";
 import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {cn} from "@/lib/utils";
 
-export type SettingsSectionItem<T extends string> = {id: T; label: string; icon: LucideIcon};
+export type SettingsSectionItem<T extends string> = {id: T; label: string; icon: PhosphorIcon};
 
 type SettingsLayoutProps<T extends string> = {
     sections: SettingsSectionItem<T>[];

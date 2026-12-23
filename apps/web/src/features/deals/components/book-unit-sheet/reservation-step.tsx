@@ -15,7 +15,7 @@ import {useTranslation} from "react-i18next";
 import {useReservationPolicy} from "@/features/deals/hooks/use-reservation-policy.ts";
 import {defaultReservationExpiry, reservationDateBounds} from "@/features/deals/utils/reservation-dates.ts";
 import {useQuery} from "@tanstack/react-query";
-import {TriangleAlertIcon} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {getDiscountApprovers} from "@/features/deals/api/deals.api.ts";
 import {FINANCING_TYPE_LABEL_KEYS} from "@/features/deals/types/deal.types.ts";
@@ -178,7 +178,7 @@ export function ReservationStep({ form, apartment, managers, canChooseManager, c
                             </NumberInput>
                             {needsApproval && (
                                 <p role="status" className="flex gap-2 rounded-md bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                                    <TriangleAlertIcon className="mt-0.5 size-3.5 shrink-0" />
+                                    <WarningIcon className="mt-0.5 size-3.5 shrink-0" />
                                     <span>
                                         {approverNames
                                             ? t("booking.discountNeedsApprovalBy", { limit: user?.discountLimit ?? 0, approvers: approverNames })

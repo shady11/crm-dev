@@ -2,7 +2,16 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {keepPreviousData, useQuery} from "@tanstack/react-query";
 import {createListCollection} from "@ark-ui/react";
-import {BanknoteArrowDownIcon, Download, FileSpreadsheet, Loader2, ReceiptIcon, Search, Undo2Icon, WalletIcon} from "lucide-react";
+import {
+    ArrowUUpLeftIcon,
+    CircleNotchIcon,
+    DownloadSimpleIcon,
+    FileXlsIcon,
+    HandCoinsIcon,
+    MagnifyingGlassIcon,
+    ReceiptIcon,
+    WalletIcon,
+} from "@phosphor-icons/react";
 import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {companyToday} from "@/lib/company-day.ts";
@@ -152,11 +161,11 @@ export function PaymentsPage() {
                 <h2 className="text-2xl font-bold tracking-tight">{t("page.title")}</h2>
                 <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" onClick={() => runExport("receivables")} disabled={exporting !== null}>
-                        {exporting === "receivables" ? <Loader2 className="animate-spin" /> : <FileSpreadsheet />}
+                        {exporting === "receivables" ? <CircleNotchIcon className="animate-spin" /> : <FileXlsIcon />}
                         {t("page.exportReceivables")}
                     </Button>
                     <Button onClick={() => runExport("payments")} disabled={exporting !== null}>
-                        {exporting === "payments" ? <Loader2 className="animate-spin" /> : <Download />}
+                        {exporting === "payments" ? <CircleNotchIcon className="animate-spin" /> : <DownloadSimpleIcon />}
                         {t("page.exportPayments")}
                     </Button>
                 </div>
@@ -169,7 +178,7 @@ export function PaymentsPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <InputGroup className="w-full sm:w-80">
                     <InputGroupInput placeholder={t("page.searchPlaceholder")} value={search} onChange={(e) => update(setSearch)(e.target.value)} />
-                    <InputGroupAddon><Search className="size-4" /></InputGroupAddon>
+                    <InputGroupAddon><MagnifyingGlassIcon className="size-4" /></InputGroupAddon>
                 </InputGroup>
                 <div className="flex flex-wrap items-center gap-2">
                 <Select collection={periodCollection} value={[period]} onValueChange={({value}) => update(setPeriod)((value[0] ?? "thisMonth") as Period)}>
@@ -213,8 +222,8 @@ export function PaymentsPage() {
                 <>
                     {/* The same number cards as Home and Deals: label, big figure, tile. */}
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                        <KpiCard icon={BanknoteArrowDownIcon} accent="bg-emerald-500" label={t("page.totals.received")} value={formatCurrency(totals.received)} />
-                        <KpiCard icon={Undo2Icon} accent="bg-rose-400" label={t("page.totals.refunded")} value={formatCurrency(totals.refunded)} />
+                        <KpiCard icon={HandCoinsIcon} accent="bg-emerald-500" label={t("page.totals.received")} value={formatCurrency(totals.received)} />
+                        <KpiCard icon={ArrowUUpLeftIcon} accent="bg-rose-400" label={t("page.totals.refunded")} value={formatCurrency(totals.refunded)} />
                         <KpiCard icon={WalletIcon} accent="bg-blue-500" label={t("page.totals.net")} value={formatCurrency(totals.net)} />
                         <KpiCard icon={ReceiptIcon} accent="bg-violet-500" label={t("page.totals.count")} value={String(totals.count)} />
                     </div>
@@ -239,7 +248,7 @@ export function PaymentsPage() {
             <DataTable
                 isLoading={register.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<WalletIcon strokeWidth={1.25} />}
+                emptyIcon={<WalletIcon weight="light" />}
                 emptyTitle={t("page.emptyTitle")}
                 emptyDescription={t("page.emptyDescription")}
                 cards={items.map((p) => (

@@ -1,4 +1,4 @@
-import {DoorOpenIcon} from "lucide-react";
+import {DoorOpenIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Badge} from "@/components/ui/badge.tsx";
 import {UNIT_STATUS_CLASSES, UNIT_STATUS_LABEL_KEYS, type UnitStatus} from "@/features/units/types/unit.types.ts";
@@ -23,7 +23,7 @@ export function UnitSummary({status, price, details, className}: UnitSummaryProp
     return (
         <div className={`flex items-center gap-4 ${className ?? ""}`}>
             <span className={`icon-tile flex size-12 shrink-0 items-center justify-center ${UNIT_STATUS_CLASSES[status]}`}>
-                <DoorOpenIcon className="size-6" strokeWidth={1.75} />
+                <DoorOpenIcon className="size-6" />
             </span>
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

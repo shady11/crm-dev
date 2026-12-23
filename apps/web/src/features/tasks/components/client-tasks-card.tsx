@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {CheckCircle2Icon, CircleIcon, ClockIcon, XCircleIcon} from "lucide-react";
+import {CheckCircleIcon, CircleIcon, ClockIcon, XCircleIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
@@ -17,7 +17,7 @@ import {useTaskTitle} from "@/features/tasks/hooks/use-task-title.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
 
 const ICONS: Record<string, typeof CircleIcon> = {
-    TODO: CircleIcon, IN_PROGRESS: ClockIcon, DONE: CheckCircle2Icon, CANCELLED: XCircleIcon,
+    TODO: CircleIcon, IN_PROGRESS: ClockIcon, DONE: CheckCircleIcon, CANCELLED: XCircleIcon,
 };
 
 export function ClientTasksCard({ clientId }: { clientId: string }) {

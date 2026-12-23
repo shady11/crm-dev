@@ -1,4 +1,4 @@
-import {MessageCircle} from "lucide-react";
+import {WhatsappLogoIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 
 interface WhatsAppLinkProps {
@@ -23,7 +23,7 @@ export function WhatsAppLink({phone, className}: WhatsAppLinkProps) {
             className={`flex items-center gap-1.5 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 ${className ?? ""}`}
             aria-label={t("actions.openWhatsApp")}
         >
-            <MessageCircle size={14} />
+            <WhatsappLogoIcon size={14} />
             {t("actions.openWhatsApp")}
         </a>
     );

@@ -1,4 +1,4 @@
-import {CheckCircle2Icon,} from "lucide-react";
+import {CheckCircleIcon} from "@phosphor-icons/react";
 import {Card, CardContent, CardHeader} from "@/components/ui/card.tsx";
 import type {DealActivity} from "@/features/deals/api/deals.api.ts";
 import {formatDate} from "@/utils/date-formatter.ts";
@@ -29,7 +29,7 @@ export function DealHistoryCard({ activities }: { activities: DealActivity[] }) 
                             return (
                                 <div key={activity.id} className="relative flex gap-3">
                                     <div className="z-10 flex size-8 shrink-0 items-center justify-center rounded-full border bg-background">
-                                        <CheckCircle2Icon size={14} className="text-muted-foreground" />
+                                        <CheckCircleIcon size={14} className="text-muted-foreground" />
                                     </div>
                                     <div className="flex-1 pt-1">
                                         <p className="text-sm font-medium">{activityTitle(activity)}</p>

@@ -1,6 +1,6 @@
 import {useEffect, useMemo} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {CalendarIcon, Loader2, TriangleAlert} from "lucide-react";
+import {CalendarBlankIcon, CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
 import {Controller, useForm} from "react-hook-form";
 import {z} from "zod";
 import {createListCollection} from "@ark-ui/react";
@@ -166,7 +166,7 @@ export function TaskForm({ task, errorMessage, isSubmitting, submitLabel, onCanc
                 <FieldGroup className="gap-5 py-4">
                     {errorMessage && (
                         <Alert variant="destructive">
-                            <TriangleAlert className="size-4" />
+                            <WarningIcon className="size-4" />
                             <AlertTitle>{errorMessage}</AlertTitle>
                         </Alert>
                     )}
@@ -272,7 +272,7 @@ export function TaskForm({ task, errorMessage, isSubmitting, submitLabel, onCanc
                                     <DatePickerTrigger asChild>
                                         <Button type="button" className="w-full flex justify-between" variant="outline">
                                             {field.value ? formatDate(field.value, i18n.language).date : t("form.selectDueDate")}
-                                            <CalendarIcon />
+                                            <CalendarBlankIcon />
                                         </Button>
                                     </DatePickerTrigger>
                                     <DatePickerContent>
@@ -300,7 +300,7 @@ export function TaskForm({ task, errorMessage, isSubmitting, submitLabel, onCanc
                     <Button type="button" variant="secondary" className="flex-1" onClick={onCancel}>{t("form.cancel")}</Button>
                 </SheetClose>
                 <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="animate-spin" />}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin" />}
                     {submitLabel ?? (task ? t("form.saveChanges") : t("form.save"))}
                 </Button>
             </SheetFooter>

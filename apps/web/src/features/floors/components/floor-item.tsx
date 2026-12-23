@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRightIcon } from "lucide-react";
+import {CaretRightIcon} from "@phosphor-icons/react";
 import type { Floor } from "@/features/floors/types/floor.types.ts";
 import { EditFloorButton } from "./edit-floor-button.tsx";
 import { DeleteFloorButton } from "./delete-floor-button.tsx";
@@ -35,7 +35,7 @@ export function FloorItem({
                     onClick={() => setIsExpanded(!isExpanded)}
                     aria-expanded={isExpanded}
                 >
-                    <ChevronRightIcon
+                    <CaretRightIcon
                         className={cn(
                             "size-4 shrink-0 text-muted-foreground transition-transform",
                             isExpanded && unitCount > 0 && "rotate-90",

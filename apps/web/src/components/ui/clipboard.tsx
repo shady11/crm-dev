@@ -4,7 +4,7 @@ import {
   Clipboard as ArkClipboard,
   useClipboardContext,
 } from "@ark-ui/react/clipboard";
-import { CheckIcon, ClipboardIcon } from "lucide-react";
+import {CheckIcon, ClipboardIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";

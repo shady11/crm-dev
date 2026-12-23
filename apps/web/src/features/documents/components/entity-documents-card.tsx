@@ -1,7 +1,7 @@
 import {type ReactNode, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {createListCollection} from "@ark-ui/react";
-import {DownloadIcon, FileIcon, Trash2Icon} from "lucide-react";
+import {DownloadSimpleIcon, FileIcon, TrashIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {IconTooltipButton} from "@/components/shared/icon-tooltip-button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
@@ -123,7 +123,7 @@ export function EntityDocumentsCard({ ownerType, ownerId, headerActions, clientD
                                     </p>
                                 </div>
                                 <Button variant="ghost" size="icon-sm" onClick={() => actions.download.mutate(doc)} aria-label={t("common:actions.download")}>
-                                    <DownloadIcon className="size-3.5" />
+                                    <DownloadSimpleIcon className="size-3.5" />
                                 </Button>
                                 {canDelete && (
                                     <IconTooltipButton
@@ -133,7 +133,7 @@ export function EntityDocumentsCard({ ownerType, ownerId, headerActions, clientD
                                         disabled={actions.remove.isPending}
                                         label={t("common:actions.delete")}
                                     >
-                                        <Trash2Icon className="size-3.5 text-destructive" />
+                                        <TrashIcon className="size-3.5 text-destructive" />
                                     </IconTooltipButton>
                                 )}
                             </div>

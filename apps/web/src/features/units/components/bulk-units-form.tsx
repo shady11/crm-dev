@@ -1,5 +1,5 @@
 import { useState } from "react";
-import {Loader2, Plus, Trash2, TriangleAlert, Wand2} from "lucide-react";
+import {CircleNotchIcon, MagicWandIcon, PlusIcon, TrashIcon, WarningIcon} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button.tsx";
 import { IconTooltipButton } from "@/components/shared/icon-tooltip-button.tsx";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
@@ -179,7 +179,7 @@ export function BulkUnitsForm({
                                             variant="outline"
                                             disabled={isSubmitting}
                                         >
-                                            <Wand2 className="size-3 mr-1" /> {t("bulk.autoGenerate")}</Button>
+                                            <MagicWandIcon className="size-3 mr-1" /> {t("bulk.autoGenerate")}</Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-64">
                                         <PopoverHeader title={t("bulk.autoGeneratePopoverTitle")}/>
@@ -290,7 +290,7 @@ export function BulkUnitsForm({
                                     onClick={addUnit}
                                     disabled={isSubmitting}
                                 >
-                                    <Plus className="size-3" /> {t("bulk.addUnit")}</Button>
+                                    <PlusIcon className="size-3" /> {t("bulk.addUnit")}</Button>
                             </div>
                         </div>
 
@@ -307,7 +307,7 @@ export function BulkUnitsForm({
                                             disabled={isSubmitting || units.length === 1}
                                             label={t("common:actions.delete")}
                                         >
-                                            <Trash2 className="size-3" />
+                                            <TrashIcon className="size-3" />
                                         </IconTooltipButton>
                                     </div>
                                     <div className="grid grid-cols-2 gap-2">
@@ -388,14 +388,14 @@ export function BulkUnitsForm({
 
                     {duplicateNumbers.length > 0 && (
                         <Alert variant="destructive" className="mt-4 items-center">
-                            <TriangleAlert />
+                            <WarningIcon />
                             <AlertTitle>{t("bulk.duplicateNumbersAlert")}</AlertTitle>
                         </Alert>
                     )}
 
                     {errorMessage && (
                         <Alert variant="destructive" className="mt-4">
-                            <TriangleAlert />
+                            <WarningIcon />
                             <AlertTitle>{errorMessage}</AlertTitle>
                         </Alert>
                     )}
@@ -414,7 +414,7 @@ export function BulkUnitsForm({
                     )}
                 </SheetClose>
                 <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="animate-spin" />}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin" />}
                     {t("bulk.submitCreate", { count: units.length })}
                 </Button>
             </SheetFooter>

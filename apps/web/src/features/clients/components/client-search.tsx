@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {ScrollArea} from "@/components/ui/scroll-area.tsx";
-import {Loader2Icon, SearchIcon, UserPlusIcon} from "lucide-react";
+import {CircleNotchIcon, MagnifyingGlassIcon, UserPlusIcon} from "@phosphor-icons/react";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group";
 import {Button} from "@/components/ui/button";
 import {useSearchClients} from "@/features/clients/hooks/use-search-clients";
@@ -25,7 +25,7 @@ export function ClientSearch({ selectedClientId, onSelect, onCreateNew }: Client
         <div className="flex flex-col gap-3">
             <InputGroup>
                 <InputGroupAddon>
-                    <SearchIcon className="size-4 text-muted-foreground" />
+                    <MagnifyingGlassIcon className="size-4 text-muted-foreground" />
                 </InputGroupAddon>
                 <InputGroupInput
                     placeholder={t("search.placeholder")}
@@ -36,7 +36,7 @@ export function ClientSearch({ selectedClientId, onSelect, onCreateNew }: Client
 
             {searchQuery.isFetching && (
                 <div className="flex items-center justify-center py-4">
-                    <Loader2Icon className="size-5 animate-spin text-muted-foreground" />
+                    <CircleNotchIcon className="size-5 animate-spin text-muted-foreground" />
                 </div>
             )}
 

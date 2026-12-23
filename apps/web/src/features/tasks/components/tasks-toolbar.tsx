@@ -1,4 +1,4 @@
-import {PlusIcon, Search} from "lucide-react";
+import {MagnifyingGlassIcon, PlusIcon} from "@phosphor-icons/react";
 import {createListCollection} from "@ark-ui/react";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
@@ -61,7 +61,7 @@ export function TasksToolbar({ statusFilter, onStatusFilterChange, assignedToId,
         <div className="flex flex-wrap items-center justify-between gap-3">
             <InputGroup className="w-full sm:w-80">
                 <InputGroupInput placeholder={t("toolbar.searchPlaceholder")} value={search} onChange={(e) => onSearchChange(e.target.value)} />
-                <InputGroupAddon><Search className="size-4" /></InputGroupAddon>
+                <InputGroupAddon><MagnifyingGlassIcon className="size-4" /></InputGroupAddon>
             </InputGroup>
 
             <div className="flex flex-wrap items-center gap-2">

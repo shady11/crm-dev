@@ -1,6 +1,6 @@
 import type {ReactNode} from "react";
 import {Link} from "react-router-dom";
-import {ArrowLeft} from "lucide-react";
+import {ArrowLeftIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 
@@ -32,7 +32,7 @@ export function DetailPageHeader({backTo, title, meta, actions}: DetailPageHeade
             <div className="flex flex-wrap items-center gap-2">
                 <Button asChild variant="ghost" className="hidden md:inline-flex">
                     <Link to={backTo}>
-                        <ArrowLeft className="size-3" />
+                        <ArrowLeftIcon className="size-3" />
                         {t("actions.back")}
                     </Link>
                 </Button>

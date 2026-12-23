@@ -1,5 +1,5 @@
 import {useQuery} from "@tanstack/react-query";
-import {UserCheckIcon, XIcon} from "lucide-react";
+import {UserCheckIcon, XIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {getClient} from "@/features/clients/api/clients.api.ts";
 import {useTranslation} from "react-i18next";

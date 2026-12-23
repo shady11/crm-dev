@@ -2,7 +2,7 @@ import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx
 import {Button} from "@/components/ui/button.tsx";
 import type {DealDetails, VoidedPayment} from "@/features/deals/api/deals.api.ts";
 import {IconTooltipButton} from "@/components/shared/icon-tooltip-button.tsx";
-import {Ban} from "lucide-react";
+import {ProhibitIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {ReceiptButton} from "@/features/payments/components/receipt-button.tsx";
@@ -87,7 +87,7 @@ export function DealPaymentsHistoryCard({ payments, canRecordPayment, onRecordPa
                                     )}
                                     {canVoid && (
                                         <IconTooltipButton variant="ghost" size="icon-sm" onClick={() => onVoid(p)} label={t("paymentsHistory.void", { ns: "deals" })}>
-                                            <Ban className="size-3.5" />
+                                            <ProhibitIcon className="size-3.5" />
                                         </IconTooltipButton>
                                     )}
                                 </div>

@@ -1,4 +1,4 @@
-import {Trash2, X} from "lucide-react";
+import {TrashIcon, XIcon} from "@phosphor-icons/react";
 import {
     ActionBar,
     ActionBarBody,
@@ -38,13 +38,13 @@ export function UsersActionBar({ selectedCount, isProcessing, onClear, onDeactiv
                         isLoading={isProcessing}
                         onClick={onDeactivate}
                     >
-                        <Trash2 className="size-3.5" />
+                        <TrashIcon className="size-3.5" />
                         {t("card.deactivate")}
                     </Button>
 
                     <ActionBarClose asChild>
                         <Button variant="ghost" size="icon-sm" aria-label={t("actionBar.clearSelection")}>
-                            <X className="size-3.5" />
+                            <XIcon className="size-3.5" />
                         </Button>
                     </ActionBarClose>
                 </ActionBarBody>

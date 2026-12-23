@@ -1,5 +1,5 @@
 import {useTranslation} from "react-i18next";
-import {Check, Minus} from "lucide-react";
+import {CheckIcon, MinusIcon} from "@phosphor-icons/react";
 import {Badge, type BadgeVariant} from "@/components/ui/badge.tsx";
 import {Progress} from "@/components/ui/progress.tsx";
 import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
@@ -60,9 +60,9 @@ export function PlanFeatureList({plan}: {plan: Plan}) {
                 return (
                     <li key={feature} className={cn("flex items-center gap-2", !included && "text-muted-foreground")}>
                         {included ? (
-                            <Check className="text-success size-4 shrink-0" aria-label={t("included")} />
+                            <CheckIcon className="text-success size-4 shrink-0" aria-label={t("included")} />
                         ) : (
-                            <Minus className="size-4 shrink-0" aria-label={t("notIncluded")} />
+                            <MinusIcon className="size-4 shrink-0" aria-label={t("notIncluded")} />
                         )}
                         {t(`features.${feature}.label`)}
                     </li>

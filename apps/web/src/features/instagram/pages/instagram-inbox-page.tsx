@@ -3,7 +3,7 @@ import {Link} from "react-router-dom";
 import {keepPreviousData, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
 import {useTranslation} from "react-i18next";
-import {MessageCircleIcon, UserPlusIcon} from "lucide-react";
+import {InstagramLogoIcon, UserPlusIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card} from "@/components/ui/card.tsx";
@@ -87,7 +87,7 @@ export function InstagramInboxPage() {
             ) : !selected ? (
                 <Empty>
                     <EmptyHeader>
-                        <EmptyMedia variant="icon"><MessageCircleIcon strokeWidth={1.25} /></EmptyMedia>
+                        <EmptyMedia variant="icon"><InstagramLogoIcon weight="light" /></EmptyMedia>
                         <EmptyTitle>{t("inbox.emptyTitle")}</EmptyTitle>
                         <EmptyDescription>{t("inbox.emptyDescription")}</EmptyDescription>
                     </EmptyHeader>

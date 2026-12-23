@@ -1,7 +1,7 @@
 "use client";
 
 import { JsonTreeView as ArkJsonTreeView } from "@ark-ui/react/json-tree-view";
-import { ChevronRightIcon } from "lucide-react";
+import {CaretRightIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
@@ -60,7 +60,7 @@ const JsonTreeViewTree = (
 
   return (
     <ArkJsonTreeView.Tree
-      arrow={<ChevronRightIcon />}
+      arrow={<CaretRightIcon />}
       className={cn(
         "flex w-full min-w-0 flex-col **:gap-1",
         "text-muted-foreground text-xs leading-7",

@@ -1,5 +1,5 @@
 import {Link} from "react-router-dom";
-import {HouseIcon} from "lucide-react";
+import {HouseIcon} from "@phosphor-icons/react";
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {Progress} from "@/components/ui/progress.tsx";
@@ -55,7 +55,7 @@ export function InventoryByProjectCard({data, isLoading}: {data: InventoryByProj
                 <DataTable
                     isLoading={isLoading}
                     isEmpty={data.length === 0}
-                    emptyIcon={<HouseIcon strokeWidth={1.25} />}
+                    emptyIcon={<HouseIcon weight="light" />}
                     emptyTitle={t("inventory.emptyTitle")}
                     emptyDescription={t("inventory.emptyDescription")}
                     cards={data.map((row) => (

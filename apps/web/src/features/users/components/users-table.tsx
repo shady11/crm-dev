@@ -1,5 +1,5 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
-import {ArrowLeftRight, Pen, Trash2, UsersRoundIcon} from "lucide-react";
+import {ArrowsLeftRightIcon, PencilSimpleIcon, TrashIcon, UsersThreeIcon} from "@phosphor-icons/react";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
 import {DataTable} from "@/components/shared/data-table.tsx";
@@ -49,7 +49,7 @@ export function UsersTable({
         <DataTable
             isLoading={isLoading}
             isEmpty={users.length === 0}
-            emptyIcon={<UsersRoundIcon strokeWidth={1.25} />}
+            emptyIcon={<UsersThreeIcon weight="light" />}
             emptyTitle={t("table.empty.title")}
             emptyDescription={t("table.empty.description")}
             cards={users.map((user) => {
@@ -77,7 +77,7 @@ export function UsersTable({
                         </div>
                         <div className="mt-3 flex items-center justify-end gap-1">
                             <IconTooltipButton variant="ghost" size="icon-sm" onClick={() => onEdit(user)} label={t("common:actions.edit")}>
-                                <Pen className="size-3.5" />
+                                <PencilSimpleIcon className="size-3.5" />
                             </IconTooltipButton>
                             {user.role.isBranchScoped && (
                                 <IconTooltipButton
@@ -86,7 +86,7 @@ export function UsersTable({
                                     label={t("card.transferBranch")}
                                     onClick={() => onTransferBranch(user)}
                                 >
-                                    <ArrowLeftRight className="size-3.5" />
+                                    <ArrowsLeftRightIcon className="size-3.5" />
                                 </IconTooltipButton>
                             )}
                             <IconTooltipButton
@@ -96,7 +96,7 @@ export function UsersTable({
                                 onClick={() => onDelete(user)}
                                 label={t("common:actions.delete")}
                             >
-                                <Trash2 className="size-3.5" />
+                                <TrashIcon className="size-3.5" />
                             </IconTooltipButton>
                         </div>
                     </div>
@@ -154,7 +154,7 @@ export function UsersTable({
                             <TableCell>
                                 <div className="flex items-center justify-end gap-1">
                                     <IconTooltipButton variant="ghost" size="icon-sm" onClick={() => onEdit(user)} label={t("common:actions.edit")}>
-                                        <Pen className="size-3.5" />
+                                        <PencilSimpleIcon className="size-3.5" />
                                     </IconTooltipButton>
                                     {user.role.isBranchScoped && (
                                         <IconTooltipButton
@@ -163,7 +163,7 @@ export function UsersTable({
                                             label={t("card.transferBranch")}
                                             onClick={() => onTransferBranch(user)}
                                         >
-                                            <ArrowLeftRight className="size-3.5" />
+                                            <ArrowsLeftRightIcon className="size-3.5" />
                                         </IconTooltipButton>
                                     )}
                                     <IconTooltipButton
@@ -173,7 +173,7 @@ export function UsersTable({
                                         onClick={() => onDelete(user)}
                                         label={t("common:actions.delete")}
                                     >
-                                        <Trash2 className="size-3.5" />
+                                        <TrashIcon className="size-3.5" />
                                     </IconTooltipButton>
                                 </div>
                             </TableCell>

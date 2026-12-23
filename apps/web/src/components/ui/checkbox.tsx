@@ -4,7 +4,7 @@ import {
   Checkbox as ArkCheckbox,
   useCheckboxContext,
 } from "@ark-ui/react/checkbox";
-import { CheckIcon, MinusIcon } from "lucide-react";
+import {CheckIcon, MinusIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { tv } from "tailwind-variants";
 import { cn } from "@/lib/utils";

@@ -4,17 +4,17 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
 import {
-    Building2,
-    EllipsisVertical,
+    BuildingsIcon,
+    DotsThreeVerticalIcon,
     InfoIcon,
-    MapPin,
-    PauseCircle,
-    PencilIcon,
-    Phone,
-    PlayCircle,
-    Plus,
-    Search
-} from "lucide-react";
+    MagnifyingGlassIcon,
+    MapPinIcon,
+    PauseCircleIcon,
+    PencilSimpleIcon,
+    PhoneIcon,
+    PlayCircleIcon,
+    PlusIcon,
+} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
@@ -114,7 +114,7 @@ export function BranchesPage() {
                         onChange={(event) => setSearch(event.target.value)}
                     />
                     <InputGroupAddon>
-                        <Search className="size-4" />
+                        <MagnifyingGlassIcon className="size-4" />
                     </InputGroupAddon>
                 </InputGroup>
                 {canCreate && (
@@ -124,7 +124,7 @@ export function BranchesPage() {
                             setFormOpen(true);
                         }}
                     >
-                        <Plus className="size-4" />
+                        <PlusIcon className="size-4" />
                         {t("page.newBranch")}
                     </Button>
                 )}
@@ -138,7 +138,7 @@ export function BranchesPage() {
                 <Empty>
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
-                            <Building2 />
+                            <BuildingsIcon />
                         </EmptyMedia>
                         {/* "Change your search" only when there is a search to change. */}
                         <EmptyTitle>{t(search ? "page.empty.title" : "page.emptyNone.title")}</EmptyTitle>
@@ -156,7 +156,7 @@ export function BranchesPage() {
                                 <CardHeader className="flex items-start justify-between">
                                     <div className="flex min-w-0 items-center gap-3">
                                         <span className="icon-tile flex size-9 shrink-0 items-center justify-center bg-primary">
-                                            <Building2 className="size-4.5" strokeWidth={1.75} />
+                                            <BuildingsIcon className="size-4.5" />
                                         </span>
                                         {/* Name, then its status underneath, so a long name keeps its room. */}
                                         <div className="min-w-0 space-y-1">
@@ -170,7 +170,7 @@ export function BranchesPage() {
                                         <Menu>
                                             <MenuTrigger asChild>
                                                 <Button size="icon-xs" variant="ghost" aria-label={tCommon("actions.moreActions")}>
-                                                    <EllipsisVertical className="size-3.5"/>
+                                                    <DotsThreeVerticalIcon className="size-3.5"/>
                                                 </Button>
                                             </MenuTrigger>
                                             <MenuContent className="w-40">
@@ -186,7 +186,7 @@ export function BranchesPage() {
                                                                   setEditing(branch);
                                                                   setFormOpen(true);
                                                               }}>
-                                                        <PencilIcon />
+                                                        <PencilSimpleIcon />
                                                         {t("page.card.edit")}
                                                     </MenuItem>
                                                 )}
@@ -198,7 +198,7 @@ export function BranchesPage() {
                                                                       branch,
                                                                   })
                                                               }>
-                                                        {deactivated ? <PlayCircle /> : <PauseCircle />}
+                                                        {deactivated ? <PlayCircleIcon /> : <PauseCircleIcon />}
                                                         {deactivated ? t("page.card.reactivate") : t("page.card.deactivate")}
                                                     </MenuItem>
                                                 )}
@@ -209,7 +209,7 @@ export function BranchesPage() {
 
                                 <CardContent className="space-y-1 text-sm">
                                     <div className="flex items-center gap-2">
-                                        <MapPin className="size-3.5"/>
+                                        <MapPinIcon className="size-3.5"/>
                                         <div className="flex gap-1">
                                             {branch.city ? <span>{branch.city}</span> : null}
                                             -
@@ -217,7 +217,7 @@ export function BranchesPage() {
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <Phone className="size-3.5"/>
+                                        <PhoneIcon className="size-3.5"/>
                                         <div className="flex gap-1">
                                             {branch.phone ? <span>{branch.phone}</span> : null}
                                         </div>

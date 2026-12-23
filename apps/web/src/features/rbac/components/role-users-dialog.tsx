@@ -4,7 +4,7 @@ import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/inpu
 import {useMemo, useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Search} from "lucide-react";
+import {MagnifyingGlassIcon} from "@phosphor-icons/react";
 import {
     Dialog,
     DialogBody,
@@ -59,7 +59,7 @@ export function RoleUsersDialog({role, onOpenChange}: {role: Role | null; onOpen
                             onChange={(event) => setSearch(event.target.value)}
                         />
                         <InputGroupAddon>
-                            <Search className="size-4" />
+                            <MagnifyingGlassIcon className="size-4" />
                         </InputGroupAddon>
                     </InputGroup>
 

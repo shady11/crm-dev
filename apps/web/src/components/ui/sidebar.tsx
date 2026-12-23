@@ -1,7 +1,7 @@
 "use client";
 
 import { ark } from "@ark-ui/react/factory";
-import { PanelLeftIcon } from "lucide-react";
+import {SidebarSimpleIcon} from "@phosphor-icons/react";
 import React from "react";
 import type { VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";
@@ -305,7 +305,7 @@ export const SidebarTrigger = (props: React.ComponentProps<typeof Button>) => {
       variant="ghost"
       {...rest}
     >
-      <PanelLeftIcon className="rtl:rotate-180" />
+      <SidebarSimpleIcon className="rtl:rotate-180" />
       <ark.span className="sr-only">{t("ui.toggleSidebar")}</ark.span>
     </Button>
   );

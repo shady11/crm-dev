@@ -7,7 +7,7 @@ import {
   type MenuContentProps,
   useMenuContext,
 } from "@ark-ui/react/menu";
-import { CheckIcon, ChevronRight } from "lucide-react";
+import {CaretRightIcon, CheckIcon} from "@phosphor-icons/react";
 import type React from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";
@@ -320,7 +320,7 @@ export const MenuSubTrigger = (
       {children}
 
       <MenuShortcut>
-        <ChevronRight />
+        <CaretRightIcon />
       </MenuShortcut>
     </ArkMenu.TriggerItem>
   );

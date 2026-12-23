@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {LayoutGridIcon, ListIcon} from "lucide-react";
+import {GridFourIcon, ListIcon} from "@phosphor-icons/react";
 import {ToggleGroup, ToggleGroupItem} from "@/components/ui/toggle-group.tsx";
 import {TaskStatusCardsGrid} from "@/features/tasks/components/task-status-cards-grid.tsx";
 import {TasksToolbar} from "@/features/tasks/components/tasks-toolbar.tsx";
@@ -74,7 +74,7 @@ export function TasksPage() {
                     value={[view]}
                     onValueChange={({ value }) => setView((value[0] as TasksView) ?? "board")}
                 >
-                    <ToggleGroupItem value="board" aria-label={t("kanban.boardView")}><LayoutGridIcon className="size-3.5" /></ToggleGroupItem>
+                    <ToggleGroupItem value="board" aria-label={t("kanban.boardView")}><GridFourIcon className="size-3.5" /></ToggleGroupItem>
                     <ToggleGroupItem value="table" aria-label={t("kanban.tableView")}><ListIcon className="size-3.5" /></ToggleGroupItem>
                 </ToggleGroup>
             </div>

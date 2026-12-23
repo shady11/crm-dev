@@ -1,5 +1,5 @@
 import { useState } from "react";
-import {ChevronRightIcon, DoorOpenIcon} from "lucide-react";
+import {CaretRightIcon, DoorOpenIcon} from "@phosphor-icons/react";
 import type { Entrance } from "@/features/entrances/types/entrance.types.ts";
 import type { Floor } from "@/features/floors/types/floor.types.ts";
 import { EditEntranceButton } from "./edit-entrance-button.tsx";
@@ -28,11 +28,11 @@ export function EntranceItem({ entrance }: EntranceItemProps) {
                 onClick={() => setIsExpanded(!isExpanded)}
                 aria-expanded={isExpanded}
             >
-                <ChevronRightIcon
+                <CaretRightIcon
                     className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isExpanded && "rotate-90")}
                 />
                 <span className="icon-tile flex size-8 shrink-0 items-center justify-center bg-amber-500">
-                    <DoorOpenIcon className="size-4" strokeWidth={1.75} />
+                    <DoorOpenIcon className="size-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{t("item.titleWithName", { name: entrance.name })}</p>

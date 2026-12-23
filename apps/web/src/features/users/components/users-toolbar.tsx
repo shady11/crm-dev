@@ -1,5 +1,5 @@
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
-import {Plus, Search} from "lucide-react";
+import {MagnifyingGlassIcon, PlusIcon} from "@phosphor-icons/react";
 import {createListCollection} from "@ark-ui/react";
 import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
@@ -76,7 +76,7 @@ export function UsersToolbar({
                     onChange={(e) => onSearchChange(e.target.value)}
                 />
                 <InputGroupAddon>
-                    <Search className="size-4" />
+                    <MagnifyingGlassIcon className="size-4" />
                 </InputGroupAddon>
             </InputGroup>
 
@@ -120,7 +120,7 @@ export function UsersToolbar({
                 </FilterPopover>
 
                 <Button onClick={onAddUser}>
-                    <Plus className="size-3" />
+                    <PlusIcon className="size-3" />
                     {t("toolbar.addUser")}
                 </Button>
             </div>

@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Loader2, TriangleAlert} from "lucide-react";
+import {CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
 import {Controller, useForm} from "react-hook-form";
 import {z} from "zod";
 
@@ -192,7 +192,7 @@ export function ProjectForm({
 
                 {errorMessage && (
                     <Alert variant="destructive" className="mt-4">
-                        <TriangleAlert />
+                        <WarningIcon />
                         <AlertTitle>{errorMessage}</AlertTitle>
                     </Alert>
                 )}
@@ -209,7 +209,7 @@ export function ProjectForm({
                     )}
                 </SheetClose>
                 <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="animate-spin"/>}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin"/>}
                     {submitLabel ?? (project ? t("common:actions.saveChanges") : t("form.submitCreate"))}
                 </Button>
             </SheetFooter>

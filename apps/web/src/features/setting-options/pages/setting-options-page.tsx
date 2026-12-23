@@ -3,7 +3,7 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {useTranslation} from "react-i18next";
-import {Pencil, Plus, SlidersHorizontal, Trash2} from "lucide-react";
+import {PencilSimpleIcon, PlusIcon, SlidersHorizontalIcon, TrashIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Switch} from "@/components/ui/switch.tsx";
@@ -143,7 +143,7 @@ function OptionsPanel({type}: {type: SettingOptionType}) {
                     setFormOpen(true);
                 }}
             >
-                <Pencil className="size-3.5" />
+                <PencilSimpleIcon className="size-3.5" />
             </Button>
             <Button
                 size="icon-sm"
@@ -151,7 +151,7 @@ function OptionsPanel({type}: {type: SettingOptionType}) {
                 aria-label={t("page.rowActions.delete", {code: option.code})}
                 onClick={() => setPending({action: "delete", option})}
             >
-                <Trash2 className="text-destructive size-3.5" />
+                <TrashIcon className="text-destructive size-3.5" />
             </Button>
         </div>
     );
@@ -165,7 +165,7 @@ function OptionsPanel({type}: {type: SettingOptionType}) {
                         setFormOpen(true);
                     }}
                 >
-                    <Plus className="size-4" />
+                    <PlusIcon className="size-4" />
                     {t("page.newOption")}
                 </Button>
             </div>
@@ -173,7 +173,7 @@ function OptionsPanel({type}: {type: SettingOptionType}) {
             <DataTable
                 isLoading={optionsQuery.isLoading}
                 isEmpty={items.length === 0}
-                emptyIcon={<SlidersHorizontal />}
+                emptyIcon={<SlidersHorizontalIcon />}
                 emptyTitle={t("page.empty.title")}
                 emptyDescription={t("page.empty.description")}
                 // On phones a card per option, so the switch and actions stay in reach.

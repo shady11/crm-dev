@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
+import {TrashIcon} from "@phosphor-icons/react";
 import { IconTooltipButton } from "@/components/shared/icon-tooltip-button.tsx";
 import {
     AlertDialog,
@@ -57,7 +57,7 @@ export function DeleteBlockButton({ block }: DeleteBlockButtonProps) {
                 onClick={() => setIsOpen(true)}
                 label={t("common:actions.delete")}
             >
-                <Trash2 className="size-3" />
+                <TrashIcon className="size-3" />
             </IconTooltipButton>
 
             <AlertDialog

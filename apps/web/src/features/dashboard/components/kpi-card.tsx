@@ -1,10 +1,10 @@
 import type {ReactNode} from "react";
-import type {LucideIcon} from "lucide-react";
+import type {Icon as PhosphorIcon} from "@phosphor-icons/react";
 import {Link} from "react-router-dom";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 
 interface KpiCardProps {
-    icon: LucideIcon;
+    icon: PhosphorIcon;
     label: string;
     value: string;
     accent: string;
@@ -26,7 +26,7 @@ export function KpiCard({ icon: Icon, label, value, accent, subtext, to }: KpiCa
                 <div className="flex items-center justify-between gap-3">
                     <p className="min-w-0 text-xs text-muted-foreground sm:text-sm">{label}</p>
                     <div className={`icon-tile flex size-7 shrink-0 items-center justify-center ${accent}`}>
-                        <Icon size={16} strokeWidth={2} />
+                        <Icon size={16} />
                     </div>
                 </div>
                 {/* One line and one size always, so a count and a long amount ("1,234,567 KGS") line up. */}

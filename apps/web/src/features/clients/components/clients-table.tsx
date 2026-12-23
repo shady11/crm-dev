@@ -1,4 +1,4 @@
-import {Pen, Trash2, UsersRoundIcon} from "lucide-react";
+import {PencilSimpleIcon, TrashIcon, UsersThreeIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
@@ -55,7 +55,7 @@ export function ClientsTable({
         <DataTable
             isLoading={isLoading}
             isEmpty={clients.length === 0}
-            emptyIcon={<UsersRoundIcon strokeWidth={1.25} />}
+            emptyIcon={<UsersThreeIcon weight="light" />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={clients.map((client) => {
@@ -81,7 +81,7 @@ export function ClientsTable({
                             <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
                                 {canEdit && (
                                     <IconTooltipButton variant="ghost" size="icon-sm" onClick={() => onEdit(client)} label={t("common:actions.edit")}>
-                                        <Pen className="size-3.5" />
+                                        <PencilSimpleIcon className="size-3.5" />
                                     </IconTooltipButton>
                                 )}
                                 {canDelete && (
@@ -92,7 +92,7 @@ export function ClientsTable({
                                         onClick={() => onDelete(client)}
                                         label={t("common:actions.delete")}
                                     >
-                                        <Trash2 className="size-3.5" />
+                                        <TrashIcon className="size-3.5" />
                                     </IconTooltipButton>
                                 )}
                             </div>
@@ -172,7 +172,7 @@ export function ClientsTable({
                                 <div className="flex items-center justify-end gap-1">
                                     {canEdit && (
                                         <IconTooltipButton variant="ghost" size="icon-sm" onClick={() => onEdit(client)} label={t("common:actions.edit")}>
-                                            <Pen className="size-3.5" />
+                                            <PencilSimpleIcon className="size-3.5" />
                                         </IconTooltipButton>
                                     )}
                                     {canDelete && (
@@ -183,7 +183,7 @@ export function ClientsTable({
                                             onClick={() => onDelete(client)}
                                             label={t("common:actions.delete")}
                                         >
-                                            <Trash2 className="size-3.5" />
+                                            <TrashIcon className="size-3.5" />
                                         </IconTooltipButton>
                                     )}
                                 </div>

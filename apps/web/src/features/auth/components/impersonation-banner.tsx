@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {Eye} from "lucide-react";
+import {EyeIcon} from "@phosphor-icons/react";
 import {Alert, AlertAction, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {endImpersonation} from "../api/auth.api";
@@ -47,7 +47,7 @@ export function ImpersonationBanner() {
 
     return (
         <Alert variant="warning" className="rounded-none border-x-0 border-t-0">
-            <Eye />
+            <EyeIcon />
             <AlertTitle>
                 {t("impersonation.banner", {name: user.name, company: user.company?.name ?? ""})}
             </AlertTitle>

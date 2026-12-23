@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {createListCollection} from "@ark-ui/react";
-import {DollarSignIcon, FileSignatureIcon, TrendingUpIcon, UserPlusIcon} from "lucide-react";
+import {CurrencyDollarIcon, SignatureIcon, TrendUpIcon, UserPlusIcon} from "@phosphor-icons/react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
 import {PeriodDelta} from "@/features/dashboard/components/period-delta.tsx";
@@ -132,7 +132,7 @@ export function DashboardPage() {
 
             <div className={`grid grid-cols-1 gap-4 sm:grid-cols-2 ${canViewLeads ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                 <KpiCard
-                    icon={FileSignatureIcon}
+                    icon={SignatureIcon}
                     label={t("sales.contractsSigned")}
                     value={summary ? formatNumber(summary.current.contractsSigned) : "—"}
                     subtext={delta("contractsSigned")}
@@ -140,14 +140,14 @@ export function DashboardPage() {
                     to={paths.deals.root}
                 />
                 <KpiCard
-                    icon={TrendingUpIcon}
+                    icon={TrendUpIcon}
                     label={t("sales.salesVolume")}
                     value={summary ? formatCurrency(summary.current.salesVolume) : "—"}
                     subtext={delta("salesVolume")}
                     accent="bg-violet-500"
                 />
                 <KpiCard
-                    icon={DollarSignIcon}
+                    icon={CurrencyDollarIcon}
                     label={t("sales.cashCollected")}
                     value={summary ? formatCurrency(summary.current.cashCollected) : "—"}
                     subtext={delta("cashCollected")}

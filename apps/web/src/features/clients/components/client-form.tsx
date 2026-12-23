@@ -1,6 +1,6 @@
 import {useEffect, useMemo} from "react";
 import {zodResolver} from "@hookform/resolvers/zod";
-import {Loader2, TriangleAlert} from "lucide-react";
+import {CircleNotchIcon, WarningIcon} from "@phosphor-icons/react";
 import {Controller, useForm} from "react-hook-form";
 import {z} from "zod";
 import {useTranslation} from "react-i18next";
@@ -167,7 +167,7 @@ export function ClientForm({
 
                 {errorMessage && (
                     <Alert variant="destructive" className="mt-4">
-                        <TriangleAlert />
+                        <WarningIcon />
                         <AlertTitle>{errorMessage}</AlertTitle>
                     </Alert>
                 )}
@@ -181,7 +181,7 @@ export function ClientForm({
                     )}
                 </SheetClose>
                 <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="animate-spin" />}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin" />}
                     {submitLabel ?? (client ? t("form.saveChanges") : t("form.create"))}
                 </Button>
             </SheetFooter>

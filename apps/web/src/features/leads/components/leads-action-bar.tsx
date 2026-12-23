@@ -1,4 +1,4 @@
-import {Trash2, UserRoundCogIcon, X} from "lucide-react";
+import {TrashIcon, UserGearIcon, XIcon} from "@phosphor-icons/react";
 import {
     ActionBar,
     ActionBarBody,
@@ -39,7 +39,7 @@ export function LeadsActionBar({ selectedCount, isProcessing, onClear, onRequest
                 <ActionBarBody>
                     {canReassign && (
                         <Button variant="ghost" size="sm" disabled={isProcessing} onClick={onRequestReassign}>
-                            <UserRoundCogIcon className="size-3.5" />
+                            <UserGearIcon className="size-3.5" />
                             {t("actionBar.reassign")}
                         </Button>
                     )}
@@ -52,14 +52,14 @@ export function LeadsActionBar({ selectedCount, isProcessing, onClear, onRequest
                             isLoading={isProcessing}
                             onClick={onRequestDelete}
                         >
-                            <Trash2 className="size-3.5" />
+                            <TrashIcon className="size-3.5" />
                             {t("actionBar.delete")}
                         </Button>
                     )}
 
                     <ActionBarClose asChild>
                         <Button variant="ghost" size="icon-sm" aria-label={t("actionBar.clearSelection")}>
-                            <X className="size-3.5" />
+                            <XIcon className="size-3.5" />
                         </Button>
                     </ActionBarClose>
                 </ActionBarBody>

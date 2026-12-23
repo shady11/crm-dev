@@ -1,4 +1,4 @@
-import {Loader2} from "lucide-react";
+import {CircleNotchIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button";
 import {SheetFooter} from "@/components/ui/sheet";
 import {useTranslation} from "react-i18next";
@@ -27,7 +27,7 @@ export function BookingFooter({ step, totalSteps, isSubmitting, onBack, onNext, 
                 disabled={isSubmitting}
                 onClick={isLastStep ? onSubmit : onNext}
             >
-                {isSubmitting && <Loader2 className="animate-spin" />}
+                {isSubmitting && <CircleNotchIcon className="animate-spin" />}
                 {isLastStep ? t("booking.confirmReservation") : t("booking.next")}
             </Button>
         </SheetFooter>
