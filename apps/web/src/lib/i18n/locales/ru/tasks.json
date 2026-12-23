@@ -136,6 +136,7 @@
   "autoTitles": {
     "firstContactCall": "Позвонить: {{name}}",
     "confirmDealDocuments": "Проверить документы по сделке {{dealNumber}}",
-    "paymentReminder": "Напомнить {{name}} об оплате по сделке {{dealNumber}}"
+    "paymentReminder": "Напомнить {{name}} об оплате по сделке {{dealNumber}}",
+    "instagramReply": "Ответить в Instagram: {{name}}"
   }
 }

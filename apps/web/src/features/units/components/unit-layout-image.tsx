@@ -1,4 +1,4 @@
-import {ImageIcon} from "lucide-react";
+import {ImageIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Skeleton} from "@/components/ui/skeleton.tsx";
 import {useLayoutImageUrl} from "@/features/units/layouts/use-layouts.ts";

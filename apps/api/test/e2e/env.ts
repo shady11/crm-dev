@@ -16,3 +16,4 @@ process.env.UPLOADS_DIR = path.join(os.tmpdir(), 'crm-e2e-uploads');
 // Reminders and notifications must never leave the machine.
 delete process.env.SMTP_HOST;
 delete process.env.WHATSAPP_ACCESS_TOKEN;
+delete process.env.ANTHROPIC_API_KEY;

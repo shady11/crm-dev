@@ -1,4 +1,4 @@
-import {UsersRoundIcon} from "lucide-react";
+import {UsersThreeIcon} from "@phosphor-icons/react";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Checkbox} from "@/components/ui/checkbox.tsx";
 import {TableBody, TableCell, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
@@ -57,7 +57,7 @@ export function LeadsTable({
         <DataTable
             isLoading={isLoading}
             isEmpty={leads.length === 0}
-            emptyIcon={<UsersRoundIcon strokeWidth={1.25} />}
+            emptyIcon={<UsersThreeIcon />}
             emptyTitle={t("table.emptyTitle")}
             emptyDescription={t("table.emptyDescription")}
             cards={leads.map((lead) => {
@@ -80,7 +80,7 @@ export function LeadsTable({
                                 />
                                 <div className="min-w-0">
                                     <p className="truncate font-medium">{lead.fullName}</p>
-                                    <p className="truncate text-xs text-muted-foreground">{lead.phone}</p>
+                                    <p className="truncate text-xs text-muted-foreground">{lead.phone ?? t("table.noPhone")}</p>
                                     {summary && <p className="truncate text-xs text-muted-foreground">{summary}</p>}
                                 </div>
                             </div>
@@ -148,7 +148,7 @@ export function LeadsTable({
                                 <div className="flex items-center gap-3">
                                     <div>
                                         <p className="font-medium">{lead.fullName}</p>
-                                        <p className="text-xs text-muted-foreground">{lead.phone}</p>
+                                        <p className="text-xs text-muted-foreground">{lead.phone ?? t("table.noPhone")}</p>
                                         {summary && <p className="text-xs text-muted-foreground">{summary}</p>}
                                     </div>
                                 </div>

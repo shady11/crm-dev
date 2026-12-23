@@ -26,7 +26,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog.tsx";
-import {TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
 import {PermissionPicker} from "./permission-picker";
 import {CompanyDiscountLimit} from "./company-discount-limit";
 import type {Permission, Role} from "../types/rbac.types";
@@ -130,7 +130,7 @@ export function RoleFormSheet({open, role, permissions, isSubmitting, onOpenChan
                     <DialogBody className="space-y-5">
                         {editsEveryCompany && role && (
                             <Alert variant="warning">
-                                <TriangleAlert />
+                                <WarningIcon />
                                 <AlertTitle>{t("form.globalWarningTitle")}</AlertTitle>
                                 <AlertDescription>{t("form.globalWarningBody", {count: role.userCount})}</AlertDescription>
                             </Alert>

@@ -11,7 +11,8 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {useMutation} from "@tanstack/react-query";
 import {login} from "@/features/auth/api/auth.api.ts";
 import {authStorage} from "@/features/auth/utils/auth-storage.ts";
-import {Loader2, TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {isAxiosError} from "axios";
@@ -116,7 +117,7 @@ export function LoginForm({
 
                 {mutation.isError && (
                     <Alert variant="destructive" className="mt-6">
-                        <TriangleAlert />
+                        <WarningIcon />
                         {/* SA-12: a suspended company's users are told so, not "wrong password". */}
                         <AlertTitle>
                             {companyInactive ? t("login.companyInactiveTitle") : t("login.failedTitle")}
@@ -134,7 +135,7 @@ export function LoginForm({
                     className="mt-9 w-full"
                     disabled={mutation.isPending}
                 >
-                    {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {mutation.isPending && <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />}
                     {t("login.submit")}
                 </Button>
             </form>

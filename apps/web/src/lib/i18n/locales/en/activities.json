@@ -154,7 +154,8 @@
     "discountApprovedPartially": "Discount approved at {{percent}}% instead of {{requested}}%",
     "discountChanged": "Discount set to {{percent}}%",
     "discountRemoved": "Discount removed",
-    "unitRepriced": "Price of unit \"{{unit}}\" changed by a bulk repricing"
+    "unitRepriced": "Price of unit \"{{unit}}\" changed by a bulk repricing",
+    "leadFromInstagram": "Lead \"{{name}}\" created from Instagram Direct"
   },
   "actor": {
     "impersonated": "{{admin}} (platform support) as {{user}}",

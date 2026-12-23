@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {Link} from "react-router-dom";
 import {useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Lock, Sparkles} from "lucide-react";
+import {LockIcon, SparkleIcon} from "@phosphor-icons/react";
 import {Alert, AlertAction, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {COMPANY_READ_ONLY_EVENT} from "@/lib/api.ts";
@@ -29,7 +29,7 @@ export function TrialBanner() {
     if (company.readOnly) {
         return (
             <Alert variant="destructive" className="rounded-none border-x-0 border-t-0">
-                <Lock />
+                <LockIcon />
                 <AlertTitle>{t("trial.endedTitle")}</AlertTitle>
                 <AlertDescription>
                     {company.canRequestPlan ? t("trial.endedAdmin") : t("trial.endedMember")}
@@ -49,7 +49,7 @@ export function TrialBanner() {
         const daysLeft = Math.max(1, Math.ceil((new Date(company.trialEndsAt).getTime() - Date.now()) / DAY));
         return (
             <Alert variant="info" className="rounded-none border-x-0 border-t-0">
-                <Sparkles />
+                <SparkleIcon />
                 <AlertTitle>{t("trial.daysLeft", {count: daysLeft})}</AlertTitle>
                 <AlertDescription>
                     {t("trial.endsOn", {date: formatDate(company.trialEndsAt, i18n.language).date})}

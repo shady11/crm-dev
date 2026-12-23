@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {KeyRound, UserRound} from "lucide-react";
+import {KeyIcon, UserIcon} from "@phosphor-icons/react";
 import {SettingsLayout, SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {useSettingsSection} from "@/components/shared/use-settings-section.ts";
 import {Button} from "@/components/ui/button.tsx";
@@ -26,8 +26,8 @@ export function ProfilePage() {
 
             <SettingsLayout
                 sections={[
-                    {id: "general", label: t("profile.tabs.general"), icon: UserRound},
-                    {id: "password", label: t("profile.tabs.password"), icon: KeyRound},
+                    {id: "general", label: t("profile.tabs.general"), icon: UserIcon},
+                    {id: "password", label: t("profile.tabs.password"), icon: KeyIcon},
                 ]}
                 activeSection={activeSection}
                 onSelect={selectSection}

@@ -7,14 +7,8 @@ import {
   type TreeCollection as arkTreeCollection,
   useTreeViewContext as useArkTreeViewContext,
 } from "@ark-ui/react/tree-view";
-import {
-  CheckIcon,
-  ChevronRightIcon,
-  FileIcon,
-  FolderIcon,
-  FolderOpenIcon,
-  MinusIcon,
-} from "lucide-react";
+import {FileIcon, FolderIcon, FolderOpenIcon} from "@phosphor-icons/react";
+import {CaretRightIcon, CheckIcon, MinusIcon} from "@/components/ui/line-icons.tsx";
 import React from "react";
 import { tv } from "tailwind-variants";
 import { cn } from "@/lib/utils";
@@ -256,7 +250,7 @@ export const TreeViewBranchIndicator = (
       data-slot="tree-view-branch-indicator"
       {...rest}
     >
-      <ChevronRightIcon />
+      <CaretRightIcon />
     </ArkTreeView.BranchIndicator>
   );
 };

@@ -2,7 +2,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
-import {PercentIcon} from "lucide-react";
+import {PercentIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";

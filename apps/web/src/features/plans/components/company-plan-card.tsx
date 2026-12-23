@@ -1,7 +1,7 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {Clock, Pencil, Trash2} from "lucide-react";
+import {ClockIcon, PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
@@ -111,7 +111,7 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
                 {data && (
                     <CardAction className="flex gap-1">
                         <Button size="sm" variant="outline" onClick={() => openSheet(null)}>
-                            <Pencil className="size-3.5" />
+                            <PencilSimpleIcon className="size-3.5" />
                             {subscription ? t("company.change") : t("company.assign")}
                         </Button>
                         {subscription && (
@@ -121,7 +121,7 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
                                 aria-label={t("company.remove")}
                                 onClick={() => setRemoving(true)}
                             >
-                                <Trash2 className="text-destructive size-3.5" />
+                                <TrashIcon className="text-destructive size-3.5" />
                             </Button>
                         )}
                     </CardAction>
@@ -136,7 +136,7 @@ export function CompanyPlanCard({companyId}: {companyId: string}) {
                     <>
                         {pendingRequest && (
                             <Alert variant="warning">
-                                <Clock />
+                                <ClockIcon />
                                 <AlertTitle>{t("company.request.title", {plan: pendingRequest.plan.name})}</AlertTitle>
                                 <AlertDescription>
                                     <p>

@@ -3,7 +3,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
 import {createListCollection} from "@ark-ui/react";
-import {UsersIcon} from "lucide-react";
+import {UsersIcon} from "@phosphor-icons/react";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow} from "@/components/ui/table.tsx";
@@ -125,7 +125,7 @@ export function TeamPage() {
                         <DataTable
                             isLoading={performance.isLoading}
                             isEmpty={rows.length === 0}
-                            emptyIcon={<UsersIcon strokeWidth={1.25} />}
+                            emptyIcon={<UsersIcon />}
                             emptyTitle={t("team.emptyTitle")}
                             emptyDescription={t("team.emptyDescription")}
                             cards={rows.map((row) => (
@@ -220,7 +220,7 @@ export function TeamPage() {
                     <DataTable
                         isLoading={members.isLoading}
                         isEmpty={(members.data?.items.length ?? 0) === 0}
-                        emptyIcon={<UsersIcon strokeWidth={1.25} />}
+                        emptyIcon={<UsersIcon />}
                         emptyTitle={t("team.emptyTitle")}
                         emptyDescription={t("team.emptyDescription")}
                     >

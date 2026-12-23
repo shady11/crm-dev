@@ -252,6 +252,13 @@
     "unitPricesRepriceRejected": {
       "title": "{{project}} кайра баалоосу четке кагылды",
       "message": "{{count}} бааны четке каккан: {{byName}}: {{reason}}"
+    },
+    "instagramMessage": {
+      "title": "{{leadName}}: Instagram'да жаңы билдирүү"
+    },
+    "instagramInbox": {
+      "title": "Instagram Direct'те жаңы билдирүүлөр",
+      "message": "@{{username}}"
     }
   }
 }

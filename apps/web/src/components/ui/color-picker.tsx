@@ -8,7 +8,8 @@ import {
 } from "@ark-ui/react/color-picker";
 import { ark } from "@ark-ui/react/factory";
 import { Portal } from "@ark-ui/react/portal";
-import { CheckIcon, Pipette } from "lucide-react";
+import {EyedropperIcon} from "@phosphor-icons/react";
+import {CheckIcon} from "@/components/ui/line-icons.tsx";
 import React from "react";
 import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -222,7 +223,7 @@ export const ColorPickerEyeDropperTrigger = (
       asChild
     >
       <Button size={size} variant={variant}>
-        {children || <Pipette />}
+        {children || <EyedropperIcon />}
       </Button>
     </ArkColorPicker.EyeDropperTrigger>
   );

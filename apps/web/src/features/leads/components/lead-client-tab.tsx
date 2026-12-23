@@ -1,5 +1,5 @@
 import {useQuery} from "@tanstack/react-query";
-import {UserPlusIcon} from "lucide-react";
+import {UserPlusIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {DataList, DataListItem, DataListItemLabel, DataListItemValue} from "@/components/ui/data-list.tsx";

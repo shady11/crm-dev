@@ -11,6 +11,7 @@ import { AuthModule } from '@/modules/auth/auth.module';
 import { UsersModule } from '@/modules/users/users.module';
 import { BranchesModule } from '@/modules/branches/branches.module';
 import { LeadsModule } from '@/modules/leads/leads.module';
+import { InstagramModule } from '@/modules/instagram/instagram.module';
 import { ClientsModule } from '@/modules/clients/clients.module';
 import { ProjectsModule } from './modules/projects/projects.module';
 import { BlocksModule } from './modules/blocks/blocks.module';
@@ -71,6 +72,8 @@ import { PlansModule } from '@/modules/plans/plans.module';
     UsersModule,
     BranchesModule,
     LeadsModule,
+    // Instagram Direct: reads messages, picks out the leads, sends replies.
+    InstagramModule,
     ClientsModule,
     ProjectsModule,
     BlocksModule,

@@ -1,4 +1,4 @@
-import {FileTextIcon} from "lucide-react";
+import {FileTextIcon, TagIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import type {Floor} from "@/features/floors/types/floor.types.ts";
@@ -18,7 +18,7 @@ import {
 } from "@/features/projects/types/project.types.ts";
 import {completionQuarter, isBlockBookable} from "@/features/blocks/types/block-sales.ts";
 import {Link} from "react-router-dom";
-import {TagIcon} from "lucide-react";
+
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {UnitPriceHistory} from "@/features/units/components/unit-price-history.tsx";

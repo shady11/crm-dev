@@ -1,6 +1,6 @@
 import type {ReactNode} from "react";
 import {Link} from "react-router-dom";
-import {AlertTriangleIcon, BadgePercentIcon, CalendarRangeIcon, ClockIcon, PhoneMissedIcon, TagIcon, WalletIcon} from "lucide-react";
+import {CalendarDotsIcon, ClockIcon, PhoneXIcon, SealPercentIcon, TagIcon, WalletIcon, WarningIcon} from "@phosphor-icons/react";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {paths} from "@/routes/paths.ts";
 import type {AttentionItems} from "@/features/dashboard/api/dashboard.api.ts";
@@ -80,7 +80,7 @@ export function AttentionCard({data, showOwner, limit}: {data: AttentionItems; s
                                     const waitingDays = deal.reservedAt ? daysSince(deal.reservedAt) : 0;
                                     return (
                                         <Link key={deal.id} to={paths.deals.detail(deal.id)} className={ROW_CLASS}>
-                                            <BadgePercentIcon size={16} className={`shrink-0 ${deal.aboveYourLimit ? "text-muted-foreground" : waitingDays >= 1 ? "text-destructive" : "text-amber-500"}`} />
+                                            <SealPercentIcon size={16} className={`shrink-0 ${deal.aboveYourLimit ? "text-muted-foreground" : waitingDays >= 1 ? "text-destructive" : "text-amber-500"}`} />
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate font-medium">{deal.dealNumber} · {deal.client.fullName}</p>
                                                 <p className="truncate text-xs text-muted-foreground">
@@ -158,7 +158,7 @@ export function AttentionCard({data, showOwner, limit}: {data: AttentionItems; s
                             >
                                 {shown(scheduleNeeded.deals).map((deal) => (
                                     <Link key={deal.id} to={paths.deals.payments(deal.id)} className={ROW_CLASS}>
-                                        <CalendarRangeIcon size={16} className="shrink-0 text-amber-500" />
+                                        <CalendarDotsIcon size={16} className="shrink-0 text-amber-500" />
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate font-medium">{deal.dealNumber} · {deal.client.fullName}</p>
                                             <p className="truncate text-xs text-muted-foreground">
@@ -205,7 +205,7 @@ export function AttentionCard({data, showOwner, limit}: {data: AttentionItems; s
                             >
                                 {shown(overdueFollowUps.leads).map((lead) => (
                                     <Link key={lead.id} to={paths.leadDetail(lead.id)} className={ROW_CLASS}>
-                                        <PhoneMissedIcon size={16} className="shrink-0 text-destructive" />
+                                        <PhoneXIcon size={16} className="shrink-0 text-destructive" />
                                         <div className="min-w-0 flex-1">
                                             <p className="truncate font-medium">{lead.fullName}</p>
                                             <p className="truncate text-xs text-muted-foreground">
@@ -229,7 +229,7 @@ export function AttentionCard({data, showOwner, limit}: {data: AttentionItems; s
                                     const days = daysUntil(task.dueDate);
                                     return (
                                         <Link key={task.id} to={paths.tasks.root} className={ROW_CLASS}>
-                                            <AlertTriangleIcon size={16} className={`shrink-0 ${days < 0 ? "text-destructive" : "text-amber-500"}`} />
+                                            <WarningIcon size={16} className={`shrink-0 ${days < 0 ? "text-destructive" : "text-amber-500"}`} />
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate font-medium">{taskTitle(task)}</p>
                                                 <p className="text-xs text-muted-foreground">

@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {type DateValue, parseDate} from "@ark-ui/react";
-import {KeyRoundIcon, RulerIcon} from "lucide-react";
+import {KeyIcon, RulerIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 import {Card} from "@/components/ui/card.tsx";
@@ -53,7 +53,7 @@ export function DealHandoverCard({deal, onRemeasure, onHandOver, onRefundOverpai
         <Card className="gap-0 py-0">
             <div className="flex min-h-14 items-center gap-2.5 border-b px-5 py-3">
                 <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <KeyRoundIcon className="size-4" />
+                    <KeyIcon className="size-4" />
                 </span>
                 <h3 className="text-sm font-semibold">{t("handover.title")}</h3>
             </div>
@@ -107,7 +107,7 @@ export function DealHandoverCard({deal, onRemeasure, onHandOver, onRefundOverpai
                 <section className="flex flex-col gap-2 py-4">
                     <div className="flex items-center justify-between gap-2">
                         <p className="flex items-center gap-1.5 text-sm font-medium">
-                            <KeyRoundIcon className="size-3.5 text-muted-foreground" />
+                            <KeyIcon className="size-3.5 text-muted-foreground" />
                             {t("handover.keys")}
                         </p>
                         {!deal.handedOverAt && onHandOver && (

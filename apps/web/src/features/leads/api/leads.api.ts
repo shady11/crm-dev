@@ -9,7 +9,10 @@ export type LeadClient = { id: string; fullName: string; phone: string } | null;
 export interface Lead {
     id: string;
     fullName: string;
-    phone: string;
+    // null: from Instagram Direct, no number given yet.
+    phone: string | null;
+    // The Direct conversation it came from.
+    instagramConversationId: string | null;
     email: string | null;
     source: string | null;
     status: LeadStatus;
@@ -71,7 +74,8 @@ export async function getLead(id: string) {
 
 export type CreateLeadPayload = {
     fullName: string;
-    phone: string;
+    // Only a lead from Instagram Direct can do without.
+    phone?: string;
     email?: string;
     source?: string;
     status?: LeadStatus;
@@ -89,6 +93,19 @@ export type CreateLeadPayload = {
     // Required when status is LOST; the note only for OTHER.
     lostReason?: LeadLostReason | null;
     lostNote?: string | null;
+};
+
+/** Values to open the form for a new lead with. */
+export type LeadDraft = {
+    fullName: string;
+    phone: string | null;
+    source: string;
+    rooms: number | null;
+    budget: number | null;
+    financingType: FinancingType | null;
+    preferredProject: { id: string; name: string } | null;
+    comment: string | null;
+    managerId: string | null;
 };
 
 export type UpdateLeadPayload = Partial<CreateLeadPayload>;

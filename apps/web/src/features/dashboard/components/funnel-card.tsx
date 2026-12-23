@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Download, Loader2} from "lucide-react";
+import {CircleNotchIcon, DownloadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {Bar, BarChart, CartesianGrid, LabelList, XAxis} from "recharts";
 import {createListCollection} from "@ark-ui/react";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
@@ -77,7 +77,7 @@ export function FunnelCard({
                         </Select>
                     ) : null}
                     <Button variant="secondary" size="sm" onClick={handleExport} disabled={isExporting}>
-                        {isExporting ? <Loader2 className="animate-spin" /> : <Download />}
+                        {isExporting ? <CircleNotchIcon className="animate-spin" /> : <DownloadSimpleIcon />}
                         {t("funnel.export")}
                     </Button>
                 </CardAction>

@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Pen, Trash2} from "lucide-react";
+import {PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
 import {Button} from "@/components/ui/button.tsx";
 import {IconTooltipButton} from "@/components/shared/icon-tooltip-button.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -135,12 +135,12 @@ export function TaskDetailsSheet({ task, open, onOpenChange, onEdit }: TaskDetai
                                     onClick={() => setPendingDelete(task)}
                                     label={t("deleteDialog.delete")}
                                 >
-                                    <Trash2 className="size-4" />
+                                    <TrashIcon className="size-4" />
                                 </IconTooltipButton>
                             )}
                             {canEditTask(user) && (
                                 <Button variant="secondary" className="flex-1" onClick={() => onEdit(task)}>
-                                    <Pen className="size-4" />
+                                    <PencilSimpleIcon className="size-4" />
                                     {t("details.edit")}
                                 </Button>
                             )}

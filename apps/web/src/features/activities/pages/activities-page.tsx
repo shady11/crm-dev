@@ -2,7 +2,7 @@ import {useState} from "react";
 import {useQuery} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {createListCollection} from "@ark-ui/react";
-import {History} from "lucide-react";
+import {ClockCounterClockwiseIcon} from "@phosphor-icons/react";
 import {Toggle} from "@/components/ui/toggle.tsx";
 import {FilterPopover} from "@/components/shared/filter-popover.tsx";
 import {DateField} from "@/components/shared/date-field.tsx";
@@ -249,7 +249,7 @@ export function ActivitiesPage() {
                 <Empty>
                     <EmptyHeader>
                         <EmptyMedia variant="icon">
-                            <History />
+                            <ClockCounterClockwiseIcon />
                         </EmptyMedia>
                         <EmptyTitle>{t("page.empty.title")}</EmptyTitle>
                         <EmptyDescription>{t("page.empty.description")}</EmptyDescription>

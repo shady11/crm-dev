@@ -1,5 +1,6 @@
 import { useState } from "react";
-import {Loader2, Plus, Trash2, TriangleAlert} from "lucide-react";
+import {TrashIcon, WarningIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon, PlusIcon} from "@/components/ui/line-icons.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { IconTooltipButton } from "@/components/shared/icon-tooltip-button.tsx";
 import {Field, FieldError, FieldGroup, FieldLabel} from "@/components/ui/field.tsx";
@@ -147,7 +148,7 @@ export function BulkFloorsForm({
                             onClick={addFloor}
                             disabled={isSubmitting}
                         >
-                            <Plus className="size-3 mr-1" /> {t("bulk.addFloor")}</Button>
+                            <PlusIcon className="size-3 mr-1" /> {t("bulk.addFloor")}</Button>
                     </div>
 
                     <div className="space-y-2">
@@ -179,7 +180,7 @@ export function BulkFloorsForm({
                                             disabled={isSubmitting || floors.length === 1}
                                             label={t("common:actions.delete")}
                                         >
-                                            <Trash2 className="size-3" />
+                                            <TrashIcon className="size-3" />
                                         </IconTooltipButton>
                                     </div>
                                     <FieldError>
@@ -194,14 +195,14 @@ export function BulkFloorsForm({
 
                     {duplicateNumbers.length > 0 && (
                         <Alert variant="destructive" className="mt-4 items-center">
-                            <TriangleAlert />
+                            <WarningIcon />
                             <AlertTitle>{t("bulk.duplicateNumbersAlert")}</AlertTitle>
                         </Alert>
                     )}
 
                     {errorMessage && (
                         <Alert variant="destructive" className="mt-4">
-                            <TriangleAlert />
+                            <WarningIcon />
                             <AlertTitle>{errorMessage}</AlertTitle>
                         </Alert>
                     )}
@@ -224,7 +225,7 @@ export function BulkFloorsForm({
                     className="flex-1"
                     disabled={isSubmitting}
                 >
-                    {isSubmitting && <Loader2 className="animate-spin" />}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin" />}
                     {t("bulk.submitCreate", { count: floors.length })}
                 </Button>
             </SheetFooter>

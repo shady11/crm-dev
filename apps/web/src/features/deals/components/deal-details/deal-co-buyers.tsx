@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {Link} from "react-router-dom";
-import {CircleAlertIcon, PencilIcon, PhoneIcon, UserPlusIcon, UsersRoundIcon, XIcon} from "lucide-react";
+import {PencilSimpleIcon, PhoneIcon, UserPlusIcon, UsersThreeIcon, WarningCircleIcon} from "@phosphor-icons/react";
+import {XIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -46,13 +47,13 @@ export function DealCoBuyersCard({deal, onEdit}: DealCoBuyersCardProps) {
             <div className="flex min-h-14 items-center justify-between gap-2 border-b px-5 py-3">
                 <div className="flex items-center gap-2.5">
                     <span className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                        <UsersRoundIcon className="size-4" />
+                        <UsersThreeIcon className="size-4" />
                     </span>
                     <h3 className="text-sm font-semibold">{t("coBuyers.title")}</h3>
                 </div>
                 {onEdit && (
                     <Button variant="ghost" size="xs" onClick={onEdit}>
-                        {coBuyers.length > 0 ? <PencilIcon className="size-3" /> : <UserPlusIcon className="size-3" />}
+                        {coBuyers.length > 0 ? <PencilSimpleIcon className="size-3" /> : <UserPlusIcon className="size-3" />}
                         {t(coBuyers.length > 0 ? "coBuyers.edit" : "coBuyers.add")}
                     </Button>
                 )}
@@ -82,7 +83,7 @@ export function DealCoBuyersCard({deal, onEdit}: DealCoBuyersCardProps) {
                                             </a>
                                             {!hasId && deal.status === "RESERVED" && (
                                                 <p className="mt-1 flex items-start gap-1 text-xs text-warning-foreground">
-                                                    <CircleAlertIcon className="mt-px size-3 shrink-0 text-warning" />
+                                                    <WarningCircleIcon className="mt-px size-3 shrink-0 text-warning" />
                                                     {t("coBuyers.idMissing")}
                                                 </p>
                                             )}

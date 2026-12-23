@@ -1,6 +1,18 @@
 import type {ReactNode} from "react";
 import {Link} from "react-router-dom";
-import {BriefcaseBusinessIcon, Building2Icon, CircleAlertIcon, CircleCheckIcon, ExternalLinkIcon, FileTextIcon, type LucideIcon, MailIcon, PhoneIcon, RepeatIcon, UserRoundIcon, UserRoundXIcon} from "lucide-react";
+import {
+    type Icon as PhosphorIcon,
+    BriefcaseIcon,
+    BuildingsIcon,
+    CheckCircleIcon,
+    EnvelopeIcon,
+    FileTextIcon,
+    PhoneIcon,
+    UserIcon,
+    UserMinusIcon,
+    WarningCircleIcon,
+} from "@phosphor-icons/react";
+import {ArrowSquareOutIcon, RepeatIcon} from "@/components/ui/line-icons.tsx";
 import {useTranslation} from "react-i18next";
 import {Avatar, AvatarFallback} from "@/components/ui/avatar.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -28,7 +40,7 @@ interface DealDetailsSidebarProps {
     handover?: ReactNode;
 }
 
-function InfoCard({icon: Icon, title, action, children}: {icon: LucideIcon; title: string; action?: ReactNode; children: ReactNode}) {
+function InfoCard({icon: Icon, title, action, children}: {icon: PhosphorIcon; title: string; action?: ReactNode; children: ReactNode}) {
     return (
         <Card className="gap-0 py-0">
             <div className="flex min-h-14 items-center justify-between gap-2 border-b px-5 py-3">
@@ -87,13 +99,13 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
         <div className="grid items-start gap-4 md:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-4">
                 <InfoCard
-                    icon={Building2Icon}
+                    icon={BuildingsIcon}
                     title={t("sidebar.unit")}
                     action={
                         <Button variant="ghost" size="xs" asChild>
                             <a href={paths.units.infoSheet(unit.id)} target="_blank" rel="noopener noreferrer">
                                 {t("sidebar.unitSheet")}
-                                <ExternalLinkIcon className="size-3" />
+                                <ArrowSquareOutIcon className="size-3" />
                             </a>
                         </Button>
                     }
@@ -110,7 +122,7 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
                     </dl>
                 </InfoCard>
 
-                <InfoCard icon={UserRoundIcon} title={t("sidebar.client")}>
+                <InfoCard icon={UserIcon} title={t("sidebar.client")}>
                     <div className="flex flex-col gap-1.5">
                         <Link to={paths.clients.detail(client.id)} className="text-base font-semibold hover:underline">
                             {client.fullName}
@@ -124,7 +136,7 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
                         </div>
                         {client.email && (
                             <a href={`mailto:${client.email}`} className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-                                <MailIcon size={14} className="shrink-0" />
+                                <EnvelopeIcon size={14} className="shrink-0" />
                                 <span className="truncate">{client.email}</span>
                             </a>
                         )}
@@ -132,7 +144,7 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
                     {/* A contract can't be signed without these, so say so before anyone tries. */}
                     {(deal.status === DealStatus.RESERVED || hasId) && (
                         <p className={`flex items-start gap-1.5 rounded-lg px-3 py-2 text-xs ${hasId ? "bg-success/10 text-success-foreground" : "bg-warning/15 text-warning-foreground"}`}>
-                            {hasId ? <CircleCheckIcon className="mt-px size-3.5 shrink-0" /> : <CircleAlertIcon className="mt-px size-3.5 shrink-0" />}
+                            {hasId ? <CheckCircleIcon className="mt-px size-3.5 shrink-0" /> : <WarningCircleIcon className="mt-px size-3.5 shrink-0" />}
                             {hasId ? t("sidebar.idOnFile") : t("sidebar.idMissing")}
                         </p>
                     )}
@@ -143,7 +155,7 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
 
             <div className="flex min-w-0 flex-col gap-4">
                 <InfoCard
-                    icon={BriefcaseBusinessIcon}
+                    icon={BriefcaseIcon}
                     title={t("managerCard.title")}
                     action={
                         canReassign && (
@@ -166,7 +178,7 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
                                 </div>
                                 {!manager.isActive && (
                                     <p className="flex items-start gap-1.5 text-xs text-warning-foreground">
-                                        <UserRoundXIcon className="mt-px size-3.5 shrink-0 text-warning" />
+                                        <UserMinusIcon className="mt-px size-3.5 shrink-0 text-warning" />
                                         {t("sidebar.managerInactive")}
                                     </p>
                                 )}
@@ -174,7 +186,7 @@ export function DealDetailsSidebar({deal, canReassign, onReassign, onEditCoBuyer
                         </div>
                     ) : (
                         <p className="flex items-start gap-1.5 text-sm text-warning-foreground">
-                            <UserRoundXIcon className="mt-0.5 size-4 shrink-0 text-warning" />
+                            <UserMinusIcon className="mt-0.5 size-4 shrink-0 text-warning" />
                             {t("sidebar.noManager")}
                         </p>
                     )}

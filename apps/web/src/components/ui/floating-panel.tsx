@@ -6,7 +6,7 @@ import {
   useFloatingPanelContext,
 } from "@ark-ui/react/floating-panel";
 import { Portal } from "@ark-ui/react/portal";
-import { Maximize, MaximizeIcon, MinimizeIcon, MinusIcon } from "lucide-react";
+import {CornersInIcon, CornersOutIcon, MinusIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 import { Button, type ButtonProps } from "@/components/ui/button";
@@ -166,7 +166,7 @@ export const FloatingPanelMaximize = (
   return (
     <ArkFloatingPanel.StageTrigger {...rest} asChild stage="maximized">
       <Button aria-label="Maximize" size={size} variant={variant}>
-        <Maximize />
+        <CornersOutIcon />
       </Button>
     </ArkFloatingPanel.StageTrigger>
   );
@@ -178,8 +178,8 @@ export const FloatingPanelRestore = (props: FloatingPanelStageTriggerProps) => {
   return (
     <ArkFloatingPanel.StageTrigger {...rest} asChild stage="default">
       <Button aria-label="Restore" size={size} variant={variant}>
-        <MinimizeIcon className="hidden group-data-maximized/floating-panel:block" />
-        <MaximizeIcon className="hidden group-data-minimized/floating-panel:block" />
+        <CornersInIcon className="hidden group-data-maximized/floating-panel:block" />
+        <CornersOutIcon className="hidden group-data-minimized/floating-panel:block" />
       </Button>
     </ArkFloatingPanel.StageTrigger>
   );

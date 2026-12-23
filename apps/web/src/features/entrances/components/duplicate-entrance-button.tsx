@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Copy } from "lucide-react";
+import {CopyIcon} from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button.tsx";
 import {
     AlertDialog,
@@ -56,7 +56,7 @@ export function DuplicateEntranceButton({ entrance }: DuplicateEntranceButtonPro
                 onClick={() => setOpen(true)}
                 aria-label={t("common:actions.duplicate")}
             >
-                <Copy className="size-3" />
+                <CopyIcon className="size-3" />
             </Button>
 
             <AlertDialog

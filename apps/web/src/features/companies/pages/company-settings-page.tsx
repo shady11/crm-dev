@@ -2,7 +2,7 @@ import {useEffect, useState, type ReactNode} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {useCan} from "@/features/auth/hooks/use-can.ts";
-import {Building2, CalendarClock, ScrollText, WalletCards} from "lucide-react";
+import {BuildingsIcon, CalendarDotsIcon, CardholderIcon, PlugsIcon, ScrollIcon} from "@phosphor-icons/react";
 import {SettingsLayout, SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {useSettingsSection} from "@/components/shared/use-settings-section.ts";
 import {Button} from "@/components/ui/button.tsx";
@@ -15,6 +15,7 @@ import {
     type UpdateOwnCompanyPayload,
 } from "@/features/companies/api/companies.api.ts";
 import {SettingOptionSelect} from "@/features/setting-options/components/setting-option-select.tsx";
+import {IntegrationsSection} from "@/features/integrations/components/integrations-section.tsx";
 import {OwnPlanSection} from "@/features/plans/components/own-plan-section.tsx";
 
 const EMPTY: UpdateOwnCompanyPayload = {name: "", currency: "", locale: "", timezone: ""};
@@ -68,7 +69,7 @@ const EMPTY_LEGAL: LegalForm = {
     bankName: "", bankAccount: "", bankBic: "",
 };
 
-const SECTION_IDS = ["general", "reservations", "legal", "plan"] as const;
+const SECTION_IDS = ["general", "reservations", "legal", "integrations", "plan"] as const;
 
 export function CompanySettingsPage() {
     const {t} = useTranslation("settings");
@@ -156,10 +157,11 @@ export function CompanySettingsPage() {
 
             <SettingsLayout
                 sections={[
-                    {id: "general", label: t("page.formTitle"), icon: Building2},
-                    {id: "reservations", label: t("reservations.title"), icon: CalendarClock},
-                    {id: "legal", label: t("legal.title"), icon: ScrollText},
-                    {id: "plan", label: t("own.title", {ns: "plans"}), icon: WalletCards},
+                    {id: "general", label: t("page.formTitle"), icon: BuildingsIcon},
+                    {id: "reservations", label: t("reservations.title"), icon: CalendarDotsIcon},
+                    {id: "legal", label: t("legal.title"), icon: ScrollIcon},
+                    {id: "integrations", label: t("integrations.title"), icon: PlugsIcon},
+                    {id: "plan", label: t("own.title", {ns: "plans"}), icon: CardholderIcon},
                 ]}
                 activeSection={activeSection}
                 onSelect={selectSection}
@@ -330,6 +332,7 @@ export function CompanySettingsPage() {
                     </fieldset>
                     </form>
                 )}
+                {activeSection === "integrations" && <IntegrationsSection />}
                 {activeSection === "plan" && <OwnPlanSection />}
             </SettingsLayout>
         </div>

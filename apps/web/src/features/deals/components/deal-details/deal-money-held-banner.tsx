@@ -1,4 +1,4 @@
-import {WalletIcon} from "lucide-react";
+import {WalletIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Alert, AlertAction, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";

@@ -78,7 +78,13 @@ export function useLeadsList() {
 
     // ?lead=<id> opens that lead's details sheet: where a "lead reassigned
     // to you" notification points, since a lead has no page of its own.
-    const linkedLeadId = searchParams.get("lead");
+    // The URL updates a moment after the sheet is told to close. Until then
+    // closedLinkId keeps it shut: a sheet closing late would take the edit form
+    // that opens in its place down with it.
+    const leadParam = searchParams.get("lead");
+    const [closedLinkId, setClosedLinkId] = useState<string | null>(null);
+    if (closedLinkId && !leadParam) setClosedLinkId(null);
+    const linkedLeadId = leadParam === closedLinkId ? null : leadParam;
     const linkedLeadQuery = useQuery({
         queryKey: ["leads", "detail", linkedLeadId],
         queryFn: () => getLead(linkedLeadId!),
@@ -373,6 +379,7 @@ export function useLeadsList() {
     const closeDetails = () => {
         setDetailsTarget(null);
         if (linkedLeadId) {
+            setClosedLinkId(linkedLeadId);
             setSearchParams((prev) => {
                 const params = new URLSearchParams(prev);
                 params.delete("lead");

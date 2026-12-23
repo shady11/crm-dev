@@ -4,7 +4,7 @@ import {
   Accordion as ArkAccordion,
   useAccordionContext,
 } from "@ark-ui/react/accordion";
-import { ChevronDownIcon } from "lucide-react";
+import {CaretDownIcon} from "@/components/ui/line-icons.tsx";
 import type React from "react";
 import { cn } from "@/lib/utils";
 
@@ -71,7 +71,7 @@ export const AccordionTrigger = (
       {children}
 
       <ArkAccordion.ItemIndicator data-slot="accordion-indicator">
-        <ChevronDownIcon
+        <CaretDownIcon
           className={cn(
             "translate-y-0.5",
             "size-4",

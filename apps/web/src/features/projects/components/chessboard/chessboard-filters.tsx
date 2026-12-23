@@ -1,5 +1,5 @@
 import {createListCollection} from "@ark-ui/react";
-import {ChevronsUpDown} from "lucide-react";
+import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button";
 import {Field, FieldGroup} from "@/components/ui/field";
 import {Popover, PopoverContent, PopoverTrigger,} from "@/components/ui/popover";
@@ -226,7 +226,7 @@ export function ChessboardFilters({
                                     className="w-full justify-between text-left font-normal"
                                 >
                                     <span className="truncate">{getRoomsSummary()}</span>
-                                    <ChevronsUpDown className="opacity-60" />
+                                    <CaretUpDownIcon className="opacity-60" />
                                 </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-52 space-y-3 p-3">
@@ -266,7 +266,7 @@ export function ChessboardFilters({
                                     className="w-full justify-between text-left font-normal"
                                 >
                                     <span className="truncate">{getAreaSummary()}</span>
-                                    <ChevronsUpDown className="opacity-60" />
+                                    <CaretUpDownIcon className="opacity-60" />
                                 </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-52 space-y-3 p-3">
@@ -346,7 +346,7 @@ export function ChessboardFilters({
                                     className="w-full justify-between text-left font-normal"
                                 >
                                     <span className="truncate">{getPriceSummary()}</span>
-                                    <ChevronsUpDown className="opacity-60" />
+                                    <CaretUpDownIcon className="opacity-60" />
                                 </Button>
                             </PopoverTrigger>
                             <PopoverContent className="w-52 space-y-3 p-3">

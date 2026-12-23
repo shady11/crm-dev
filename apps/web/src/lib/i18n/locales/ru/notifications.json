@@ -252,6 +252,13 @@
     "unitPricesRepriceRejected": {
       "title": "Переоценка {{project}} отклонена",
       "message": "{{count}} цен отклонил(а) {{byName}}: {{reason}}"
+    },
+    "instagramMessage": {
+      "title": "{{leadName}}: новое сообщение в Instagram"
+    },
+    "instagramInbox": {
+      "title": "Новые сообщения в Instagram Direct",
+      "message": "@{{username}}"
     }
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {Loader2, TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
+import {CircleNotchIcon} from "@/components/ui/line-icons.tsx";
 import {Controller, useForm} from "react-hook-form";
 import { z } from "zod";
 import {useTranslation} from "react-i18next";
@@ -185,7 +186,7 @@ export function BlockForm({
 
                 {errorMessage && (
                     <Alert variant="destructive" className="mt-4">
-                        <TriangleAlert />
+                        <WarningIcon />
                         <AlertTitle>{errorMessage}</AlertTitle>
                     </Alert>
                 )}
@@ -204,7 +205,7 @@ export function BlockForm({
                     )}
                 </SheetClose>
                 <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                    {isSubmitting && <Loader2 className="animate-spin"/>}
+                    {isSubmitting && <CircleNotchIcon className="animate-spin"/>}
                     {submitLabel ?? (block ? t("common:actions.saveChanges") : t("form.submitCreate"))}
                 </Button>
             </SheetFooter>

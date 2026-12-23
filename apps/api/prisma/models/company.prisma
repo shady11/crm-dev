@@ -68,6 +68,9 @@ model Company {
   // roles (companyId == null) are not related to any one Company.
   roles Role[]
 
+  instagramAccounts      InstagramAccount[]
+  instagramConversations InstagramConversation[]
+
   unitPriceRequests UnitPriceRequest[]
   unitLayouts       UnitLayout[]
 

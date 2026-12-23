@@ -1,6 +1,6 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {useTranslation} from "react-i18next";
-import {TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
 import {Alert, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Input, type InputProps} from "@/components/ui/input.tsx";
@@ -105,7 +105,7 @@ export function CompanyFormSheet({open, company, isSubmitting, formError, onOpen
                         {/* At the top, so it is seen without scrolling down to it. */}
                         {shownError ? (
                             <Alert variant="destructive" className="mt-4">
-                                <TriangleAlert />
+                                <WarningIcon />
                                 <AlertTitle>{shownError}</AlertTitle>
                             </Alert>
                         ) : null}

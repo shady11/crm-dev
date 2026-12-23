@@ -1,7 +1,7 @@
 import type {ReactNode} from "react";
 import {useParams} from "react-router-dom";
 import {useQuery} from "@tanstack/react-query";
-import {Building2, CalendarIcon, CheckCircle2Icon, DoorOpenIcon, MapPinIcon, TimerIcon} from "lucide-react";
+import {BuildingsIcon, CalendarBlankIcon, CheckCircleIcon, DoorOpenIcon, MapPinIcon, TimerIcon} from "@phosphor-icons/react";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {useTranslation} from "react-i18next";
 
@@ -74,9 +74,9 @@ export function ProjectOverview() {
             {/* Units by status, in the same colours as the chessboard. */}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <KpiCard icon={DoorOpenIcon} accent="bg-violet-500" label={t("overview.unitsTotal")} value={String(project._count?.units ?? 0)} />
-                <KpiCard icon={CheckCircle2Icon} accent={UNIT_STATUS_CLASSES[UnitStatus.AVAILABLE]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.AVAILABLE])} value={count(UnitStatus.AVAILABLE)} />
+                <KpiCard icon={CheckCircleIcon} accent={UNIT_STATUS_CLASSES[UnitStatus.AVAILABLE]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.AVAILABLE])} value={count(UnitStatus.AVAILABLE)} />
                 <KpiCard icon={TimerIcon} accent={UNIT_STATUS_CLASSES[UnitStatus.RESERVED]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.RESERVED])} value={count(UnitStatus.RESERVED)} />
-                <KpiCard icon={Building2} accent={UNIT_STATUS_CLASSES[UnitStatus.SOLD]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.SOLD])} value={count(UnitStatus.SOLD)} />
+                <KpiCard icon={BuildingsIcon} accent={UNIT_STATUS_CLASSES[UnitStatus.SOLD]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.SOLD])} value={count(UnitStatus.SOLD)} />
             </div>
 
             <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -102,7 +102,7 @@ export function ProjectOverview() {
                             <DetailRow label={t("form.handoverDateLabel")}>
                                 {project.handoverDate ? (
                                     <span className="inline-flex items-center gap-1.5">
-                                        <CalendarIcon className="size-3.5 shrink-0 text-muted-foreground" />
+                                        <CalendarBlankIcon className="size-3.5 shrink-0 text-muted-foreground" />
                                         {formatDay(project.handoverDate, {utc: true})}
                                     </span>
                                 ) : "—"}
@@ -129,7 +129,7 @@ export function ProjectOverview() {
                                         <div key={block.id} className="flex items-center justify-between gap-3 py-3">
                                             <div className="flex min-w-0 items-center gap-3">
                                                 <span className="icon-tile flex size-8 shrink-0 items-center justify-center bg-primary">
-                                                    <Building2 className="size-4" strokeWidth={1.75} />
+                                                    <BuildingsIcon className="size-4" />
                                                 </span>
                                                 <div className="min-w-0">
                                                     <p className="truncate text-sm font-medium">{t("blocks:item.titleWithName", {name: block.name})}</p>

@@ -14,7 +14,8 @@ import {
     MenuSeparator,
     MenuTrigger
 } from "@/components/ui/menu.tsx";
-import {BadgeCheck, Bell, ChevronsUpDown, LogOut} from "lucide-react";
+import {BellIcon, SealCheckIcon, SignOutIcon} from "@phosphor-icons/react";
+import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {disconnectNotificationsSocket} from "@/lib/socket.ts";
 import {useTranslation} from "react-i18next";
 import {paths} from "@/routes/paths.ts";
@@ -57,7 +58,7 @@ export function NavUser({
                                 <span className="truncate font-medium">{user.name}</span>
                                 <span className="truncate text-xs">{user.email}</span>
                             </div>
-                            <ChevronsUpDown className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
+                            <CaretUpDownIcon className="ml-auto size-4 group-data-[collapsible=icon]:hidden" />
                         </SidebarMenuButton>
                     </MenuTrigger>
                     <MenuContent
@@ -79,17 +80,17 @@ export function NavUser({
                         </MenuGroup>
                         <MenuGroup>
                             <MenuItem value="account" onClick={() => navigate(paths.profile)}>
-                                <BadgeCheck />
+                                <SealCheckIcon />
                                 {t("userMenu.account")}
                             </MenuItem>
                             <MenuItem value="notifications">
-                                <Bell />
+                                <BellIcon />
                                 {t("userMenu.notifications")}
                             </MenuItem>
                         </MenuGroup>
                         <MenuSeparator />
                         <MenuItem value="logout" onClick={logout}>
-                            <LogOut />
+                            <SignOutIcon />
                             {t("userMenu.logOut")}
                         </MenuItem>
                     </MenuContent>

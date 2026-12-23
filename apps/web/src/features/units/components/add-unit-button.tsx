@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Plus} from "lucide-react";
+import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import {UnitForm} from "./unit-form.tsx";
@@ -37,7 +37,7 @@ export function AddUnitButton({
                 variant="outline"
                 onClick={() => setOpen(true)}
             >
-                <Plus className="size-3" />
+                <PlusIcon className="size-3" />
                 {/* Icon only on phones, where the row has no room for the label. */}
                 <span className="max-sm:sr-only">{t("actions.addUnit")}</span></Button>
 

@@ -3,7 +3,8 @@ import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {createListCollection} from "@ark-ui/react";
-import {EllipsisVertical, RotateCcw, TriangleAlert} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
+import {ArrowCounterClockwiseIcon, DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -163,7 +164,7 @@ export function DocumentTemplatesPage() {
                         <Menu>
                             <MenuTrigger asChild>
                                 <Button variant="outline" size="icon-lg" className="sm:hidden" aria-label={t("common:actions.moreActions")}>
-                                    <EllipsisVertical />
+                                    <DotsThreeVerticalIcon />
                                 </Button>
                             </MenuTrigger>
                             <MenuContent>
@@ -249,7 +250,7 @@ export function DocumentTemplatesPage() {
 
                             {previewQuery.isError && (
                                 <Alert variant="destructive">
-                                    <TriangleAlert />
+                                    <WarningIcon />
                                     <AlertTitle>{t("templates.preview.error")}</AlertTitle>
                                     <AlertDescription>{apiErrorMessage(previewQuery.error)}</AlertDescription>
                                 </Alert>
@@ -407,7 +408,7 @@ function StatusBar({
                 )}
                 {current && (
                     <Button variant="outline" size="sm" disabled={isResetting} isLoading={isResetting} onClick={onReset}>
-                        <RotateCcw className="size-3.5" />
+                        <ArrowCounterClockwiseIcon className="size-3.5" />
                         {t("templates.actions.reset")}
                     </Button>
                 )}

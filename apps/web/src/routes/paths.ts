@@ -6,6 +6,8 @@ export const paths = {
     leads: "/leads",
     // Opens the leads page with that lead's details sheet open.
     leadDetail: (leadId: string) => `/leads?lead=${leadId}`,
+    // Direct conversations, leads or not.
+    instagramInbox: "/leads/instagram",
     // One manager's open leads: what "Open leads" counts on My team.
     openLeadsByManager: (managerId: string) => `/leads?managerId=${managerId}&status=OPEN`,
     // Missed follow-ups (SH-6), for one manager or everyone visible.

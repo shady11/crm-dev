@@ -16,6 +16,15 @@
     "updateErrorTitle": "Не удалось сохранить настройки",
     "updateErrorDescription": "Что-то пошло не так. Попробуйте ещё раз."
   },
+  "integrations": {
+    "title": "Интеграции",
+    "description": "Сервисы, которые можно подключить к CRM.",
+    "connected": "Подключён",
+    "notConnected": "Не подключён",
+    "needsAttention": "Требует внимания",
+    "comingSoon": "Скоро",
+    "whatsappDescription": "Переписка с клиентами из WhatsApp прямо в CRM."
+  },
   "profile": {
     "page": {
       "heading": "Мой профиль",

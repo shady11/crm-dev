@@ -136,6 +136,7 @@
   "autoTitles": {
     "firstContactCall": "Call {{name}}",
     "confirmDealDocuments": "Confirm documents for deal {{dealNumber}}",
-    "paymentReminder": "Remind {{name}} about the payment for deal {{dealNumber}}"
+    "paymentReminder": "Remind {{name}} about the payment for deal {{dealNumber}}",
+    "instagramReply": "Reply to {{name}} on Instagram"
   }
 }

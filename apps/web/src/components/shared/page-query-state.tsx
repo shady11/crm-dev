@@ -1,4 +1,4 @@
-import {AlertTriangleIcon} from "lucide-react";
+import {WarningIcon} from "@phosphor-icons/react";
 import {useTranslation} from "react-i18next";
 import {Button} from "@/components/ui/button.tsx";
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
@@ -40,7 +40,7 @@ export function PageError({ onRetry }: PageErrorProps) {
     return (
         <Empty>
             <EmptyHeader>
-                <EmptyMedia variant="icon"><AlertTriangleIcon strokeWidth={1.25} /></EmptyMedia>
+                <EmptyMedia variant="icon"><WarningIcon /></EmptyMedia>
                 <EmptyTitle>{t("errors.genericTitle")}</EmptyTitle>
                 <EmptyDescription>{t("errors.tryAgain")}</EmptyDescription>
             </EmptyHeader>

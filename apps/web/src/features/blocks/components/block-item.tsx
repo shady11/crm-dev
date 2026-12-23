@@ -1,4 +1,5 @@
-import {Building2, ChevronRightIcon} from "lucide-react";
+import {BuildingsIcon} from "@phosphor-icons/react";
+import {CaretRightIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Card} from "@/components/ui/card.tsx";
 import type {Block} from "@/features/blocks/types/block.types.ts";
@@ -38,11 +39,11 @@ export function BlockItem({ block, isExpanded, onToggle }: BlockItemProps) {
                 onClick={onToggle}
                 aria-expanded={isExpanded}
             >
-                <ChevronRightIcon
+                <CaretRightIcon
                     className={cn("size-4 shrink-0 text-muted-foreground transition-transform", isExpanded && "rotate-90")}
                 />
                 <span className="icon-tile flex size-10 shrink-0 items-center justify-center bg-primary">
-                    <Building2 className="size-5" strokeWidth={1.75} />
+                    <BuildingsIcon className="size-5" />
                 </span>
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
