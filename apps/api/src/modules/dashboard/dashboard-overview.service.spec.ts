@@ -122,6 +122,45 @@ describe('DashboardOverviewService', () => {
       );
     });
 
+    it('getAttentionItems: a viewer who runs no team gets only their own tasks', async () => {
+      const { service, prisma } = build();
+      await service.getAttentionItems({
+        ...adminUser,
+        permissions: ['dashboard.finance_overview'],
+      });
+      await service.getAttentionItems({
+        ...adminUser,
+        permissions: ['dashboard.branch_comparison'],
+      });
+
+      const [own, everyone] = prisma.task.findMany.mock.calls;
+      expect(own[0].where.assignedToId).toBe(adminUser.id);
+      expect(everyone[0].where.assignedToId).toBeUndefined();
+    });
+
+    it('getAttentionItems: sends real totals next to the first few', async () => {
+      const { service, prisma } = build();
+      prisma.task.count.mockResolvedValueOnce(14).mockResolvedValueOnce(9);
+      prisma.deal.count.mockResolvedValueOnce(8);
+
+      const result = await service.getAttentionItems(selfScopedUser);
+
+      expect(result).toMatchObject({
+        urgentTasksTotal: 14,
+        overdueTasksTotal: 9,
+        expiringDealsTotal: 8,
+      });
+      // Same tasks, of which the overdue ones were due before today.
+      const [due, overdue] = prisma.task.count.mock.calls;
+      expect(overdue[0].where).toEqual({
+        ...due[0].where,
+        dueDate: { lte: expect.any(Date) },
+      });
+      const age = Date.now() - overdue[0].where.dueDate.lte.getTime();
+      expect(age).toBeGreaterThanOrEqual(0);
+      expect(age).toBeLessThanOrEqual(24 * 60 * 60 * 1000);
+    });
+
     it("getRecentActivity: filters by the caller's own userId instead of branch, for a self-scoped viewer", async () => {
       const { service, prisma } = build();
       await service.getRecentActivity(selfScopedUser);
@@ -205,7 +244,10 @@ describe('DashboardOverviewService', () => {
       ]);
       prisma.lead.count.mockResolvedValue(3);
 
-      const result = await service.getAttentionItems(salesHeadUser);
+      const result = await service.getAttentionItems({
+        ...salesHeadUser,
+        permissions: ['leads.view'],
+      });
 
       const args = prisma.lead.findMany.mock.calls[0][0];
       expect(args.where).toEqual(
@@ -229,10 +271,24 @@ describe('DashboardOverviewService', () => {
 
     it('getAttentionItems keeps a self-scoped viewer to their own leads', async () => {
       const { service, prisma } = build();
-      await service.getAttentionItems(selfScopedUser);
+      await service.getAttentionItems({
+        ...selfScopedUser,
+        permissions: [...selfScopedUser.permissions, 'leads.view'],
+      });
       expect(prisma.lead.findMany.mock.calls[0][0].where.managerId).toBe(
         'self-1',
       );
+    });
+
+    it('getAttentionItems leaves leads out for a viewer who cannot open them', async () => {
+      const { service, prisma } = build();
+      const result = await service.getAttentionItems({
+        ...adminUser,
+        permissions: ['dashboard.view', 'dashboard.finance_overview'],
+      });
+
+      expect(prisma.lead.findMany).not.toHaveBeenCalled();
+      expect(result.overdueFollowUps).toEqual({ total: 0, leads: [] });
     });
 
     it("getTeamSnapshot counts each person's missed follow-ups", async () => {
@@ -425,6 +481,9 @@ describe('DashboardOverviewService', () => {
           _count: { _all: 2 },
         },
       ]);
+      prisma.deal.count.mockImplementation(({ where }: any) =>
+        Promise.resolve(where.paymentSchedules?.some ? 4 : 0),
+      );
       prisma.paymentSchedule.aggregate.mockResolvedValue({
         _sum: { amount: 90000, paidAmount: 5000 },
         _count: { _all: 6 },
@@ -448,6 +507,7 @@ describe('DashboardOverviewService', () => {
 
       expect(result.overduePayments).toEqual({
         installments: 6,
+        dealsTotal: 4,
         amount: 85000,
         deals: [
           expect.objectContaining({

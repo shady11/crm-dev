@@ -6,9 +6,9 @@ import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters
 import {useTranslation} from "react-i18next";
 
 // FIN-A1: a FINANCE user's collections overview — cash collected this
-// month, what's overdue, what's coming due in the next 30 days, the
-// outstanding balance across every deal still being paid off, and a
-// cash-flow breakdown by payment method. FINANCE only.
+// month, what's coming due in the next 30 days, and a cash-flow breakdown
+// by payment method. What's overdue and the balance still owed are on the
+// collections card above it. FINANCE only.
 export function FinanceOverviewCard({data}: {data: FinanceOverview}) {
     const {t} = useTranslation("dashboard");
     const {formatCurrency} = useCompanyFormatters();
@@ -29,7 +29,7 @@ export function FinanceOverviewCard({data}: {data: FinanceOverview}) {
                 <CardTitle className="text-sm text-muted-foreground">{t("financeOverview.title")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-4">
                     <div>
                         <p className="text-xs text-muted-foreground">{t("financeOverview.collectedThisMonth")}</p>
                         <p className="text-xl font-semibold">{formatCurrency(data.collectedThisMonth)}</p>
@@ -38,22 +38,6 @@ export function FinanceOverviewCard({data}: {data: FinanceOverview}) {
                                 {t("financeOverview.offsetThisMonth", {amount: formatCurrency(Number(data.offsetThisMonth))})}
                             </p>
                         ) : null}
-                    </div>
-                    <div>
-                        <p className="text-xs text-muted-foreground">{t("financeOverview.outstandingBalance")}</p>
-                        <p className="text-xl font-semibold">{formatCurrency(data.outstandingBalance)}</p>
-                        {data.unscheduled && data.unscheduled.count > 0 ? (
-                            <p className="text-xs text-muted-foreground">
-                                {t("financeOverview.outstandingUnscheduled", {count: data.unscheduled.count, amount: formatCurrency(data.unscheduled.amount)})}
-                            </p>
-                        ) : null}
-                    </div>
-                    <div>
-                        <p className="text-xs text-muted-foreground">{t("financeOverview.overdue")}</p>
-                        <p className={`text-xl font-semibold ${data.overdue.count > 0 ? "text-rose-600" : ""}`}>
-                            {formatCurrency(data.overdue.amount)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">{t("financeOverview.overdueCount", {count: data.overdue.count})}</p>
                     </div>
                     <div>
                         <p className="text-xs text-muted-foreground">{t("financeOverview.upcoming")}</p>
@@ -72,7 +56,7 @@ export function FinanceOverviewCard({data}: {data: FinanceOverview}) {
                                 <defs><ChartGradient id="fill-finance-amount" color="var(--color-amount)" /></defs>
                                 <CartesianGrid vertical={false} />
                                 <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} />
-                                <YAxis tickLine={false} axisLine={false} tickFormatter={(value: number) => compact.format(value)} />
+                                <YAxis tickLine={false} axisLine={false} width="auto" tickFormatter={(value: number) => compact.format(value)} />
                                 <ChartTooltip
                                     content={<ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />}
                                 />

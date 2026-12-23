@@ -41,7 +41,7 @@ export const paths = {
         root: "/deals",
         detail: (dealId: string) => `/deals/${dealId}`,
         payments: (dealId: string) => `/deals/${dealId}?tab=payments`,
-        attention: (filter: "discount_pending" | "overdue_payments" | "schedule_needed", managerId?: string) =>
+        attention: (filter: "discount_pending" | "overdue_payments" | "expiring_reservations" | "schedule_needed", managerId?: string) =>
             `/deals?attention=${filter}${managerId ? `&managerId=${managerId}` : ""}`,
         byManager: (managerId: string) => `/deals?managerId=${managerId}`,
         byStatus: (status: string) => `/deals?status=${status}`,
@@ -52,6 +52,8 @@ export const paths = {
     priceChanges: "/price-changes",
     tasks: {
         root: "/tasks",
+        // Opens the task's details: a task has no page of its own.
+        detail: (taskId: string) => `/tasks?task=${taskId}`,
     },
     units: {
         infoSheet: (unitId: string) => `/units/${unitId}/info-sheet`,

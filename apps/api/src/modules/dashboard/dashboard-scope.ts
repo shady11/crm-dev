@@ -33,3 +33,15 @@ export function resolveBranchId(
 export function isSelfScoped(user: AuthUser): boolean {
   return hasPermission(user, 'dashboard.my_performance');
 }
+
+/**
+ * Whether the attention list shows everyone's due tasks: only for whoever
+ * runs a sales team, a branch's or the whole company's. Anyone else (Finance)
+ * gets their own, not a list of calls the managers have to make.
+ */
+export function seesTeamTasks(user: AuthUser): boolean {
+  return (
+    hasPermission(user, 'dashboard.team_snapshot') ||
+    hasPermission(user, 'dashboard.branch_comparison')
+  );
+}

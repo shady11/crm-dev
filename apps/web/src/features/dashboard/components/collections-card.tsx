@@ -1,7 +1,7 @@
 import {Link} from "react-router-dom";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Progress} from "@/components/ui/progress.tsx";
-import type {DashboardPeriod, SalesSummary} from "@/features/dashboard/api/dashboard.api.ts";
+import type {DashboardPeriod, FinanceBucket, SalesSummary} from "@/features/dashboard/api/dashboard.api.ts";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {paths} from "@/routes/paths.ts";
 import {useTranslation} from "react-i18next";
@@ -9,7 +9,12 @@ import {useTranslation} from "react-i18next";
 // Collections for the period: of the installments that fell due so far,
 // how much came in; what the rest of the period still brings; what's
 // overdue right now; and the balance still owed across every deal.
-export function CollectionsCard({data, period}: {data: SalesSummary["collections"]; period: DashboardPeriod}) {
+// `unscheduled` (Finance) says how much of that balance has no schedule yet.
+export function CollectionsCard({data, period, unscheduled}: {
+    data: SalesSummary["collections"];
+    period: DashboardPeriod;
+    unscheduled?: FinanceBucket;
+}) {
     const {t} = useTranslation("dashboard");
     const {formatCurrency} = useCompanyFormatters();
 
@@ -61,6 +66,11 @@ export function CollectionsCard({data, period}: {data: SalesSummary["collections
                     <div className="col-span-2">
                         <dt className="text-xs text-muted-foreground">{t("collections.outstanding")}</dt>
                         <dd className="text-lg font-semibold tabular-nums">{formatCurrency(outstanding)}</dd>
+                        {unscheduled && unscheduled.count > 0 ? (
+                            <dd className="text-xs text-muted-foreground">
+                                {t("collections.outstandingUnscheduled", {count: unscheduled.count, amount: formatCurrency(unscheduled.amount)})}
+                            </dd>
+                        ) : null}
                     </div>
                 </dl>
             </CardContent>

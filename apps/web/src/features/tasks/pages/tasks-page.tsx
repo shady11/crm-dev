@@ -12,10 +12,11 @@ import {TaskOutcomeDialog} from "@/features/tasks/components/task-outcome-dialog
 import {TaskDetailsSheet} from "@/features/tasks/components/task-details-sheet.tsx";
 import {useTasksList} from "@/features/tasks/hooks/use-tasks-list.ts";
 import {useTaskActions} from "@/features/tasks/hooks/use-task-actions.ts";
-import type {Task, TaskPayload} from "@/features/tasks/api/tasks.api.ts";
+import {getTask, type Task, type TaskPayload} from "@/features/tasks/api/tasks.api.ts";
 import {TASK_TERMINAL_STATUSES, type TaskStatus} from "@/features/tasks/types/task.types.ts";
 import {useTranslation} from "react-i18next";
-import {useQueryClient} from "@tanstack/react-query";
+import {useQuery, useQueryClient} from "@tanstack/react-query";
+import {useSearchParams} from "react-router-dom";
 
 type TasksView = "table" | "board";
 
@@ -32,9 +33,36 @@ export function TasksPage() {
     const queryClient = useQueryClient();
     const [pendingClose, setPendingClose] = useState<{ taskId: string; status: TaskStatus } | null>(null);
 
+    // ?task=<id> opens that task's details: where the header's island and the
+    // dashboard point. The URL updates a moment after the sheet is told to
+    // close; until then closedLinkId keeps it shut.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const taskParam = searchParams.get("task");
+    const [closedLinkId, setClosedLinkId] = useState<string | null>(null);
+    if (closedLinkId && !taskParam) setClosedLinkId(null);
+    const linkedTaskId = taskParam === closedLinkId ? null : taskParam;
+    const linkedTask = useQuery({
+        queryKey: ["tasks", "detail", linkedTaskId],
+        queryFn: () => getTask(linkedTaskId!),
+        enabled: !!linkedTaskId,
+    }).data;
+    // Kept after the link is gone, so the sheet doesn't empty while it closes.
+    if (linkedTask && linkedTask !== viewingTask) setViewingTask(linkedTask);
+
+    const closeDetails = () => {
+        setDetailsOpen(false);
+        if (!linkedTaskId) return;
+        setClosedLinkId(linkedTaskId);
+        setSearchParams((prev) => {
+            const params = new URLSearchParams(prev);
+            params.delete("task");
+            return params;
+        }, { replace: true });
+    };
+
     const openDetails = (task: Task) => { setViewingTask(task); setDetailsOpen(true); };
     const openCreate = () => { setEditingTask(null); setFormOpen(true); };
-    const openEdit = (task: Task) => { setDetailsOpen(false); setEditingTask(task); setFormOpen(true); };
+    const openEdit = (task: Task) => { closeDetails(); setEditingTask(task); setFormOpen(true); };
     const closeForm = () => { setFormOpen(false); setEditingTask(null); actions.create.reset(); actions.update.reset(); };
 
     // A drag onto Done/Cancelled needs an outcome (the API rejects the
@@ -126,9 +154,9 @@ export function TasksPage() {
             </div>
 
             <TaskDetailsSheet
-                open={detailsOpen}
+                open={detailsOpen || !!linkedTask}
                 task={viewingTask}
-                onOpenChange={setDetailsOpen}
+                onOpenChange={(open) => { if (!open) closeDetails(); }}
                 onEdit={openEdit}
             />
 

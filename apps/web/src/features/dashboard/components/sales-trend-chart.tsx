@@ -43,7 +43,7 @@ export function SalesTrendChart({data}: {data: RevenueTrendPoint[]}) {
                         </defs>
                         <CartesianGrid vertical={false} />
                         <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} />
-                        <YAxis tickLine={false} axisLine={false} width={48} tickFormatter={(value: number) => compact.format(value)} />
+                        <YAxis tickLine={false} axisLine={false} width="auto" tickFormatter={(value: number) => compact.format(value)} />
                         <ChartTooltip content={<ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />} />
                         <Bar dataKey="salesVolume" fill="url(#fill-sales-volume)" radius={[3, 3, 1, 1]} maxBarSize={32} />
                         <Bar dataKey="revenue" fill="url(#fill-sales-cash)" radius={[3, 3, 1, 1]} maxBarSize={32} />

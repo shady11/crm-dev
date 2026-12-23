@@ -1,6 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import {
-  DealStatus,
   Prisma,
   TaskStatus,
   UnitPriceRequestStatus,
@@ -17,7 +16,12 @@ import {
 } from '@/modules/deals/deal.constants';
 import { overdueFollowUpWhere } from '@/modules/leads/lead.constants';
 import { canDecideDiscount } from '@/modules/deals/services/discount-approval';
-import { resolveBranchId, isSelfScoped } from './dashboard-scope';
+import {
+  resolveBranchId,
+  isSelfScoped,
+  seesTeamTasks,
+} from './dashboard-scope';
+import { endOfToday } from '@/common/utils/day-bounds.util';
 import { currentMonthBounds } from './dashboard-period';
 import { MONEY_PAYMENTS } from '@/modules/deals/services/payments/offset';
 
@@ -210,6 +214,23 @@ export class DashboardOverviewService {
       ...dealScope,
       ...dealAttentionWhere('discount_pending'),
     };
+    const expiringWhere: Prisma.DealWhereInput = {
+      ...dealScope,
+      ...dealAttentionWhere('expiring_reservations'),
+    };
+    const taskWhere: Prisma.TaskWhereInput = {
+      companyId,
+      branchId: effectiveBranchId,
+      ...(seesTeamTasks(user) ? {} : { assignedToId: user.id }),
+      deletedAt: null,
+      status: { in: [TaskStatus.TODO, TaskStatus.IN_PROGRESS] },
+      dueDate: { lte: in3Days },
+      ...(projectId ? { deal: { projectId } } : {}),
+    };
+    // A task is overdue from the day after it was due, not during that day.
+    const endOfYesterday = new Date(
+      endOfToday(user.company?.timezone).getTime() - 24 * 60 * 60 * 1000,
+    );
     const overdueWhere: Prisma.PaymentScheduleWhereInput = {
       ...OVERDUE_INSTALLMENT_WHERE,
       deal: { ...dealScope, ...dealAttentionWhere('overdue_payments') },
@@ -217,18 +238,18 @@ export class DashboardOverviewService {
 
     const [
       expiringDeals,
+      expiringDealsTotal,
       urgentTasks,
+      urgentTasksTotal,
+      overdueTasksTotal,
       pendingApprovals,
       pendingTotal,
       overdueByDeal,
       overdueTotals,
+      overdueDealsTotal,
     ] = await Promise.all([
       this.prisma.deal.findMany({
-        where: {
-          ...dealScope,
-          status: DealStatus.RESERVED,
-          reservationExpiresAt: { lte: in3Days },
-        },
+        where: expiringWhere,
         select: {
           id: true,
           dealNumber: true,
@@ -238,16 +259,9 @@ export class DashboardOverviewService {
         orderBy: { reservationExpiresAt: 'asc' },
         take: 5,
       }),
+      this.prisma.deal.count({ where: expiringWhere }),
       this.prisma.task.findMany({
-        where: {
-          companyId,
-          branchId: effectiveBranchId,
-          ...(selfScoped ? { assignedToId: user.id } : {}),
-          deletedAt: null,
-          status: { in: [TaskStatus.TODO, TaskStatus.IN_PROGRESS] },
-          dueDate: { lte: in3Days },
-          ...(projectId ? { deal: { projectId } } : {}),
-        },
+        where: taskWhere,
         select: {
           id: true,
           title: true,
@@ -258,6 +272,10 @@ export class DashboardOverviewService {
         },
         orderBy: { dueDate: 'asc' },
         take: 5,
+      }),
+      this.prisma.task.count({ where: taskWhere }),
+      this.prisma.task.count({
+        where: { ...taskWhere, dueDate: { lte: endOfYesterday } },
       }),
       // Oldest request first. For a self-scoped viewer these are their
       // own requests; for an approver, the queue they need to clear.
@@ -292,6 +310,9 @@ export class DashboardOverviewService {
         where: overdueWhere,
         _sum: { amount: true, paidAmount: true },
         _count: { _all: true },
+      }),
+      this.prisma.deal.count({
+        where: { ...dealScope, ...dealAttentionWhere('overdue_payments') },
       }),
     ]);
 
@@ -341,6 +362,7 @@ export class DashboardOverviewService {
       : [[], 0];
     // SH-6: missed follow-ups, oldest first. Same rule as the leads
     // list's "Follow-up overdue" filter, so "View all" opens exactly these.
+    // Only for whoever can open leads: Finance can't.
     const followUpWhere: Prisma.LeadWhereInput = {
       companyId,
       branchId: effectiveBranchId,
@@ -349,20 +371,22 @@ export class DashboardOverviewService {
       ...(projectId ? { preferredProjectId: projectId } : {}),
       ...overdueFollowUpWhere(),
     };
-    const [followUpLeads, followUpTotal] = await Promise.all([
-      this.prisma.lead.findMany({
-        where: followUpWhere,
-        select: {
-          id: true,
-          fullName: true,
-          nextContactAt: true,
-          manager: { select: { id: true, fullName: true } },
-        },
-        orderBy: { nextContactAt: 'asc' },
-        take: 5,
-      }),
-      this.prisma.lead.count({ where: followUpWhere }),
-    ]);
+    const [followUpLeads, followUpTotal] = hasPermission(user, 'leads.view')
+      ? await Promise.all([
+          this.prisma.lead.findMany({
+            where: followUpWhere,
+            select: {
+              id: true,
+              fullName: true,
+              nextContactAt: true,
+              manager: { select: { id: true, fullName: true } },
+            },
+            orderBy: { nextContactAt: 'asc' },
+            take: 5,
+          }),
+          this.prisma.lead.count({ where: followUpWhere }),
+        ])
+      : [[], 0];
 
     // E2E-4: activated deals waiting for a payment schedule, oldest
     // first, for whoever can make one.
@@ -377,6 +401,7 @@ export class DashboardOverviewService {
 
     const overduePayments = {
       installments: overdueTotals._count._all,
+      dealsTotal: overdueDealsTotal,
       amount: remaining(overdueTotals._sum),
       deals: overdueByDeal.flatMap((row) => {
         const deal = overdueDeals.find((d) => d.id === row.dealId);
@@ -394,7 +419,10 @@ export class DashboardOverviewService {
 
     return {
       expiringDeals,
+      expiringDealsTotal,
       urgentTasks,
+      urgentTasksTotal,
+      overdueTasksTotal,
       pendingApprovals: {
         total: pendingTotal,
         deals: pendingApprovals.map((deal) => ({

@@ -10,7 +10,6 @@ import {SalesTrendChart} from "@/features/dashboard/components/sales-trend-chart
 import {CollectionsCard} from "@/features/dashboard/components/collections-card.tsx";
 import {InventoryByProjectCard} from "@/features/dashboard/components/inventory-by-project-card.tsx";
 import {ManagerPerformanceCard} from "@/features/dashboard/components/manager-performance-card.tsx";
-import {AttentionCard} from "@/features/dashboard/components/attention-card.tsx";
 import {RecentActivityCard} from "@/features/dashboard/components/recent-activity-card.tsx";
 import {MyWorkTodayCard} from "@/features/dashboard/components/my-work-today-card.tsx";
 import {DealStatusCardsGrid} from "@/features/deals/components/deal-status-cards-grid.tsx";
@@ -25,7 +24,7 @@ import {
     useMyWorkToday,
     useSalesSummary,
 } from "@/features/dashboard/hooks/use-dashboard.ts";
-import {type DashboardPeriod, EMPTY_ATTENTION_ITEMS} from "@/features/dashboard/api/dashboard.api.ts";
+import type {DashboardPeriod} from "@/features/dashboard/api/dashboard.api.ts";
 import {useProjectsFilter} from "@/features/projects/hooks/use-projects-filter.ts";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
@@ -35,17 +34,13 @@ import {useManagers} from "@/features/users/hooks/use-managers.ts";
 import {paths} from "@/routes/paths.ts";
 import {useTranslation} from "react-i18next";
 
-// Rows per "Needs attention" list for whoever runs a branch or the company:
-// enough to act on, with a link to the rest.
-const ATTENTION_LIMIT = 3;
-
 /**
  * The sales dashboard, top to bottom in the order a director reads it: how
- * the period is going against the last one, what needs doing, the money still
- * to come in, what's left to sell, who's selling, and the pipeline. A Sales
+ * the period is going against the last one, the money still to come in, what's left to sell, who's selling, and the pipeline. A Sales
  * Manager starts from their own day instead, sees the same numbers for their
  * own deals and leads only (the API scopes them), and also gets their deals by
- * stage and recent activity.
+ * stage and recent activity. What needs attention is in the header's dynamic
+ * island, on every page.
  */
 export function DashboardPage() {
     const { t } = useTranslation("dashboard");
@@ -58,7 +53,7 @@ export function DashboardPage() {
     const projects = useProjectsFilter();
     const selectedBranchId = branchId === "all" ? undefined : branchId;
     const canViewMyPerformance = hasPermission(user, "dashboard.my_performance");
-    const { revenueTrend, attention, recentActivity, dealsStatus, funnel } = useDashboard(
+    const { revenueTrend, recentActivity, dealsStatus, funnel } = useDashboard(
         projectId,
         selectedBranchId,
         funnelManagerId,
@@ -91,14 +86,6 @@ export function DashboardPage() {
     const projectCollection = createListCollection({
         items: [{ label: t("allProjects"), value: "all" }, ...projects.data.map((p) => ({ label: p.name, value: p.id }))],
     });
-
-    const attentionCard = (
-        <AttentionCard
-            data={attention.data ?? EMPTY_ATTENTION_ITEMS}
-            showOwner={!canViewMyPerformance}
-            limit={canViewMyPerformance ? undefined : ATTENTION_LIMIT}
-        />
-    );
 
     const countsByStatus = new Map(dealsStatus.data?.map((d) => [d.status, d.count]) ?? []);
     const summary = salesSummary.data;
@@ -171,14 +158,11 @@ export function DashboardPage() {
                 <GettingStartedCard companyId={user.companyId} />
             ) : null}
 
-            {/* Anyone running a branch or the company: what's waiting on them. */}
-            {canViewMyPerformance ? null : attentionCard}
-
             <div className="grid gap-4 lg:grid-cols-3">
                 <div className="lg:col-span-2">
                     <SalesTrendChart data={revenueTrend.data ?? []} />
                 </div>
-                {summary ? <CollectionsCard data={summary.collections} period={period} /> : null}
+                {summary ? <CollectionsCard data={summary.collections} period={period} unscheduled={financeOverview.data?.unscheduled} /> : null}
             </div>
 
             {canViewFinanceOverview && financeOverview.data ? <FinanceOverviewCard data={financeOverview.data} /> : null}
@@ -208,12 +192,7 @@ export function DashboardPage() {
                 />
             ) : null}
 
-            {canViewMyPerformance ? (
-                <div className="grid gap-4 lg:grid-cols-2">
-                    {attentionCard}
-                    <RecentActivityCard activities={recentActivity.data ?? []} />
-                </div>
-            ) : null}
+            {canViewMyPerformance ? <RecentActivityCard activities={recentActivity.data ?? []} /> : null}
         </div>
     );
 }

@@ -17,7 +17,12 @@ import {toastWithUndo} from "@/lib/undo-toast.ts";
 export function useTaskActions() {
     const { t } = useTranslation("tasks");
     const queryClient = useQueryClient();
-    const invalidate = () => queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    // The dashboard and the header's island count tasks too.
+    const invalidate = () => Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard", "attention"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard", "my-work-today"] }),
+    ]);
 
     const create = useMutation({
         mutationFn: (payload: TaskPayload) => createTask(payload),
@@ -61,7 +66,7 @@ export function useTaskActions() {
             toast.error({ title: t("toasts.statusError") });
         },
 
-        onSettled: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+        onSettled: invalidate,
     });
 
     const remove = useMutation({

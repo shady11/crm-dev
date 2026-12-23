@@ -4,6 +4,7 @@ import {DealsTable} from "@/features/deals/components/deals-table.tsx";
 import {DealsPagination} from "@/features/deals/components/deals-pagination.tsx";
 import {useDealsList} from "@/features/deals/hooks/use-deals-list.ts";
 import {ImportDealsButton} from "@/features/deals/import/import-deals-button.tsx";
+import {useFilterLinkKey} from "@/hooks/use-filter-link-key.ts";
 import {useTranslation} from "react-i18next";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access.ts";
@@ -12,6 +13,10 @@ import {hasPermission} from "@/features/auth/access.ts";
 const IMPORT_PERMISSIONS = ["deals.create", "deals.manage", "deals.manage_payments", "deals.approve_discount"] as const;
 
 export function DealsPage() {
+    return <DealsList key={useFilterLinkKey(["attention", "status", "projectId", "managerId"])} />;
+}
+
+function DealsList() {
     const { t } = useTranslation("deals");
     const { filters, pagination, table, statusSummary } = useDealsList();
     const { user } = useAuth();

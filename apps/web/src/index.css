@@ -126,6 +126,8 @@
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-panel-border: var(--panel-border);
+    --color-island: var(--island);
+    --color-island-border: var(--island-border);
 
     --radius-sm: calc(var(--radius) * 0.6);
     --radius-md: calc(var(--radius) * 0.8);
@@ -245,6 +247,9 @@
     --shell: oklch(0.968 0.007 277);
     --panel: oklch(0.986 0.003 277);
     --panel-border: oklch(0.911 0.012 277);
+    /* The header's dynamic island: near-black in both themes. */
+    --island: oklch(0.204 0.020 280);
+    --island-border: oklch(0.204 0.020 280);
     --card-border: oklch(0.911 0.012 277);
     /* Form fields: a 1px outline; focus is a 1.5px brand ring with a
        4px halo. */
@@ -317,6 +322,8 @@
     --shell: oklch(0.204 0.020 280);
     --panel: oklch(0.249 0.022 280);
     --panel-border: oklch(0.345 0.022 280);
+    --island: oklch(0.150 0.015 280);
+    --island-border: oklch(0.382 0.022 280);
     --card-border: oklch(0.382 0.022 280);
     --field-bg: oklch(0.323 0.022 280);
     --field-shadow: inset 0 0 0 1px oklch(0.438 0.022 280);

@@ -10,6 +10,8 @@ import {Button} from "@/components/ui/button.tsx";
 import {useTheme} from "@/hooks/use-theme.ts";
 import {MoonStarsIcon, SunIcon, TranslateIcon} from "@phosphor-icons/react";
 import {NotificationBell} from "@/features/notifications/components/notification-bell.tsx";
+import {DynamicIslandSpace} from "@/features/dynamic-island/components/dynamic-island.tsx";
+import {cn} from "@/lib/utils";
 import {useTranslation} from "react-i18next";
 import {getProject, getProjectChessboard} from "@/features/projects/api/projects.api.ts";
 import {getClient} from "@/features/clients/api/clients.api.ts";
@@ -30,7 +32,7 @@ function findIdAfterSegment(segments: string[], segmentKey: string, offset = 1) 
     return index !== -1 ? segments[index + offset] : undefined;
 }
 
-export function AppHeader() {
+export function AppHeader({showIsland}: {showIsland: boolean}) {
 
     const { t } = useTranslation("common");
     const { user } = useAuth();
@@ -99,7 +101,13 @@ export function AppHeader() {
     );
 
     return (
-        <header className="h-16 px-4 sm:px-6 shrink-0 flex items-center justify-between gap-3 bg-background md:bg-transparent">
+        <header
+            className={cn(
+                "h-16 px-4 sm:px-6 shrink-0 flex items-center justify-between gap-3 bg-background md:bg-transparent",
+                // Equal sides, so the island's space is the exact middle.
+                showIsland && "md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+            )}
+        >
             {/* On a phone only the first crumb: the list, which is the way
                 back there. The current page's name is the title right
                 below, so repeating it here would only crowd the buttons. */}
@@ -135,7 +143,9 @@ export function AppHeader() {
                 })}
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            {showIsland ? <DynamicIslandSpace /> : null}
+
+            <div className="flex shrink-0 items-center justify-end gap-2">
                 {/* SA-9: notifications belong to a company; the platform
                     admin has none, and the API refuses them its endpoints. */}
                 {/* The platform operator has no company but gets plan and subscription news. */}

@@ -41,6 +41,7 @@
     "attention": {
       "discount_pending": "Скидка на согласовании",
       "overdue_payments": "Просроченные платежи",
+      "expiring_reservations": "Истекающие брони",
       "schedule_needed": "Нужен график платежей"
     }
   },

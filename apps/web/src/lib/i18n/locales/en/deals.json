@@ -41,6 +41,7 @@
     "attention": {
       "discount_pending": "Discount awaiting approval",
       "overdue_payments": "Overdue payments",
+      "expiring_reservations": "Reservations expiring",
       "schedule_needed": "Needs a payment schedule"
     }
   },

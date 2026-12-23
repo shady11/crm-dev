@@ -26,6 +26,7 @@ export const DEAL_SORTABLE_FIELDS = [
 export const DEAL_ATTENTION_FILTERS = [
   'discount_pending',
   'overdue_payments',
+  'expiring_reservations',
   'schedule_needed',
 ] as const;
 export type DealAttentionFilter = (typeof DEAL_ATTENTION_FILTERS)[number];

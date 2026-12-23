@@ -32,14 +32,29 @@ export const OVERDUE_INSTALLMENT_WHERE: Prisma.PaymentScheduleWhereInput = {
   status: PaymentScheduleStatus.OVERDUE,
 };
 
+// How long before a reservation runs out it starts needing attention.
+const EXPIRING_WITHIN_MS = 3 * 24 * 60 * 60 * 1000;
+
 export function dealAttentionWhere(
-  filter: 'discount_pending' | 'overdue_payments' | 'schedule_needed',
+  filter:
+    | 'discount_pending'
+    | 'overdue_payments'
+    | 'expiring_reservations'
+    | 'schedule_needed',
 ): Prisma.DealWhereInput {
   if (filter === 'discount_pending') {
     return {
       deletedAt: null,
       status: DealStatus.RESERVED,
       discountApprovalStatus: DiscountApprovalStatus.PENDING,
+    };
+  }
+  // Including one already past its date that hasn't been released yet.
+  if (filter === 'expiring_reservations') {
+    return {
+      deletedAt: null,
+      status: DealStatus.RESERVED,
+      reservationExpiresAt: { lte: new Date(Date.now() + EXPIRING_WITHIN_MS) },
     };
   }
   // E2E-4: activated but no schedule yet. A deal paid in full completes on
