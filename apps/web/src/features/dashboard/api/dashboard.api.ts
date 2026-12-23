@@ -1,4 +1,5 @@
 import {api} from "@/lib/api";
+import type {TaskStatus} from "@/features/tasks/types/task.types.ts";
 import type {UnitStatus} from "@/features/units/types/unit.types.ts";
 
 export type DashboardKpis = {
@@ -18,7 +19,7 @@ export type AttentionDeal = {
     client: { fullName: string };
 };
 export type AttentionTask = {
-    id: string; title: string; dueDate: string;
+    id: string; title: string; dueDate: string; status: TaskStatus;
     templateKey?: string | null; templateParams?: Record<string, unknown> | null;
     assignedTo: { id: string; fullName: string };
 };
@@ -42,8 +43,13 @@ export type AttentionOverdueDeal = {
     oldestDueDate: string;
 };
 export type AttentionItems = {
+    // The first five of each, and how many there are.
     expiringDeals: AttentionDeal[];
+    expiringDealsTotal: number;
     urgentTasks: AttentionTask[];
+    urgentTasksTotal: number;
+    /** Those of them due before today. */
+    overdueTasksTotal: number;
     pendingApprovals: { total: number; deals: AttentionApproval[] };
     overduePayments: { installments: number; amount: number; deals: AttentionOverdueDeal[] };
     /** SH-2: list-price changes waiting on this viewer (approvers only). */
@@ -73,7 +79,10 @@ export type AttentionFollowUp = {
 
 export const EMPTY_ATTENTION_ITEMS: AttentionItems = {
     expiringDeals: [],
+    expiringDealsTotal: 0,
     urgentTasks: [],
+    urgentTasksTotal: 0,
+    overdueTasksTotal: 0,
     pendingApprovals: { total: 0, deals: [] },
     overduePayments: { installments: 0, amount: 0, deals: [] },
     pendingPriceChanges: { total: 0, requests: [] },

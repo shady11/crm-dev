@@ -80,7 +80,7 @@ export function MyWorkTodayCard({data}: {data: MyWorkToday}) {
                     empty={t("myWorkToday.tasksEmpty")}
                     items={data.tasksDueToday.map((task) => ({
                         id: task.id,
-                        to: paths.tasks.root,
+                        to: paths.tasks.detail(task.id),
                         title: taskTitle(task),
                         detail: formatDate(task.dueDate),
                     }))}

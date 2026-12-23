@@ -77,6 +77,11 @@ export async function getTasks(params?: GetTasksParams) {
     return response.data;
 }
 
+export async function getTask(id: string) {
+    const response = await api.get<Task>(`/tasks/${id}`);
+    return response.data;
+}
+
 export async function getTaskStatusSummary(branchId?: string) {
     const response = await api.get<TaskStatusSummaryItem[]>("/tasks/status-summary", { params: { branchId } });
     return response.data;

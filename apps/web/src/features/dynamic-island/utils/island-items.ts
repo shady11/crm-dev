@@ -16,18 +16,12 @@ export type IslandItem = {
     /** The feature its link opens, so nobody is sent to a page they can't see. */
     feature: Feature;
     count: number;
-    /** The API sent only the first few, so the real number may be higher. */
-    atLeast: boolean;
     to: string;
     /** The one to look at first. Tasks have none: their titles need translating. */
     first?: string;
     /** The whole sum, shown instead of the first one. */
     amount?: number;
 };
-
-// The API caps expiring reservations and due tasks at this many and sends no
-// total for them.
-const CAPPED_AT = 5;
 
 const dealName = (deal?: {dealNumber: string; client: {fullName: string}}) =>
     deal ? `${deal.dealNumber} · ${deal.client.fullName}` : undefined;
@@ -37,7 +31,7 @@ const dealName = (deal?: {dealNumber: string; client: {fullName: string}}) =>
  * link opens the list behind its number.
  */
 export function islandItems(data: AttentionItems): IslandItem[] {
-    const {overduePayments, expiringDeals, overdueFollowUps, pendingApprovals, pendingPriceChanges, scheduleNeeded, urgentTasks} = data;
+    const {overduePayments, expiringDeals, overdueFollowUps, pendingApprovals, pendingPriceChanges, scheduleNeeded} = data;
     const priceChange = pendingPriceChanges?.requests[0];
 
     const items: IslandItem[] = [
@@ -45,15 +39,13 @@ export function islandItems(data: AttentionItems): IslandItem[] {
             key: "overduePayments",
             feature: "deals",
             count: overduePayments.installments,
-            atLeast: false,
             to: paths.deals.attention("overdue_payments"),
             amount: overduePayments.amount,
         },
         {
             key: "reservations",
             feature: "deals",
-            count: expiringDeals.length,
-            atLeast: expiringDeals.length >= CAPPED_AT,
+            count: data.expiringDealsTotal,
             to: paths.deals.byStatus("RESERVED"),
             first: dealName(expiringDeals[0]),
         },
@@ -61,7 +53,6 @@ export function islandItems(data: AttentionItems): IslandItem[] {
             key: "followUps",
             feature: "leads",
             count: overdueFollowUps.total,
-            atLeast: false,
             to: paths.overdueFollowUps(),
             first: overdueFollowUps.leads[0]?.fullName,
         },
@@ -69,7 +60,6 @@ export function islandItems(data: AttentionItems): IslandItem[] {
             key: "discounts",
             feature: "deals",
             count: pendingApprovals.total,
-            atLeast: false,
             to: paths.deals.attention("discount_pending"),
             first: dealName(pendingApprovals.deals[0]),
         },
@@ -77,7 +67,6 @@ export function islandItems(data: AttentionItems): IslandItem[] {
             key: "priceChanges",
             feature: "priceChanges",
             count: pendingPriceChanges?.total ?? 0,
-            atLeast: false,
             to: paths.priceChanges,
             first: priceChange ? `№${priceChange.unit.number} · ${priceChange.unit.project.name}` : undefined,
         },
@@ -85,18 +74,25 @@ export function islandItems(data: AttentionItems): IslandItem[] {
             key: "schedules",
             feature: "deals",
             count: scheduleNeeded?.total ?? 0,
-            atLeast: false,
             to: paths.deals.attention("schedule_needed"),
             first: dealName(scheduleNeeded?.deals[0]),
         },
         {
             key: "tasks",
             feature: "tasks",
-            count: urgentTasks.length,
-            atLeast: urgentTasks.length >= CAPPED_AT,
+            count: data.urgentTasksTotal,
             to: paths.tasks.root,
         },
     ];
 
     return items.filter((item) => item.count > 0);
+}
+
+// How many kinds the closed pill counts besides tasks.
+const PILL_KINDS = 3;
+
+/** What the closed pill counts: tasks whenever there are any, then the most urgent kinds. */
+export function pillItems(items: IslandItem[]): IslandItem[] {
+    const tasks = items.filter((item) => item.key === "tasks");
+    return [...tasks, ...items.filter((item) => item.key !== "tasks").slice(0, PILL_KINDS)];
 }

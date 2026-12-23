@@ -17,7 +17,12 @@ import {toastWithUndo} from "@/lib/undo-toast.ts";
 export function useTaskActions() {
     const { t } = useTranslation("tasks");
     const queryClient = useQueryClient();
-    const invalidate = () => queryClient.invalidateQueries({ queryKey: ["tasks"] });
+    // The dashboard and the header's island count tasks too.
+    const invalidate = () => Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard", "attention"] }),
+        queryClient.invalidateQueries({ queryKey: ["dashboard", "my-work-today"] }),
+    ]);
 
     const create = useMutation({
         mutationFn: (payload: TaskPayload) => createTask(payload),
@@ -32,15 +37,19 @@ export function useTaskActions() {
     });
 
     const changeStatus = useMutation({
-        mutationFn: ({ id, status, outcome }: { id: string; status: TaskStatus; outcome?: string }) =>
+        mutationFn: ({ id, status, outcome }: {
+            id: string; status: TaskStatus; outcome?: string;
+            /** For the undo, when the task isn't in a loaded tasks list. */
+            previousStatus?: TaskStatus;
+        }) =>
             updateTaskStatus(id, status, outcome),
 
-        onMutate: async ({ id, status }) => {
+        onMutate: async ({ id, status, previousStatus: knownStatus }) => {
             await queryClient.cancelQueries({ queryKey: ["tasks"] });
             const previousQueries = queryClient.getQueriesData<{ items: Task[] }>({ queryKey: ["tasks"] });
             const previousStatus = previousQueries
                 .flatMap(([, data]) => data?.items ?? [])
-                .find((task) => task.id === id)?.status;
+                .find((task) => task.id === id)?.status ?? knownStatus;
             applyTaskStatusOptimistically(queryClient, id, status);
             return { previousQueries, previousStatus };
         },
@@ -61,7 +70,7 @@ export function useTaskActions() {
             toast.error({ title: t("toasts.statusError") });
         },
 
-        onSettled: () => queryClient.invalidateQueries({ queryKey: ["tasks"] }),
+        onSettled: invalidate,
     });
 
     const remove = useMutation({

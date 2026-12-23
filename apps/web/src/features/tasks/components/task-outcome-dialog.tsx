@@ -9,6 +9,8 @@ import {TASK_STATUS_LABEL_KEYS, type TaskStatus} from "@/features/tasks/types/ta
 interface TaskOutcomeDialogProps {
     open: boolean;
     status: TaskStatus | null;
+    /** Names the task, where the dialog opens away from it. */
+    taskTitle?: string;
     isSubmitting?: boolean;
     onCancel(): void;
     onConfirm(outcome: string): void;
@@ -17,7 +19,7 @@ interface TaskOutcomeDialogProps {
 // Prompted whenever a task is about to close as DONE/CANCELLED without
 // already carrying an outcome — mirrors TasksService.ensureOutcomeOnClose on
 // the API, which rejects that transition outright.
-export function TaskOutcomeDialog({ open, status, isSubmitting, onCancel, onConfirm }: TaskOutcomeDialogProps) {
+export function TaskOutcomeDialog({ open, status, taskTitle, isSubmitting, onCancel, onConfirm }: TaskOutcomeDialogProps) {
     const { t } = useTranslation("tasks");
     const [outcome, setOutcome] = useState("");
 
@@ -30,7 +32,8 @@ export function TaskOutcomeDialog({ open, status, isSubmitting, onCancel, onConf
                     title={t("outcomeDialog.title")}
                     description={status ? t("outcomeDialog.description", { status: t(TASK_STATUS_LABEL_KEYS[status]) }) : undefined}
                 />
-                <div className="px-(--space) pb-(--space)">
+                <div className="space-y-3 px-(--space) pb-(--space)">
+                    {taskTitle ? <p className="text-sm font-medium">{taskTitle}</p> : null}
                     <Field>
                         <FieldLabel>{t("outcomeDialog.label")}</FieldLabel>
                         <Textarea

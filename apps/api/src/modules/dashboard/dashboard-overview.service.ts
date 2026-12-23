@@ -17,7 +17,12 @@ import {
 } from '@/modules/deals/deal.constants';
 import { overdueFollowUpWhere } from '@/modules/leads/lead.constants';
 import { canDecideDiscount } from '@/modules/deals/services/discount-approval';
-import { resolveBranchId, isSelfScoped } from './dashboard-scope';
+import {
+  resolveBranchId,
+  isSelfScoped,
+  seesTeamTasks,
+} from './dashboard-scope';
+import { endOfToday } from '@/common/utils/day-bounds.util';
 import { currentMonthBounds } from './dashboard-period';
 import { MONEY_PAYMENTS } from '@/modules/deals/services/payments/offset';
 
@@ -210,6 +215,24 @@ export class DashboardOverviewService {
       ...dealScope,
       ...dealAttentionWhere('discount_pending'),
     };
+    const expiringWhere: Prisma.DealWhereInput = {
+      ...dealScope,
+      status: DealStatus.RESERVED,
+      reservationExpiresAt: { lte: in3Days },
+    };
+    const taskWhere: Prisma.TaskWhereInput = {
+      companyId,
+      branchId: effectiveBranchId,
+      ...(seesTeamTasks(user) ? {} : { assignedToId: user.id }),
+      deletedAt: null,
+      status: { in: [TaskStatus.TODO, TaskStatus.IN_PROGRESS] },
+      dueDate: { lte: in3Days },
+      ...(projectId ? { deal: { projectId } } : {}),
+    };
+    // A task is overdue from the day after it was due, not during that day.
+    const endOfYesterday = new Date(
+      endOfToday(user.company?.timezone).getTime() - 24 * 60 * 60 * 1000,
+    );
     const overdueWhere: Prisma.PaymentScheduleWhereInput = {
       ...OVERDUE_INSTALLMENT_WHERE,
       deal: { ...dealScope, ...dealAttentionWhere('overdue_payments') },
@@ -217,18 +240,17 @@ export class DashboardOverviewService {
 
     const [
       expiringDeals,
+      expiringDealsTotal,
       urgentTasks,
+      urgentTasksTotal,
+      overdueTasksTotal,
       pendingApprovals,
       pendingTotal,
       overdueByDeal,
       overdueTotals,
     ] = await Promise.all([
       this.prisma.deal.findMany({
-        where: {
-          ...dealScope,
-          status: DealStatus.RESERVED,
-          reservationExpiresAt: { lte: in3Days },
-        },
+        where: expiringWhere,
         select: {
           id: true,
           dealNumber: true,
@@ -238,26 +260,24 @@ export class DashboardOverviewService {
         orderBy: { reservationExpiresAt: 'asc' },
         take: 5,
       }),
+      this.prisma.deal.count({ where: expiringWhere }),
       this.prisma.task.findMany({
-        where: {
-          companyId,
-          branchId: effectiveBranchId,
-          ...(selfScoped ? { assignedToId: user.id } : {}),
-          deletedAt: null,
-          status: { in: [TaskStatus.TODO, TaskStatus.IN_PROGRESS] },
-          dueDate: { lte: in3Days },
-          ...(projectId ? { deal: { projectId } } : {}),
-        },
+        where: taskWhere,
         select: {
           id: true,
           title: true,
           templateKey: true,
           templateParams: true,
           dueDate: true,
+          status: true,
           assignedTo: { select: { id: true, fullName: true } },
         },
         orderBy: { dueDate: 'asc' },
         take: 5,
+      }),
+      this.prisma.task.count({ where: taskWhere }),
+      this.prisma.task.count({
+        where: { ...taskWhere, dueDate: { lte: endOfYesterday } },
       }),
       // Oldest request first. For a self-scoped viewer these are their
       // own requests; for an approver, the queue they need to clear.
@@ -397,7 +417,10 @@ export class DashboardOverviewService {
 
     return {
       expiringDeals,
+      expiringDealsTotal,
       urgentTasks,
+      urgentTasksTotal,
+      overdueTasksTotal,
       pendingApprovals: {
         total: pendingTotal,
         deals: pendingApprovals.map((deal) => ({

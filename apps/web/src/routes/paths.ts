@@ -52,6 +52,8 @@ export const paths = {
     priceChanges: "/price-changes",
     tasks: {
         root: "/tasks",
+        // Opens the task's details: a task has no page of its own.
+        detail: (taskId: string) => `/tasks?task=${taskId}`,
     },
     units: {
         infoSheet: (unitId: string) => `/units/${unitId}/info-sheet`,

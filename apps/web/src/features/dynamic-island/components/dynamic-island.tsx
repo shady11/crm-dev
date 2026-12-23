@@ -13,14 +13,18 @@ import {
     TagIcon,
     WalletIcon,
 } from "@phosphor-icons/react";
-import {CaretDownIcon, CaretRightIcon, XIcon} from "@/components/ui/line-icons.tsx";
-import {getAttentionItems} from "@/features/dashboard/api/dashboard.api.ts";
-import {daysUntil} from "@/features/dynamic-island/utils/days-until.ts";
+import {CaretDownIcon, CaretRightIcon, CheckIcon, XIcon} from "@/components/ui/line-icons.tsx";
+import {type AttentionTask, getAttentionItems} from "@/features/dashboard/api/dashboard.api.ts";
+import {dueDay} from "@/features/dynamic-island/utils/due-day.ts";
 import {canAccess, hasPermission} from "@/features/auth/access.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
-import {type IslandItem, type IslandItemKey, islandItems} from "@/features/dynamic-island/utils/island-items.ts";
+import {type IslandItemKey, islandItems, pillItems} from "@/features/dynamic-island/utils/island-items.ts";
+import {TaskOutcomeDialog} from "@/features/tasks/components/task-outcome-dialog.tsx";
+import {useTaskActions} from "@/features/tasks/hooks/use-task-actions.ts";
 import {useTaskTitle} from "@/features/tasks/hooks/use-task-title.ts";
+import {TaskStatus} from "@/features/tasks/types/task.types.ts";
+import {canMoveTask} from "@/features/tasks/utils/task-access.ts";
 import {paths} from "@/routes/paths.ts";
 import {cn} from "@/lib/utils";
 
@@ -39,12 +43,7 @@ const VISUALS: Record<IslandItemKey, {icon: Icon; bg: string}> = {
 const OPEN_DELAY_MS = 80;
 const CLOSE_DELAY_MS = 180;
 
-// How many kinds the closed pill counts; the rest are in the open one.
-const PILL_COUNTS = 3;
-
 const ROW_CLASS = "flex items-center gap-3 rounded-xl px-2 py-1.5 outline-none hover:bg-white/10 focus-visible:bg-white/10";
-
-const countLabel = (item: IslandItem) => `${item.count}${item.atLeast ? "+" : ""}`;
 
 function Column({title, link, children}: {title: string; link?: ReactNode; children: ReactNode}) {
     return (
@@ -74,6 +73,8 @@ export function DynamicIsland() {
     const {user} = useAuth();
     const taskTitle = useTaskTitle();
     const {formatCurrency} = useCompanyFormatters();
+    const {changeStatus} = useTaskActions();
+    const [closingTask, setClosingTask] = useState<AttentionTask | null>(null);
     const [state, setState] = useState<"closed" | "peek" | "pinned">("closed");
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -108,8 +109,8 @@ export function DynamicIsland() {
     const top = items[0];
     const TopIcon = top ? VISUALS[top.key].icon : CheckCircleIcon;
     const showTasks = canAccess(user, "tasks");
-    // Whose task it is, for someone looking at more than their own.
-    const showAssignee = !hasPermission(user, "dashboard.my_performance");
+    // Whose task it is, for whoever the API sends the whole team's.
+    const showAssignee = hasPermission(user, "dashboard.team_snapshot") || hasPermission(user, "dashboard.branch_comparison");
 
     const show = (next: "closed" | "pinned") => {
         window.clearTimeout(timer.current);
@@ -133,6 +134,7 @@ export function DynamicIsland() {
     };
 
     return (
+        <>
         <div
             ref={rootRef}
             data-slot="dynamic-island"
@@ -159,7 +161,7 @@ export function DynamicIsland() {
                     type="button"
                     aria-expanded={open}
                     aria-controls={panelId}
-                    aria-label={[t("island.today"), ...items.map((item) => `${t(`island.${item.key}`)}: ${countLabel(item)}`)].join(", ")}
+                    aria-label={[t("island.today"), ...items.map((item) => `${t(`island.${item.key}`)}: ${item.count}`)].join(", ")}
                     onPointerDown={(event) => { lastPointer.current = event.pointerType; }}
                     // Hover has already opened it for a mouse, so a click there
                     // keeps it open rather than closing it.
@@ -173,7 +175,17 @@ export function DynamicIsland() {
                     )}
                 >
                     {open ? (
-                        <span className="truncate">{t("island.today")}</span>
+                        <>
+                            <span className="truncate">{t("island.today")}</span>
+                            {showTasks && data.urgentTasksTotal > 0 ? (
+                                <span className="flex min-w-0 items-center gap-3 border-s border-white/15 ps-3 text-xs text-white/65">
+                                    <span className="truncate">{t("island.taskCount", {count: data.urgentTasksTotal})}</span>
+                                    {data.overdueTasksTotal > 0 ? (
+                                        <span className="truncate text-rose-300">{t("island.overdueCount", {count: data.overdueTasksTotal})}</span>
+                                    ) : null}
+                                </span>
+                            ) : null}
+                        </>
                     ) : (
                         <>
                             <span className={cn(
@@ -183,15 +195,15 @@ export function DynamicIsland() {
                             )}>
                                 <TopIcon size={14} className="xl:hidden" />
                             </span>
-                            {top ? <span className="tabular-nums xl:hidden">{countLabel(top)}</span> : null}
+                            {top ? <span className="tabular-nums xl:hidden">{top.count}</span> : null}
                             <span className="hidden min-w-0 flex-1 items-center gap-3 xl:flex">
                                 <span className="min-w-0 flex-1 truncate text-left">{t(top ? "island.today" : "island.allClear")}</span>
-                                {items.slice(0, PILL_COUNTS).map((item) => {
+                                {pillItems(items).map((item) => {
                                     const ItemIcon = VISUALS[item.key].icon;
                                     return (
                                         <span key={item.key} className="flex shrink-0 items-center gap-1 tabular-nums">
                                             <ItemIcon size={16} className="text-white/65" />
-                                            {countLabel(item)}
+                                            {item.count}
                                         </span>
                                     );
                                 })}
@@ -243,18 +255,47 @@ export function DynamicIsland() {
                                 {data.urgentTasks.length === 0 ? (
                                     <p className="px-2 py-1.5 text-sm text-white/65">{t("island.noTasks")}</p>
                                 ) : data.urgentTasks.map((task) => {
-                                    const days = daysUntil(task.dueDate);
+                                    const {date, days} = dueDay(task.dueDate, user?.company?.timezone);
+                                    const overdue = days < 0;
                                     return (
-                                        <Link key={task.id} to={paths.tasks.root} onClick={() => show("closed")} className={ROW_CLASS}>
-                                            <span className={cn("size-2 shrink-0 rounded-full", days < 0 ? "bg-rose-400" : "bg-amber-400")} />
-                                            <span className="min-w-0 flex-1">
+                                        <div key={task.id} className="flex items-stretch rounded-xl hover:bg-white/10">
+                                            {canMoveTask(user, task) ? (
+                                                <button
+                                                    type="button"
+                                                    aria-label={t("island.markDone", {task: taskTitle(task)})}
+                                                    title={t("island.done")}
+                                                    onClick={() => { show("closed"); setClosingTask(task); }}
+                                                    className="group/done flex w-9 shrink-0 items-center justify-center rounded-s-xl outline-none focus-visible:bg-white/10"
+                                                >
+                                                    <span className={cn(
+                                                        "flex size-5 items-center justify-center rounded-full border-2 transition-colors",
+                                                        "group-hover/done:border-emerald-400 group-hover/done:bg-emerald-400/20 group-focus-visible/done:border-emerald-400",
+                                                        overdue ? "border-rose-400" : "border-white/40",
+                                                    )}>
+                                                        <CheckIcon size={12} className="opacity-0 group-hover/done:opacity-100 group-focus-visible/done:opacity-100" />
+                                                    </span>
+                                                </button>
+                                            ) : (
+                                                <span className="flex w-9 shrink-0 items-center justify-center">
+                                                    <span className={cn("size-2 rounded-full", overdue ? "bg-rose-400" : "bg-amber-400")} />
+                                                </span>
+                                            )}
+                                            <Link
+                                                to={paths.tasks.detail(task.id)}
+                                                onClick={() => show("closed")}
+                                                className="min-w-0 flex-1 rounded-e-xl py-1.5 pe-2 outline-none focus-visible:bg-white/10"
+                                            >
                                                 <span className="block truncate text-sm font-medium">{taskTitle(task)}</span>
                                                 <span className="block truncate text-xs text-white/65">
-                                                    {showAssignee ? `${task.assignedTo.fullName} · ` : ""}
-                                                    {days < 0 ? t("attention.taskOverdue") : days === 0 ? t("attention.taskDueToday") : t("attention.taskDueIn", {days})}
+                                                    <span className={cn(overdue && "text-rose-300")}>
+                                                        {overdue
+                                                            ? `${t("attention.taskOverdue")} · ${date}`
+                                                            : days === 0 ? t("attention.taskDueToday") : `${t("attention.taskDueIn", {days})} · ${date}`}
+                                                    </span>
+                                                    {showAssignee ? ` · ${task.assignedTo.fullName}` : ""}
                                                 </span>
-                                            </span>
-                                        </Link>
+                                            </Link>
+                                        </div>
                                     );
                                 })}
                             </Column>
@@ -276,7 +317,7 @@ export function DynamicIsland() {
                                             <span className="block truncate text-sm font-medium">{t(`island.${item.key}`)}</span>
                                             {detail ? <span className="block truncate text-xs text-white/65">{detail}</span> : null}
                                         </span>
-                                        <span className="shrink-0 text-sm font-semibold tabular-nums">{countLabel(item)}</span>
+                                        <span className="shrink-0 text-sm font-semibold tabular-nums">{item.count}</span>
                                         <CaretRightIcon size={14} className="shrink-0 text-white/50" />
                                     </Link>
                                 );
@@ -286,6 +327,23 @@ export function DynamicIsland() {
                 </div>
             </div>
         </div>
+
+        {/* The API won't close a task without its outcome. */}
+        <TaskOutcomeDialog
+            open={!!closingTask}
+            status={TaskStatus.DONE}
+            taskTitle={closingTask ? taskTitle(closingTask) : undefined}
+            isSubmitting={changeStatus.isPending}
+            onCancel={() => setClosingTask(null)}
+            onConfirm={(outcome) => {
+                if (!closingTask) return;
+                changeStatus.mutate(
+                    {id: closingTask.id, status: TaskStatus.DONE, outcome, previousStatus: closingTask.status},
+                    {onSuccess: () => setClosingTask(null)},
+                );
+            }}
+        />
+        </>
     );
 }
 

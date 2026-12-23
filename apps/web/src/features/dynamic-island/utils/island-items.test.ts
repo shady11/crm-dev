@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import {EMPTY_ATTENTION_ITEMS} from "@/features/dashboard/api/dashboard.api.ts";
-import {islandItems} from "./island-items.ts";
+import {islandItems, pillItems} from "./island-items.ts";
 
 const deal = (n: number) => ({
     id: `d${n}`,
@@ -18,6 +18,7 @@ describe("islandItems", () => {
         const items = islandItems({
             ...EMPTY_ATTENTION_ITEMS,
             expiringDeals: [deal(1)],
+            expiringDealsTotal: 1,
             overduePayments: {
                 installments: 7,
                 amount: 900,
@@ -29,11 +30,24 @@ describe("islandItems", () => {
         expect(items[0]).toMatchObject({count: 7, amount: 900});
     });
 
-    it("marks a list the API cut short as at least that many", () => {
-        const four = islandItems({...EMPTY_ATTENTION_ITEMS, expiringDeals: [1, 2, 3, 4].map(deal)});
-        const five = islandItems({...EMPTY_ATTENTION_ITEMS, expiringDeals: [1, 2, 3, 4, 5].map(deal)});
+    it("counts everything, not just the first few the API sends", () => {
+        const items = islandItems({...EMPTY_ATTENTION_ITEMS, expiringDeals: [1, 2, 3, 4, 5].map(deal), expiringDealsTotal: 8, urgentTasksTotal: 14});
 
-        expect(four[0]).toMatchObject({count: 4, atLeast: false});
-        expect(five[0]).toMatchObject({count: 5, atLeast: true});
+        expect(items.map((i) => [i.key, i.count])).toEqual([["reservations", 8], ["tasks", 14]]);
+    });
+});
+
+describe("pillItems", () => {
+    it("always has the tasks, before the three most urgent kinds", () => {
+        const items = islandItems({
+            ...EMPTY_ATTENTION_ITEMS,
+            overduePayments: {installments: 2, amount: 10, deals: []},
+            expiringDealsTotal: 1,
+            overdueFollowUps: {total: 1, leads: []},
+            pendingApprovals: {total: 1, deals: []},
+            urgentTasksTotal: 3,
+        });
+
+        expect(pillItems(items).map((i) => i.key)).toEqual(["tasks", "overduePayments", "reservations", "followUps"]);
     });
 });
