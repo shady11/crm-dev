@@ -126,6 +126,16 @@
     "scheduleNeededLeft": "төлөнө турган калдык {{amount}}",
     "scheduleNeededSigned": "келишим {{date}}"
   },
+  "island": {
+    "allClear": "Шашылыш иш жок",
+    "overduePayments": "Мөөнөтү өткөн төлөмдөр",
+    "reservations": "Бүтүп жаткан брондор",
+    "followUps": "Өткөрүлгөн байланыштар",
+    "discounts": "Арзандатууларды макулдашуу",
+    "priceChanges": "Баа өзгөрүүлөрү",
+    "schedules": "Төлөм графиги керек",
+    "tasks": "Мөөнөтү жеткен тапшырмалар"
+  },
   "recentActivity": {
     "title": "Акыркы активдүүлүк",
     "empty": "Азырынча активдүүлүк жок.",

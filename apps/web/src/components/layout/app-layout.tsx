@@ -10,12 +10,16 @@ import {useNotificationsSocket} from "@/features/notifications/hooks/use-notific
 import {ImpersonationBanner} from "@/features/auth/components/impersonation-banner.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {TrialBanner} from "@/features/plans/components/trial-banner.tsx";
+import {DynamicIsland} from "@/features/dynamic-island/components/dynamic-island.tsx";
+import {canAccess} from "@/features/auth/access.ts";
 
 export function AppLayout() {
     const { user } = useAuth();
     // SA-9: only a company's users have notifications to receive.
     useNotificationsSocket(Boolean(user?.companyId));
     const { t } = useTranslation("common");
+    // What it shows is the dashboard's own data, so the same access.
+    const showIsland = canAccess(user, "dashboard");
 
     return (
         <SidebarProvider
@@ -40,10 +44,19 @@ export function AppLayout() {
                 matching the floating sidebar: same gap on every side and
                 between them. Only the content card scrolls. */}
             <SidebarInset className="h-svh overflow-hidden md:m-(--layout-gap) md:ms-0 md:h-[calc(100svh-var(--layout-gap)*2)] md:gap-(--layout-gap) md:bg-transparent">
-                <div className="shrink-0 overflow-hidden bg-background md:rounded-2xl md:panel-surface">
-                    <ImpersonationBanner />
-                    <TrialBanner />
-                    <AppHeader />
+                <div className="relative z-20 shrink-0">
+                    <div className="overflow-hidden bg-background md:rounded-2xl md:panel-surface">
+                        <ImpersonationBanner />
+                        <TrialBanner />
+                        <AppHeader showIsland={showIsland} />
+                    </div>
+                    {/* Over the header row, which is the last 16 units of this
+                        block, and free to grow down over the page. */}
+                    {showIsland ? (
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-16 items-start justify-center pt-[1.15rem]">
+                            <DynamicIsland />
+                        </div>
+                    ) : null}
                 </div>
 
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-2xl md:panel-surface">

@@ -126,6 +126,16 @@
     "scheduleNeededLeft": "{{amount}} left to pay",
     "scheduleNeededSigned": "signed {{date}}"
   },
+  "island": {
+    "allClear": "Nothing urgent",
+    "overduePayments": "Overdue payments",
+    "reservations": "Reservations expiring",
+    "followUps": "Missed follow-ups",
+    "discounts": "Discounts to approve",
+    "priceChanges": "Price changes",
+    "schedules": "Schedules to make",
+    "tasks": "Tasks due"
+  },
   "recentActivity": {
     "title": "Recent activity",
     "empty": "No activity yet.",

@@ -126,6 +126,16 @@
     "scheduleNeededLeft": "осталось оплатить {{amount}}",
     "scheduleNeededSigned": "договор от {{date}}"
   },
+  "island": {
+    "allClear": "Срочного нет",
+    "overduePayments": "Просроченные платежи",
+    "reservations": "Истекающие брони",
+    "followUps": "Пропущенные контакты",
+    "discounts": "Скидки на согласовании",
+    "priceChanges": "Изменения цен",
+    "schedules": "Нужен график платежей",
+    "tasks": "Задачи со сроком"
+  },
   "recentActivity": {
     "title": "Последняя активность",
     "empty": "Пока нет активности.",
