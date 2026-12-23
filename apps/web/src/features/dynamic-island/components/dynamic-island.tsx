@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import {CaretDownIcon, CaretRightIcon, XIcon} from "@/components/ui/line-icons.tsx";
 import {getAttentionItems} from "@/features/dashboard/api/dashboard.api.ts";
-import {daysUntil} from "@/features/dashboard/utils/days-until.ts";
+import {daysUntil} from "@/features/dynamic-island/utils/days-until.ts";
 import {canAccess, hasPermission} from "@/features/auth/access.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
@@ -62,8 +62,7 @@ function Column({title, link, children}: {title: string; link?: ReactNode; child
  * The pill in the middle of the header: how much is waiting on this person
  * today, which grows on hover into the tasks and everything else that needs
  * them. Hovering only peeks; a click, a tap or Enter keeps it open until it is
- * closed. It shares the dashboard's "Needs attention" query, so the two always
- * agree.
+ * closed. Everything the dashboard query calls "attention" is shown here.
  *
  * It sits over the header rather than in it, because the header clips what
  * leaves it; the header keeps DynamicIslandSpace clear for the closed pill.
@@ -84,7 +83,7 @@ export function DynamicIsland() {
     const open = state !== "closed";
 
     const {data} = useQuery({
-        queryKey: ["dashboard", "attention", {projectId: undefined, branchId: undefined}],
+        queryKey: ["dashboard", "attention"],
         queryFn: () => getAttentionItems(),
         refetchInterval: 5 * 60_000,
     });

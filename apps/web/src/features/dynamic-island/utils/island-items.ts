@@ -33,9 +33,8 @@ const dealName = (deal?: {dealNumber: string; client: {fullName: string}}) =>
     deal ? `${deal.dealNumber} · ${deal.client.fullName}` : undefined;
 
 /**
- * What the island lists, most urgent first; anything empty is left out. The
- * numbers are the dashboard's "Needs attention" ones, and each link opens the
- * list behind them.
+ * What the island lists, most urgent first; anything empty is left out. Each
+ * link opens the list behind its number.
  */
 export function islandItems(data: AttentionItems): IslandItem[] {
     const {overduePayments, expiringDeals, overdueFollowUps, pendingApprovals, pendingPriceChanges, scheduleNeeded, urgentTasks} = data;

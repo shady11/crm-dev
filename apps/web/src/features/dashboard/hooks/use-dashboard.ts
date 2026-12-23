@@ -1,6 +1,5 @@
 import {useQuery} from "@tanstack/react-query";
 import {
-    getAttentionItems,
     getFinanceOverview,
     getFunnel,
     getInventoryByProject,
@@ -21,7 +20,6 @@ import {getDealStatusSummary} from "@/features/deals/api/deals.api.ts";
 export function useDashboard(projectId?: string, branchId?: string, funnelManagerId?: string, ownWork = false) {
     return {
         revenueTrend: useQuery({ queryKey: ["dashboard", "revenue-trend", { projectId, branchId }], queryFn: () => getRevenueTrend(projectId, branchId) }),
-        attention: useQuery({ queryKey: ["dashboard", "attention", { projectId, branchId }], queryFn: () => getAttentionItems(projectId, branchId) }),
         recentActivity: useQuery({ queryKey: ["dashboard", "recent-activity", { projectId, branchId }], queryFn: () => getRecentActivity(projectId, branchId), enabled: ownWork }),
         // mine: true — a self-scoped viewer (SALES_MANAGER) sees only their
         // own deals here; ignored server-side for every other role.
