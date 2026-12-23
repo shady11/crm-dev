@@ -13,18 +13,14 @@ import {
     TagIcon,
     WalletIcon,
 } from "@phosphor-icons/react";
-import {CaretDownIcon, CaretRightIcon, CheckIcon, XIcon} from "@/components/ui/line-icons.tsx";
-import {type AttentionTask, getAttentionItems} from "@/features/dashboard/api/dashboard.api.ts";
+import {CaretDownIcon, CaretRightIcon, XIcon} from "@/components/ui/line-icons.tsx";
+import {getAttentionItems} from "@/features/dashboard/api/dashboard.api.ts";
 import {dueDay} from "@/features/dynamic-island/utils/due-day.ts";
 import {canAccess, hasPermission} from "@/features/auth/access.ts";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {useCompanyFormatters} from "@/features/auth/hooks/use-company-formatters.ts";
 import {type IslandItemKey, islandItems, pillItems} from "@/features/dynamic-island/utils/island-items.ts";
-import {TaskOutcomeDialog} from "@/features/tasks/components/task-outcome-dialog.tsx";
-import {useTaskActions} from "@/features/tasks/hooks/use-task-actions.ts";
 import {useTaskTitle} from "@/features/tasks/hooks/use-task-title.ts";
-import {TaskStatus} from "@/features/tasks/types/task.types.ts";
-import {canMoveTask} from "@/features/tasks/utils/task-access.ts";
 import {paths} from "@/routes/paths.ts";
 import {cn} from "@/lib/utils";
 
@@ -73,8 +69,6 @@ export function DynamicIsland() {
     const {user} = useAuth();
     const taskTitle = useTaskTitle();
     const {formatCurrency} = useCompanyFormatters();
-    const {changeStatus} = useTaskActions();
-    const [closingTask, setClosingTask] = useState<AttentionTask | null>(null);
     const [state, setState] = useState<"closed" | "peek" | "pinned">("closed");
     const rootRef = useRef<HTMLDivElement>(null);
     const buttonRef = useRef<HTMLButtonElement>(null);
@@ -134,7 +128,6 @@ export function DynamicIsland() {
     };
 
     return (
-        <>
         <div
             ref={rootRef}
             data-slot="dynamic-island"
@@ -258,33 +251,9 @@ export function DynamicIsland() {
                                     const {date, days} = dueDay(task.dueDate, user?.company?.timezone);
                                     const overdue = days < 0;
                                     return (
-                                        <div key={task.id} className="flex items-stretch rounded-xl hover:bg-white/10">
-                                            {canMoveTask(user, task) ? (
-                                                <button
-                                                    type="button"
-                                                    aria-label={t("island.markDone", {task: taskTitle(task)})}
-                                                    title={t("island.done")}
-                                                    onClick={() => { show("closed"); setClosingTask(task); }}
-                                                    className="group/done flex w-9 shrink-0 items-center justify-center rounded-s-xl outline-none focus-visible:bg-white/10"
-                                                >
-                                                    <span className={cn(
-                                                        "flex size-5 items-center justify-center rounded-full border-2 transition-colors",
-                                                        "group-hover/done:border-emerald-400 group-hover/done:bg-emerald-400/20 group-focus-visible/done:border-emerald-400",
-                                                        overdue ? "border-rose-400" : "border-white/40",
-                                                    )}>
-                                                        <CheckIcon size={12} className="opacity-0 group-hover/done:opacity-100 group-focus-visible/done:opacity-100" />
-                                                    </span>
-                                                </button>
-                                            ) : (
-                                                <span className="flex w-9 shrink-0 items-center justify-center">
-                                                    <span className={cn("size-2 rounded-full", overdue ? "bg-rose-400" : "bg-amber-400")} />
-                                                </span>
-                                            )}
-                                            <Link
-                                                to={paths.tasks.detail(task.id)}
-                                                onClick={() => show("closed")}
-                                                className="min-w-0 flex-1 rounded-e-xl py-1.5 pe-2 outline-none focus-visible:bg-white/10"
-                                            >
+                                        <Link key={task.id} to={paths.tasks.detail(task.id)} onClick={() => show("closed")} className={ROW_CLASS}>
+                                            <span className={cn("size-2 shrink-0 rounded-full", overdue ? "bg-rose-400" : "bg-amber-400")} />
+                                            <span className="min-w-0 flex-1">
                                                 <span className="block truncate text-sm font-medium">{taskTitle(task)}</span>
                                                 <span className="block truncate text-xs text-white/65">
                                                     <span className={cn(overdue && "text-rose-300")}>
@@ -294,8 +263,8 @@ export function DynamicIsland() {
                                                     </span>
                                                     {showAssignee ? ` · ${task.assignedTo.fullName}` : ""}
                                                 </span>
-                                            </Link>
-                                        </div>
+                                            </span>
+                                        </Link>
                                     );
                                 })}
                             </Column>
@@ -327,23 +296,6 @@ export function DynamicIsland() {
                 </div>
             </div>
         </div>
-
-        {/* The API won't close a task without its outcome. */}
-        <TaskOutcomeDialog
-            open={!!closingTask}
-            status={TaskStatus.DONE}
-            taskTitle={closingTask ? taskTitle(closingTask) : undefined}
-            isSubmitting={changeStatus.isPending}
-            onCancel={() => setClosingTask(null)}
-            onConfirm={(outcome) => {
-                if (!closingTask) return;
-                changeStatus.mutate(
-                    {id: closingTask.id, status: TaskStatus.DONE, outcome, previousStatus: closingTask.status},
-                    {onSuccess: () => setClosingTask(null)},
-                );
-            }}
-        />
-        </>
     );
 }
 

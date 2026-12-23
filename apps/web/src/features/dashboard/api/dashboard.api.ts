@@ -1,5 +1,4 @@
 import {api} from "@/lib/api";
-import type {TaskStatus} from "@/features/tasks/types/task.types.ts";
 import type {UnitStatus} from "@/features/units/types/unit.types.ts";
 
 export type DashboardKpis = {
@@ -19,7 +18,7 @@ export type AttentionDeal = {
     client: { fullName: string };
 };
 export type AttentionTask = {
-    id: string; title: string; dueDate: string; status: TaskStatus;
+    id: string; title: string; dueDate: string;
     templateKey?: string | null; templateParams?: Record<string, unknown> | null;
     assignedTo: { id: string; fullName: string };
 };

@@ -269,7 +269,6 @@ export class DashboardOverviewService {
           templateKey: true,
           templateParams: true,
           dueDate: true,
-          status: true,
           assignedTo: { select: { id: true, fullName: true } },
         },
         orderBy: { dueDate: 'asc' },

@@ -103,8 +103,6 @@
     "today": "Сегодня",
     "taskCount": "Задачи: {{count}}",
     "overdueCount": "Просрочено: {{count}}",
-    "done": "Выполнено",
-    "markDone": "Отметить выполненной: {{task}}",
     "allTasks": "Все задачи",
     "noTasks": "Срочных задач нет.",
     "allClear": "Срочного нет",

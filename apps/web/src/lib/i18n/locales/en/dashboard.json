@@ -103,8 +103,6 @@
     "today": "Today",
     "taskCount": "Tasks: {{count}}",
     "overdueCount": "Overdue: {{count}}",
-    "done": "Done",
-    "markDone": "Mark as done: {{task}}",
     "allTasks": "All tasks",
     "noTasks": "No urgent tasks.",
     "allClear": "Nothing urgent",

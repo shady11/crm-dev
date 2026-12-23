@@ -37,19 +37,15 @@ export function useTaskActions() {
     });
 
     const changeStatus = useMutation({
-        mutationFn: ({ id, status, outcome }: {
-            id: string; status: TaskStatus; outcome?: string;
-            /** For the undo, when the task isn't in a loaded tasks list. */
-            previousStatus?: TaskStatus;
-        }) =>
+        mutationFn: ({ id, status, outcome }: { id: string; status: TaskStatus; outcome?: string }) =>
             updateTaskStatus(id, status, outcome),
 
-        onMutate: async ({ id, status, previousStatus: knownStatus }) => {
+        onMutate: async ({ id, status }) => {
             await queryClient.cancelQueries({ queryKey: ["tasks"] });
             const previousQueries = queryClient.getQueriesData<{ items: Task[] }>({ queryKey: ["tasks"] });
             const previousStatus = previousQueries
                 .flatMap(([, data]) => data?.items ?? [])
-                .find((task) => task.id === id)?.status ?? knownStatus;
+                .find((task) => task.id === id)?.status;
             applyTaskStatusOptimistically(queryClient, id, status);
             return { previousQueries, previousStatus };
         },
