@@ -11,6 +11,7 @@ import {
     PROJECT_STATUS_VALUES,
     type ProjectStatus,
 } from "@/features/projects/types/project.types";
+import {planErrorMessage} from "@/lib/api-error.ts";
 import {
     createProject,
     deleteProject,
@@ -172,7 +173,7 @@ export function ProjectsPage() {
                         project={editingProject}
                         errorMessage={
                             createMutation.isError || updateMutation.isError
-                                ? t("form.errorGeneric")
+                                ? planErrorMessage(createMutation.error ?? updateMutation.error) ?? t("form.errorGeneric")
                                 : undefined
                         }
                         isSubmitting={isSubmitting}

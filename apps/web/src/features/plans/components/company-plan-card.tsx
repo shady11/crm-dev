@@ -1,9 +1,10 @@
 import {useEffect, useState, type ReactNode} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {ClockIcon, PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
+import {ClockIcon, PencilSimpleIcon, TrashIcon, WarningIcon} from "@phosphor-icons/react";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
+import {companyToday} from "@/lib/company-day.ts";
 import {formatDay} from "@/utils/date-formatter.ts";
 import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
@@ -40,7 +41,22 @@ import {
     setCompanyPlan,
     type SubscriptionPayload,
 } from "../api/plans.api";
-import {BILLING_CYCLES, SUBSCRIPTION_STATUSES, type CompanyPlan, type Plan} from "../types/plan.types";
+import {
+    exceededLimits,
+    initialForm,
+    toPayload,
+    withBillingCycle,
+    withStatus,
+    type SubscriptionForm,
+} from "../utils/subscription-form";
+import {
+    BILLING_CYCLES,
+    SUBSCRIPTION_STATUSES,
+    type BillingCycle,
+    type CompanyPlan,
+    type Plan,
+    type SubscriptionStatus,
+} from "../types/plan.types";
 import {PlanUsage, SubscriptionStatusBadge} from "./plan-display";
 
 /** The super admin's view of one company's plan, on the company detail page. */
@@ -234,16 +250,6 @@ function Row({label, children}: {label: string; children: ReactNode}) {
     );
 }
 
-type Form = {
-    planId: string;
-    status: SubscriptionPayload["status"];
-    billingCycle: SubscriptionPayload["billingCycle"];
-    extraProjects: string;
-    extraUsers: string;
-    currentPeriodEnd: string;
-    note: string;
-};
-
 function SubscriptionSheet({
     open,
     current,
@@ -262,21 +268,13 @@ function SubscriptionSheet({
     const {t} = useTranslation("plans");
     const {t: tCommon} = useTranslation("common");
     const plansQuery = useQuery({queryKey: ["plans", {includeInactive: true}], queryFn: () => getPlans({includeInactive: true}), enabled: open});
-    const [form, setForm] = useState<Form | null>(null);
+    const [form, setForm] = useState<SubscriptionForm | null>(null);
 
     const subscription = current.subscription;
 
     useEffect(() => {
         if (!open) return;
-        setForm({
-            planId: presetPlanId ?? subscription?.planId ?? "",
-            status: subscription?.status ?? "ACTIVE",
-            billingCycle: subscription?.billingCycle ?? "MONTHLY",
-            extraProjects: String(subscription?.extraProjects ?? 0),
-            extraUsers: String(subscription?.extraUsers ?? 0),
-            currentPeriodEnd: subscription?.currentPeriodEnd?.slice(0, 10) ?? "",
-            note: subscription?.note ?? "",
-        });
+        setForm(initialForm(subscription, presetPlanId, companyToday()));
     }, [open, subscription, presetPlanId]);
 
     // An inactive plan can only be kept, not newly chosen.
@@ -284,7 +282,10 @@ function SubscriptionSheet({
         (plan: Plan) => plan.isActive || plan.id === subscription?.planId,
     );
 
-    const set = (key: keyof Form) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    const exceeded = form ? exceededLimits(choosable.find((plan) => plan.id === form.planId), form, current.usage) : [];
+    const locks = form?.status === "PAST_DUE" || form?.status === "CANCELED";
+
+    const set = (key: keyof SubscriptionForm) => (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
         setForm((previous) => (previous ? {...previous, [key]: event.target.value} : previous));
 
     return (
@@ -300,15 +301,7 @@ function SubscriptionSheet({
                         className="flex min-h-0 flex-1 flex-col"
                         onSubmit={(event) => {
                             event.preventDefault();
-                            onSubmit({
-                                planId: form.planId,
-                                status: form.status,
-                                billingCycle: form.billingCycle,
-                                extraProjects: Number(form.extraProjects || 0),
-                                extraUsers: Number(form.extraUsers || 0),
-                                currentPeriodEnd: form.currentPeriodEnd || null,
-                                note: form.note.trim() || null,
-                            });
+                            onSubmit(toPayload(form));
                         }}
                     >
                         <SheetBody scrollFade>
@@ -328,7 +321,7 @@ function SubscriptionSheet({
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <Labeled label={t("company.fields.status")}>
-                                        <NativeSelect className="w-full" value={form.status} onChange={set("status")}>
+                                        <NativeSelect className="w-full" value={form.status} onChange={(event) => setForm(withStatus(form, event.target.value as SubscriptionStatus, subscription, companyToday()))}>
                                             {SUBSCRIPTION_STATUSES.map((status) => (
                                                 <NativeSelectOption key={status} value={status}>
                                                     {t(`status.${status}`)}
@@ -337,7 +330,7 @@ function SubscriptionSheet({
                                         </NativeSelect>
                                     </Labeled>
                                     <Labeled label={t("company.fields.billingCycle")}>
-                                        <NativeSelect className="w-full" value={form.billingCycle} onChange={set("billingCycle")}>
+                                        <NativeSelect className="w-full" value={form.billingCycle} onChange={(event) => setForm(withBillingCycle(form, event.target.value as BillingCycle, companyToday()))}>
                                             {BILLING_CYCLES.map((cycle) => (
                                                 <NativeSelectOption key={cycle} value={cycle}>
                                                     {t(`billingCycle.${cycle}`)}
@@ -363,6 +356,27 @@ function SubscriptionSheet({
                                         onChange={(value) => setForm((previous) => (previous ? {...previous, currentPeriodEnd: value ?? ""} : previous))}
                                     />
                                 </Labeled>
+
+                                {locks && (
+                                    <Alert variant="warning">
+                                        <WarningIcon />
+                                        <AlertTitle>{t("company.sheet.locks.title")}</AlertTitle>
+                                        <AlertDescription>{t("company.sheet.locks.body")}</AlertDescription>
+                                    </Alert>
+                                )}
+
+                                {exceeded.length > 0 && (
+                                    <Alert variant="warning">
+                                        <WarningIcon />
+                                        <AlertTitle>{t("company.sheet.overLimit.title")}</AlertTitle>
+                                        <AlertDescription>
+                                            {exceeded.map(({resource, used, limit}) => (
+                                                <p key={resource}>{t(`company.sheet.overLimit.${resource}`, {used, limit})}</p>
+                                            ))}
+                                            <p>{t("company.sheet.overLimit.hint")}</p>
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
 
                                 <Labeled label={t("company.fields.note")}>
                                     <Textarea rows={3} maxLength={1000} value={form.note} onChange={set("note")} />

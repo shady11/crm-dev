@@ -85,8 +85,9 @@ model Subscription {
   extraUsers    Int @default(0)
 
   // Paid-up-to (or trial-ends) date. A TRIAL past it makes the company
-  // read-only (see trial.ts); for a paid status it is informational, and
-  // the operator is reminded about it.
+  // read-only (see trial.ts), and so do the PAST_DUE and CANCELED statuses
+  // whatever the date. For an ACTIVE plan the date is informational: the
+  // operator is reminded about it, and decides.
   currentPeriodEnd DateTime?
 
   note String?

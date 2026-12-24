@@ -9,6 +9,7 @@ import {
   PlanRequestStatus,
   Prisma,
   SettingOptionType,
+  SubscriptionStatus,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';
 import { AuditLogService } from '@/modules/audit-log/audit-log.service';
@@ -196,9 +197,14 @@ export class PlansService {
 
     const current = await this.prisma.subscription.findUnique({
       where: { companyId },
-      select: { planId: true },
+      select: { planId: true, status: true },
     });
-    if (current?.planId === plan.id) {
+    // Asking to keep the plan of a trial, or one that is unpaid or
+    // canceled, is how a company starts paying for it.
+    if (
+      current?.planId === plan.id &&
+      current.status === SubscriptionStatus.ACTIVE
+    ) {
       throw new BadRequestException('Your company is already on this plan');
     }
 
@@ -257,7 +263,10 @@ export class PlansService {
             id: true,
             name: true,
             subscription: {
-              select: { plan: { select: { id: true, name: true } } },
+              select: {
+                status: true,
+                plan: { select: { id: true, name: true } },
+              },
             },
           },
         },
@@ -360,17 +369,29 @@ export class PlansService {
       update: data,
     });
 
-    // Giving the company the plan it asked for answers its request.
-    const answered = await this.pendingRequests({ companyId, planId: plan.id });
-    await this.prisma.planRequest.updateMany({
-      where: { companyId, planId: plan.id, status: PlanRequestStatus.PENDING },
-      data: {
-        status: PlanRequestStatus.APPROVED,
-        resolvedById: actor.id,
-        resolvedAt: new Date(),
-      },
-    });
-    await this.notifyResolved(answered, 'approved');
+    // Giving the company the plan it asked for answers its request, but only
+    // once the plan is active: left on a trial, unpaid or canceled, the
+    // company hasn't got what it asked for and may still be read-only.
+    const status = dto.status ?? current?.status ?? SubscriptionStatus.ACTIVE;
+    if (status === SubscriptionStatus.ACTIVE) {
+      const answered = await this.pendingRequests({
+        companyId,
+        planId: plan.id,
+      });
+      await this.prisma.planRequest.updateMany({
+        where: {
+          companyId,
+          planId: plan.id,
+          status: PlanRequestStatus.PENDING,
+        },
+        data: {
+          status: PlanRequestStatus.APPROVED,
+          resolvedById: actor.id,
+          resolvedAt: new Date(),
+        },
+      });
+      await this.notifyResolved(answered, 'approved');
+    }
 
     await this.audit(
       actor,

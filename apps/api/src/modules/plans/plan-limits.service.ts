@@ -118,18 +118,26 @@ export class PlanLimitsService {
     }
   }
 
-  /** Before a user becomes active: created, or reactivated. */
-  async assertCanAddUser(companyId: string): Promise<void> {
+  /**
+   * Before a user becomes active: created, or reactivated. `byOperator`: the
+   * operator is the one trying, so they aren't also notified about it.
+   */
+  async assertCanAddUser(
+    companyId: string,
+    { byOperator = false } = {},
+  ): Promise<void> {
     const { maxUsers } = await this.getEntitlements(companyId);
     if (maxUsers === null) return;
 
     const { users } = await this.getUsage(companyId);
     if (users >= maxUsers) {
-      await this.platformNotifications?.planLimitReached(
-        companyId,
-        'users',
-        maxUsers,
-      );
+      if (!byOperator) {
+        await this.platformNotifications?.planLimitReached(
+          companyId,
+          'users',
+          maxUsers,
+        );
+      }
       throw limitReached('users', maxUsers);
     }
   }
@@ -148,5 +156,16 @@ function limitReached(resource: 'projects' | 'users', limit: number) {
     resource,
     limit,
     message,
+  });
+}
+
+export function featureUnavailable(feature: PlanFeature) {
+  return new ForbiddenException({
+    statusCode: 403,
+    error: 'Forbidden',
+    code: 'PLAN_FEATURE_UNAVAILABLE',
+    feature,
+    message:
+      "This feature isn't included in your plan. Upgrade the plan to use it.",
   });
 }

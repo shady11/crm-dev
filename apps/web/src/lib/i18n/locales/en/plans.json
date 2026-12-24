@@ -139,7 +139,17 @@
         "sheet": {
             "title": "Company plan",
             "description": "Limits are the plan's own plus the add-ons bought here.",
-            "choosePlan": "Choose a plan"
+            "choosePlan": "Choose a plan",
+            "overLimit": {
+                "title": "Over this plan's limits",
+                "projects": "Projects in sale: {{used}}, the plan allows {{limit}}.",
+                "users": "Active users: {{used}}, the plan allows {{limit}}.",
+                "hint": "The company keeps what it has, but can't add more until it is within the limits."
+            },
+            "locks": {
+                "title": "The company will become read-only",
+                "body": "With this status everything stays visible, but nothing can be added or changed."
+            }
         },
         "removeDialog": {
             "title": "Remove this company's plan?",
@@ -173,6 +183,7 @@
         "current": "Your plan",
         "requested": "Requested",
         "request": "Request this plan",
+        "keep": "Keep this plan",
         "pending": {
             "title": "You asked for {{plan}}",
             "body": "Sent on {{date}} by {{name}}. We'll contact you to switch the plan.",
@@ -214,9 +225,30 @@
         "daysLeft_many": "Free trial: {{count}} days left",
         "daysLeft_other": "Free trial: {{count}} days left",
         "endsOn": "After {{date}} the CRM becomes read-only until a plan is chosen.",
-        "endedTitle": "Your free trial has ended",
-        "endedAdmin": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Choose a plan to keep working.",
-        "endedMember": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Ask your company admin to choose a plan.",
         "choosePlan": "Choose a plan"
+    },
+    "locked": {
+        "TRIAL_ENDED": {
+            "title": "Your free trial has ended",
+            "admin": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Choose a plan to keep working.",
+            "member": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Ask your company admin to choose a plan."
+        },
+        "PAST_DUE": {
+            "title": "Your plan hasn't been paid for",
+            "admin": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Contact us to pay, or ask for a plan.",
+            "member": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Tell your company admin."
+        },
+        "CANCELED": {
+            "title": "Your plan has been canceled",
+            "admin": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Choose a plan to keep working.",
+            "member": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Ask your company admin to choose a plan."
+        }
+    },
+    "errors": {
+        "limit": {
+            "projects": "Your plan allows {{limit}} project(s) in sale at once. Ask for a bigger plan, or move a project to sold out, completed or archived.",
+            "users": "The plan allows {{limit}} active user(s). A bigger plan or an extra seat is needed, or deactivate another user first."
+        },
+        "feature": "“{{feature}}” isn't included in your plan. Ask for a bigger plan to use it."
     }
 }

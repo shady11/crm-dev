@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import {
-  isTrialOver,
   readOnlyPermissions,
+  readOnlyReason,
   trialEndsAt,
 } from '@/modules/plans/trial';
 import { ConfigService } from '@nestjs/config';
@@ -222,11 +222,12 @@ export class SessionValidationService {
       ? ['*']
       : await this.rbacService.getEffectivePermissions(user.id);
 
-    // A company whose trial has ended keeps only the view permissions:
+    // A company whose trial has ended, or whose plan is unpaid or
+    // canceled, keeps only the view permissions:
     // the API refuses every change, and the web app hides every add,
     // edit and delete button, from this one list.
-    const readOnly = isTrialOver(user.company?.subscription);
-    const permissions = readOnly
+    const lockedBy = readOnlyReason(user.company?.subscription);
+    const permissions = lockedBy
       ? readOnlyPermissions(rolePermissions)
       : rolePermissions;
 
@@ -269,7 +270,8 @@ export class SessionValidationService {
             timezone: user.company.timezone,
             missingLegalDetails: missingLegalDetails(user.company),
             trialEndsAt: trialEndsAt(user.company.subscription),
-            readOnly,
+            readOnly: lockedBy !== null,
+            readOnlyReason: lockedBy,
             // Asking for a plan is how a read-only company gets
             // going again, so whoever could change the company's
             // settings keeps it.

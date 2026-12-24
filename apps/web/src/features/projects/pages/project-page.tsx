@@ -24,6 +24,7 @@ import {ProjectTabs} from "@/features/projects/components/project-tabs.tsx";
 import {deleteProject, getProject, type ProjectPayload, updateProject} from "@/features/projects/api/projects.api.ts";
 import {Sheet, SheetContent, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
 import {toast} from "@/components/ui/toast.tsx";
+import {planErrorMessage} from "@/lib/api-error.ts";
 import {useTranslation} from "react-i18next";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {hasPermission} from "@/features/auth/access";
@@ -61,10 +62,10 @@ export function ProjectPage() {
             setOpen(false);
         },
 
-        onError: () => {
+        onError: (error) => {
             toast.error({
                 title: t("page.toastUpdateErrorTitle"),
-                description: t("common:errors.tryAgain"),
+                description: planErrorMessage(error) ?? t("common:errors.tryAgain"),
             });
         },
     });

@@ -41,10 +41,11 @@ export class PermissionsGuard implements CanActivate {
     const allowed = required.some((permission) => granted.has(permission));
 
     if (!allowed) {
-      // A company whose trial ended has only its view permissions left
+      // A read-only company has only its view permissions left
       // (see plans/trial.ts): say that, not "no permission", so the
       // web app can tell the user why and reload their session.
-      if (user.company?.readOnly) throw companyReadOnly();
+      if (user.company?.readOnly)
+        throw companyReadOnly(user.company.readOnlyReason);
       throw new ForbiddenException(
         'You do not have permission for this action',
       );

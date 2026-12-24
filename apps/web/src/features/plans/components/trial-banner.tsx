@@ -14,9 +14,10 @@ const DAY = 24 * 60 * 60 * 1000;
 const PLAN_SECTION = `${paths.settings}?section=plan`;
 
 /**
- * The company's trial, above every page: days left while it runs (to whoever
- * can choose a plan), and why nothing can be changed once it has ended (to
- * everyone, since their buttons are gone).
+ * The company's plan, above every page: days left while a trial runs (to
+ * whoever can choose a plan), and why nothing can be changed once the trial
+ * has ended or the plan is unpaid or canceled (to everyone, since their
+ * buttons are gone).
  */
 export function TrialBanner() {
     const {t, i18n} = useTranslation("plans");
@@ -27,12 +28,13 @@ export function TrialBanner() {
     if (!company) return null;
 
     if (company.readOnly) {
+        const reason = company.readOnlyReason ?? "TRIAL_ENDED";
         return (
             <Alert variant="destructive" className="rounded-none border-x-0 border-t-0">
                 <LockIcon />
-                <AlertTitle>{t("trial.endedTitle")}</AlertTitle>
+                <AlertTitle>{t(`locked.${reason}.title`)}</AlertTitle>
                 <AlertDescription>
-                    {company.canRequestPlan ? t("trial.endedAdmin") : t("trial.endedMember")}
+                    {company.canRequestPlan ? t(`locked.${reason}.admin`) : t(`locked.${reason}.member`)}
                 </AlertDescription>
                 {company.canRequestPlan ? (
                     <AlertAction>

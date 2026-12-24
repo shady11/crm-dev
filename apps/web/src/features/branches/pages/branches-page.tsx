@@ -2,6 +2,7 @@ import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
+import {apiErrorMessage} from "@/lib/api-error.ts";
 import {useTranslation} from "react-i18next";
 import {
     BuildingsIcon,
@@ -75,11 +76,11 @@ export function BranchesPage() {
             toast.success({title: editing ? t("page.toasts.updateSuccess") : t("page.toasts.createSuccess")});
             setEditing(null);
         },
-        onError: (error: Error & {response?: {data?: {message?: string}}}) =>
-            toast.error({title: error.response?.data?.message ?? (editing ? t("page.toasts.updateError") : t("page.toasts.createError"))}),
+        onError: (error) =>
+            toast.error({title: apiErrorMessage(error) ?? (editing ? t("page.toasts.updateError") : t("page.toasts.createError"))}),
     });
 
-    const act = useMutation<unknown, Error & {response?: {data?: {message?: string}}}, NonNullable<Pending>>({
+    const act = useMutation<unknown, Error, NonNullable<Pending>>({
         mutationFn: ({action, branch}) =>
             action === "deactivate" ? deactivateBranch(branch.id) : reactivateBranch(branch.id),
         onSuccess: (_result, {action, branch}) => {
@@ -92,7 +93,7 @@ export function BranchesPage() {
             });
         },
         onError: (error) => {
-            toast.error({title: error.response?.data?.message ?? t("page.toasts.actionError")});
+            toast.error({title: apiErrorMessage(error) ?? t("page.toasts.actionError")});
             setPending(null);
         },
     });

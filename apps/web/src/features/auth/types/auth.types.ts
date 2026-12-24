@@ -1,3 +1,5 @@
+export type ReadOnlyReason = "TRIAL_ENDED" | "PAST_DUE" | "CANCELED";
+
 export type AuthCompanySummary = {
     id: string;
     name: string;
@@ -8,8 +10,10 @@ export type AuthCompanySummary = {
     missingLegalDetails?: string[];
     /** End of a running trial (ISO); null when not on one. */
     trialEndsAt?: string | null;
-    /** The trial has ended: the API refuses every change, and permissions are view-only. */
+    /** The trial has ended, or the plan is unpaid or canceled: the API refuses every change, and permissions are view-only. */
     readOnly?: boolean;
+    /** Why it is read-only; null when it isn't. */
+    readOnlyReason?: ReadOnlyReason | null;
     /** May ask for a plan, even while read-only. */
     canRequestPlan?: boolean;
 };

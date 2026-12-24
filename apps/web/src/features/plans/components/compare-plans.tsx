@@ -65,6 +65,9 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
     });
 
     const currentPlanId = current.subscription?.planId ?? null;
+    // A trial, unpaid or canceled plan can be asked for again: that is how a
+    // company keeps it. Only a plan it is paying for has nothing to ask.
+    const canKeepCurrent = current.subscription !== null && current.subscription.status !== "ACTIVE";
     const pending = current.pendingRequest;
     const plans = plansQuery.data ?? [];
 
@@ -116,11 +119,10 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
                                 <div className="space-y-1">
                                     <div className="flex items-center justify-between gap-2">
                                         <h5 className="text-lg font-semibold">{plan.name}</h5>
-                                        {isCurrent ? (
-                                            <Badge variant="info">{t("compare.current")}</Badge>
-                                        ) : isRequested ? (
-                                            <Badge variant="warning">{t("compare.requested")}</Badge>
-                                        ) : null}
+                                        <div className="flex gap-1">
+                                            {isCurrent && <Badge variant="info">{t("compare.current")}</Badge>}
+                                            {isRequested && <Badge variant="warning">{t("compare.requested")}</Badge>}
+                                        </div>
                                     </div>
                                     {plan.description && <p className="text-muted-foreground text-sm">{plan.description}</p>}
                                 </div>
@@ -130,7 +132,7 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
                                 <PlanFeatureList plan={plan} />
                                 <PlanHighlights plan={plan} />
 
-                                {canRequest && !isCurrent && (
+                                {canRequest && (!isCurrent || canKeepCurrent) && (
                                     <Button
                                         className="mt-auto"
                                         variant={isRequested ? "outline" : "default"}
@@ -140,7 +142,11 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
                                             setRequesting(plan);
                                         }}
                                     >
-                                        {isRequested ? t("compare.requested") : t("compare.request")}
+                                        {isRequested
+                                            ? t("compare.requested")
+                                            : isCurrent
+                                              ? t("compare.keep")
+                                              : t("compare.request")}
                                     </Button>
                                 )}
                             </div>

@@ -2,6 +2,7 @@ import { SubscriptionStatus } from '@/generated/prisma/client';
 import {
   isTrialOver,
   readOnlyPermissions,
+  readOnlyReason,
   startTrial,
   trialEndsAt,
 } from './trial';
@@ -74,7 +75,7 @@ describe('trial', () => {
       expect(trialEndsAt(trial(end), now)).toBeNull();
     });
 
-    it('a paid plan past its date is not locked: only trials are', () => {
+    it('a paid plan past its date is not a trial that is over', () => {
       const past = new Date(now.getTime() - DAY);
       expect(isTrialOver(trial(past, SubscriptionStatus.ACTIVE), now)).toBe(
         false,
@@ -88,6 +89,22 @@ describe('trial', () => {
       expect(isTrialOver(null, now)).toBe(false);
       expect(isTrialOver(trial(null), now)).toBe(false);
     });
+  });
+
+  it('says why a company is read-only, and when it is not', () => {
+    const past = new Date(now.getTime() - DAY);
+    const future = new Date(now.getTime() + DAY);
+    const reason = (status: SubscriptionStatus, currentPeriodEnd: Date) =>
+      readOnlyReason({ status, currentPeriodEnd }, now);
+
+    expect(reason(SubscriptionStatus.TRIAL, past)).toBe('TRIAL_ENDED');
+    expect(reason(SubscriptionStatus.TRIAL, future)).toBeNull();
+    // Whatever the date: the operator set these by hand.
+    expect(reason(SubscriptionStatus.PAST_DUE, future)).toBe('PAST_DUE');
+    expect(reason(SubscriptionStatus.CANCELED, future)).toBe('CANCELED');
+    // A passed date alone only reminds the operator.
+    expect(reason(SubscriptionStatus.ACTIVE, past)).toBeNull();
+    expect(readOnlyReason(null, now)).toBeNull();
   });
 
   it('read-only keeps only what lets a user look', () => {
