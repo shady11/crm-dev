@@ -12,6 +12,7 @@ import { ImpersonationService } from '@/modules/impersonation/impersonation.serv
 import { SettingOptionsService } from '@/modules/setting-options/setting-options.service';
 import { RbacService } from '@/modules/rbac/rbac.service';
 import { AuthUser } from '@/common/types/auth-user.type';
+import { PlanLimitsService } from '@/modules/plans/plan-limits.service';
 import { CompaniesService } from './companies.service';
 
 const actor: AuthUser = {
@@ -47,6 +48,9 @@ const handover = {
 const moduleRef = {
   get: jest.fn().mockReturnValue(handover),
 } as unknown as ModuleRef;
+const planLimits = {
+  assertCanAddUser: jest.fn().mockResolvedValue(undefined),
+} as unknown as PlanLimitsService;
 
 describe('CompaniesService', () => {
   const baseDto = {
@@ -115,6 +119,7 @@ describe('CompaniesService', () => {
         settingOptions,
         rbacService,
         moduleRef,
+        planLimits,
       ),
       created,
     };
@@ -281,6 +286,7 @@ describe('CompaniesService suspension', () => {
         settingOptions,
         rbacService,
         moduleRef,
+        planLimits,
       ),
       update,
     };
@@ -401,6 +407,7 @@ describe('CompaniesService suspension', () => {
           settingOptions,
           rbacService,
           moduleRef,
+          planLimits,
         ),
         update,
       };
@@ -491,6 +498,7 @@ describe('CompaniesService self-service (CA-A1)', () => {
         settingOptions,
         rbacService,
         moduleRef,
+        planLimits,
       ),
       update,
       findFirst,
@@ -717,6 +725,7 @@ describe('CompaniesService.setupProgress (SA-8)', () => {
         settingOptions,
         rbacService,
         moduleRef,
+        planLimits,
       ),
       prisma,
     };
@@ -783,6 +792,7 @@ describe('CompaniesService.getDashboardStats', () => {
       settingOptions,
       rbacService,
       moduleRef,
+      planLimits,
     );
 
     const stats = await service.getDashboardStats();
@@ -836,10 +846,31 @@ describe("CompaniesService: deactivating a company's user from the platform (SA-
         settingOptions,
         rbacService,
         moduleRef,
+        planLimits,
       ),
       prisma,
     };
   };
+
+  it("reactivates a user only within the plan's limit", async () => {
+    const { service, prisma } = build({
+      users: { u3: { id: 'u3', email: 'u3@co.kg', isActive: false } },
+    });
+
+    (planLimits.assertCanAddUser as jest.Mock).mockRejectedValueOnce(
+      new ForbiddenException(),
+    );
+    await expect(service.reactivateUser(actor, 'c1', 'u3')).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(prisma.user.update).not.toHaveBeenCalled();
+
+    await service.reactivateUser(actor, 'c1', 'u3');
+    expect(planLimits.assertCanAddUser).toHaveBeenLastCalledWith('c1', {
+      byOperator: true,
+    });
+    expect(prisma.user.update).toHaveBeenCalled();
+  });
 
   it('hands their open work to the replacement before deactivating, acting inside the company', async () => {
     const { service, prisma } = build();

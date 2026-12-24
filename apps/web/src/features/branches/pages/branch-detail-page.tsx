@@ -3,6 +3,7 @@ import {useState} from "react";
 import {useParams} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
+import {apiErrorMessage} from "@/lib/api-error.ts";
 import {useTranslation} from "react-i18next";
 import {PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, UsersIcon} from "@phosphor-icons/react";
 import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
@@ -66,11 +67,11 @@ export function BranchDetailPage() {
             setFormOpen(false);
             toast.success({title: t("page.toasts.updateSuccess")});
         },
-        onError: (error: Error & {response?: {data?: {message?: string}}}) =>
-            toast.error({title: error.response?.data?.message ?? t("page.toasts.updateError")}),
+        onError: (error) =>
+            toast.error({title: apiErrorMessage(error) ?? t("page.toasts.updateError")}),
     });
 
-    const act = useMutation<unknown, Error & {response?: {data?: {message?: string}}}, NonNullable<PendingAction>>({
+    const act = useMutation<unknown, Error, NonNullable<PendingAction>>({
         mutationFn: (action) =>
             action === "deactivate" ? deactivateBranch(branchId as string) : reactivateBranch(branchId as string),
         onSuccess: () => {
@@ -83,7 +84,7 @@ export function BranchDetailPage() {
             });
         },
         onError: (error) => {
-            toast.error({title: error.response?.data?.message ?? t("page.toasts.actionError")});
+            toast.error({title: apiErrorMessage(error) ?? t("page.toasts.actionError")});
             setPending(null);
         },
     });

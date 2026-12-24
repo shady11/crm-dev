@@ -2,14 +2,13 @@ import {
   applyDecorators,
   CanActivate,
   ExecutionContext,
-  ForbiddenException,
   Injectable,
   SetMetadata,
   UseGuards,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthUser } from '@/common/types/auth-user.type';
-import { PlanLimitsService } from './plan-limits.service';
+import { featureUnavailable, PlanLimitsService } from './plan-limits.service';
 import type { PlanFeature } from './plan-features';
 
 export const PLAN_FEATURE_KEY = 'planFeature';
@@ -38,14 +37,7 @@ export class PlanFeatureGuard implements CanActivate {
 
     if (await this.planLimits.hasFeature(user.companyId, feature)) return true;
 
-    throw new ForbiddenException({
-      statusCode: 403,
-      error: 'Forbidden',
-      code: 'PLAN_FEATURE_UNAVAILABLE',
-      feature,
-      message:
-        "This feature isn't included in your plan. Upgrade the plan to use it.",
-    });
+    throw featureUnavailable(feature);
   }
 }
 

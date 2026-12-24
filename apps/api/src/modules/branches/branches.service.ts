@@ -11,6 +11,10 @@ import {
   Prisma,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';
+import {
+  featureUnavailable,
+  PlanLimitsService,
+} from '@/modules/plans/plan-limits.service';
 import { AuthUser } from '@/common/types/auth-user.type';
 import { CreateBranchDto } from './dto/create-branch.dto';
 import { UpdateBranchDto } from './dto/update-branch.dto';
@@ -32,7 +36,10 @@ const BRANCH_SELECT = {
 
 @Injectable()
 export class BranchesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly planLimits: PlanLimitsService,
+  ) {}
 
   /** Records a company-scoped branch activity — same pattern as the other *Activity helpers. */
   private logBranchActivity(params: {
@@ -275,6 +282,22 @@ export class BranchesService {
 
     if (!branch.deactivatedAt) {
       throw new ConflictException('This branch is not deactivated');
+    }
+
+    // Reopening a branch beside another one takes the same plan feature as
+    // creating it. The only branch a company has can always come back.
+    const otherActive = await this.prisma.branch.count({
+      where: {
+        companyId: user.companyId,
+        id: { not: id },
+        deactivatedAt: null,
+      },
+    });
+    if (
+      otherActive > 0 &&
+      !(await this.planLimits.hasFeature(user.companyId, 'multiple_branches'))
+    ) {
+      throw featureUnavailable('multiple_branches');
     }
 
     const updated = await this.prisma.branch.update({

@@ -31,12 +31,14 @@ describe('BranchesService', () => {
       branch?: unknown;
       existingName?: unknown;
       activeUserCount?: number;
+      otherBranches?: number;
+      hasFeature?: boolean;
     } = {},
   ) {
     const prisma = {
       branch: {
         findMany: jest.fn().mockResolvedValue([]),
-        count: jest.fn().mockResolvedValue(0),
+        count: jest.fn().mockResolvedValue(opts.otherBranches ?? 0),
         findFirst: jest.fn().mockImplementation(({ where }: any) => {
           if (where.name !== undefined)
             return Promise.resolve(opts.existingName ?? null);
@@ -57,7 +59,11 @@ describe('BranchesService', () => {
       activity: { create: jest.fn().mockResolvedValue({ id: 'activity-1' }) },
     };
 
-    const service = new BranchesService(prisma as any);
+    const planLimits = {
+      hasFeature: jest.fn().mockResolvedValue(opts.hasFeature ?? true),
+    };
+
+    const service = new BranchesService(prisma as any, planLimits as any);
     return { service, prisma };
   }
 
@@ -219,6 +225,27 @@ describe('BranchesService', () => {
       await expect(service.reactivate(user, 'branch-1')).rejects.toThrow(
         ConflictException,
       );
+    });
+
+    it('refuses a second branch on a plan without several branches', async () => {
+      const { service, prisma } = build({
+        branch: { id: 'branch-1', deactivatedAt: new Date() },
+        otherBranches: 1,
+        hasFeature: false,
+      });
+      await expect(service.reactivate(user, 'branch-1')).rejects.toMatchObject({
+        response: { code: 'PLAN_FEATURE_UNAVAILABLE' },
+      });
+      expect(prisma.branch.update).not.toHaveBeenCalled();
+    });
+
+    it("always lets a company's only branch come back", async () => {
+      const { service, prisma } = build({
+        branch: { id: 'branch-1', deactivatedAt: new Date() },
+        hasFeature: false,
+      });
+      await service.reactivate(user, 'branch-1');
+      expect(prisma.branch.update).toHaveBeenCalled();
     });
 
     it('clears deactivatedAt on a deactivated branch', async () => {

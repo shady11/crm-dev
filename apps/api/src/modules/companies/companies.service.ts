@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { startTrial } from '@/modules/plans/trial';
+import { PlanLimitsService } from '@/modules/plans/plan-limits.service';
 import * as bcrypt from 'bcrypt';
 import { generateStrongPassword } from '@/common/constants/password-policy.constants';
 import { ModuleRef } from '@nestjs/core';
@@ -69,6 +70,7 @@ export class CompaniesService {
     private readonly settingOptions: SettingOptionsService,
     private readonly rbacService: RbacService,
     private readonly moduleRef: ModuleRef,
+    private readonly planLimits: PlanLimitsService,
   ) {}
 
   /**
@@ -876,6 +878,9 @@ export class CompaniesService {
     if (target.isActive) {
       throw new ConflictException('This user is not deactivated');
     }
+
+    // The plan's limit holds here too: add a seat on the company's plan first.
+    await this.planLimits.assertCanAddUser(companyId, { byOperator: true });
 
     await this.prisma.user.update({
       where: { id: userId },

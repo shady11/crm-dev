@@ -89,8 +89,43 @@ describe('PlansService plan requests', () => {
     expect(prisma.planRequest.create).not.toHaveBeenCalled();
   });
 
-  it('refuses the plan the company is already on', async () => {
-    const { service } = setup({ subscription: { planId: 'p2' } });
+  it.each(['TRIAL', 'PAST_DUE', 'CANCELED'])(
+    'lets a company on a %s plan ask to keep it',
+    async (status) => {
+      const { service, prisma } = setup({
+        subscription: { planId: 'p2', status },
+      });
+
+      await service.createRequest(actor, 'c1', { planId: 'p2' });
+      expect(prisma.planRequest.create).toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    [{ status: 'TRIAL' }, undefined],
+    [{}, { planId: 'p2', status: 'TRIAL' }],
+    [{ status: 'PAST_DUE' }, { planId: 'p2', status: 'ACTIVE' }],
+  ])(
+    'keeps the request pending while the plan is not active (%j)',
+    async (dto, subscription) => {
+      const { service, prisma, platformNotifications } = setup({
+        subscription,
+      });
+
+      await service.upsertSubscription(actor, 'c1', {
+        planId: 'p2',
+        ...dto,
+      } as any);
+
+      expect(prisma.planRequest.updateMany).not.toHaveBeenCalled();
+      expect(platformNotifications.planRequestResolved).not.toHaveBeenCalled();
+    },
+  );
+
+  it('refuses the plan the company is already paying for', async () => {
+    const { service } = setup({
+      subscription: { planId: 'p2', status: 'ACTIVE' },
+    });
 
     await expect(
       service.createRequest(actor, 'c1', { planId: 'p2' }),

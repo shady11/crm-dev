@@ -1,3 +1,5 @@
+import type { ReadOnlyReason } from '@/modules/plans/trial';
+
 export type AuthCompanySummary = {
   id: string;
   name: string;
@@ -9,8 +11,10 @@ export type AuthCompanySummary = {
   missingLegalDetails?: string[];
   /** End of a running trial (ISO); null when not on one. */
   trialEndsAt?: string | null;
-  /** The trial has ended: everything visible, nothing can be changed. */
+  /** The trial has ended, or the plan is unpaid or canceled: everything visible, nothing can be changed. */
   readOnly?: boolean;
+  /** Why it is read-only; null when it isn't. */
+  readOnlyReason?: ReadOnlyReason | null;
   /** May ask the operator for a plan (company_settings.edit, even while read-only). */
   canRequestPlan?: boolean;
 };

@@ -68,7 +68,7 @@ export type PlanRequest = {
 
 /** The operator's queue: the request plus the company and the plan it's on now. */
 export type PlanRequestWithCompany = PlanRequest & {
-    company: {id: string; name: string; subscription: {plan: {id: string; name: string}} | null};
+    company: {id: string; name: string; subscription: {status: SubscriptionStatus; plan: {id: string; name: string}} | null};
 };
 
 /** GET /plans/me and /plans/companies/:id. Limits include add-ons; null = unlimited. */

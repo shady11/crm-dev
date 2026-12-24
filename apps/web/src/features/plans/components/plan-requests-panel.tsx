@@ -8,6 +8,7 @@ import {formatDay} from "@/utils/date-formatter.ts";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
+import {SubscriptionStatusBadge} from "./plan-display";
 import {dismissPlanRequest, getPlanRequests} from "../api/plans.api";
 
 /**
@@ -51,6 +52,9 @@ export function PlanRequestsPanel() {
                                     <span className="text-muted-foreground">
                                         {request.company.subscription?.plan.name ?? t("requests.noPlan")}
                                     </span>
+                                    {request.company.subscription && (
+                                        <SubscriptionStatusBadge status={request.company.subscription.status} />
+                                    )}
                                     <ArrowRightIcon className="text-muted-foreground size-3.5" />
                                     <span className="font-medium">{request.plan.name}</span>
                                 </p>

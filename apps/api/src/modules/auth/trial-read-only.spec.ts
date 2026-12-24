@@ -103,7 +103,21 @@ describe('a company whose trial has ended is read-only', () => {
     expect(user.company?.canRequestPlan).toBe(false);
   });
 
-  it('a paid plan, or no plan, is never locked', async () => {
+  it.each(['PAST_DUE', 'CANCELED'])(
+    'a %s plan locks the company too, and says why',
+    async (status) => {
+      const user = await sessionFor({ status, currentPeriodEnd: null });
+
+      expect(user.permissions).toEqual(['leads.view', 'company_settings.view']);
+      expect(user.company).toMatchObject({
+        readOnly: true,
+        readOnlyReason: status,
+        canRequestPlan: true,
+      });
+    },
+  );
+
+  it('an active plan, or no plan, is never locked', async () => {
     for (const subscription of [
       { status: 'ACTIVE', currentPeriodEnd: new Date(Date.now() - DAY) },
       null,

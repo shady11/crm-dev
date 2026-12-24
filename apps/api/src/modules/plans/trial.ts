@@ -52,6 +52,25 @@ export function isTrialOver(
   );
 }
 
+/** Why a company is read-only. */
+export type ReadOnlyReason = 'TRIAL_ENDED' | 'PAST_DUE' | 'CANCELED';
+
+/**
+ * Why the company's plan keeps it read-only, or null when it doesn't: its
+ * trial is over, or the operator marked the plan unpaid or canceled. A paid
+ * plan whose date has passed is not locked by that alone: the operator is
+ * reminded, and decides.
+ */
+export function readOnlyReason(
+  subscription: SubscriptionState,
+  now = new Date(),
+): ReadOnlyReason | null {
+  if (isTrialOver(subscription, now)) return 'TRIAL_ENDED';
+  if (subscription?.status === SubscriptionStatus.PAST_DUE) return 'PAST_DUE';
+  if (subscription?.status === SubscriptionStatus.CANCELED) return 'CANCELED';
+  return null;
+}
+
 /** When a running trial ends; null when the company isn't on a running trial. */
 export function trialEndsAt(
   subscription: SubscriptionState,
