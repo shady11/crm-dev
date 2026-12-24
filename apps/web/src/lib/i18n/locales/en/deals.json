@@ -114,6 +114,7 @@
     "title": "Payment schedule",
     "progress": "{{paidCount}}/{{total}} paid · {{paidAmount}}/{{totalAmount}}",
     "generate": "Generate schedule",
+    "edit": "Edit schedule",
     "emptyActive": "No payment schedule yet.",
     "emptyInactive": "Available once the deal is activated."
   },
@@ -141,7 +142,16 @@
     "pastDates": "Payments dated in the past: {{count}}. They become overdue at once.",
     "short": "{{amount}} not scheduled",
     "over": "{{amount}} more than is left to pay",
-    "spread": "Even out the other payments"
+    "spread": "Even out the other payments",
+    "editTitle": "Edit payment schedule",
+    "editDescription": "Change the amounts and dates of unpaid payments, add or remove them.",
+    "save": "Save",
+    "paidLocked_one": "{{count}} payment is already paid and stays as it is.",
+    "paidLocked_few": "{{count}} payments are already paid and stay as they are.",
+    "paidLocked_many": "{{count}} payments are already paid and stay as they are.",
+    "paidLocked_other": "{{count}} payments are already paid and stay as they are.",
+    "paidOnIt": "{{amount}} already paid",
+    "belowPaid": "At least the {{amount}} already paid"
   },
   "paymentsHistory": {
     "title": "Payments",
@@ -246,6 +256,9 @@
     "scheduleGenerated": "Payment schedule generated",
     "scheduleError": "Failed to generate schedule",
     "scheduleMismatch": "The balance on this deal has changed. Check the amounts and generate the schedule again.",
+    "scheduleSaved": "Payment schedule changed",
+    "scheduleSaveError": "Failed to change the schedule",
+    "scheduleStale": "The schedule or the payments on this deal have changed. Check them and make your changes again.",
     "paymentRecorded": "Payment recorded",
     "paymentError": "Failed to record payment",
     "dealCompleted": "Deal completed",

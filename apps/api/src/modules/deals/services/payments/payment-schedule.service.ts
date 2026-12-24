@@ -10,6 +10,8 @@ import {
   DealStatus,
   DocumentType,
   Prisma,
+  PaymentScheduleStatus,
+  TaskStatus,
 } from '@/generated/prisma/client';
 import { PrismaService } from '@/database/prisma.service';
 import { AuthUser } from '@/common/types/auth-user.type';
@@ -18,16 +20,21 @@ import { DealActivityService } from '../deal-activity.service';
 import {
   DealNotFoundException,
   PaymentScheduleAlreadyGeneratedException,
+  PaymentScheduleNotFoundException,
   PaymentScheduleTotalMismatchException,
 } from '../../exceptions';
 import { GeneratePaymentScheduleDto } from '../../dto/payments/generate-payment-schedule.dto';
+import { UpdatePaymentScheduleDto } from '../../dto/payments/update-payment-schedule.dto';
 import { DealMapper } from '@/modules/deals/mappers/deal.mapper';
-import { DEAL_DETAILS_INCLUDE } from '../../deal.constants';
+import { OutboundMessageService } from '@/modules/payment-reminders/outbound-message.service';
+import { TasksService } from '@/modules/tasks/tasks.service';
+import { DEAL_DETAILS_INCLUDE, formatMoney } from '../../deal.constants';
 import { activityText } from '@/modules/activities/activity-templates';
 import { ScheduleNeededNotifier } from '../schedule-needed-notifier.service';
 import { DocumentGenerationService } from '@/modules/document-generation/document-generation.service';
 import { startOfToday } from './overdue-installments';
 import { buildCustomScheduleRows, buildScheduleRows } from './schedule-rows';
+import { planScheduleEdit } from './schedule-edit';
 
 @Injectable()
 export class PaymentScheduleService {
@@ -40,6 +47,8 @@ export class PaymentScheduleService {
     private readonly activityService: DealActivityService,
     private readonly scheduleNeeded: ScheduleNeededNotifier,
     private readonly documentGeneration: DocumentGenerationService,
+    private readonly outboundMessages: OutboundMessageService,
+    private readonly tasks: TasksService,
   ) {}
 
   async generate(
@@ -110,6 +119,152 @@ export class PaymentScheduleService {
     await this.generateAnnex(user, result);
 
     return this.mapper.toDetails(result);
+  }
+
+  /**
+   * Changes the installments still open: other dates and amounts, more or
+   * fewer of them. Together they still cover exactly what is left to pay.
+   */
+  async update(user: AuthUser, dealId: string, dto: UpdatePaymentScheduleDto) {
+    if (!user.companyId) {
+      throw new ForbiddenException('User does not belong to a company');
+    }
+    const companyId = user.companyId;
+
+    const { result, staleIds } = await this.prisma.$transaction(async (db) => {
+      const deal = await db.deal.findFirst({
+        where: {
+          id: dealId,
+          companyId,
+          ...(user.isBranchScoped ? { branchId: user.branchId } : {}),
+        },
+      });
+      if (!deal) throw new DealNotFoundException(dealId);
+      this.domain.ensureStatus(deal, DealStatus.ACTIVE);
+
+      // A payment being recorded right now writes to these rows: wait for
+      // it, then read what it left.
+      await db.$queryRaw`SELECT "id" FROM "PaymentSchedule" WHERE "dealId" = ${dealId} FOR UPDATE`;
+      const current = await db.paymentSchedule.findMany({
+        where: { dealId, deletedAt: null },
+        orderBy: { order: 'asc' },
+      });
+      if (current.length === 0) throw new PaymentScheduleNotFoundException();
+
+      const paidAgg = await db.payment.aggregate({
+        where: { dealId, deletedAt: null },
+        _sum: { amount: true },
+      });
+      const remaining = deal.salePrice.minus(paidAgg._sum.amount ?? 0);
+
+      const plan = planScheduleEdit(
+        current,
+        dto.rows.map((row) => ({
+          id: row.id,
+          dueDate: new Date(row.dueDate),
+          amount: new Prisma.Decimal(row.amount),
+        })),
+        startOfToday(),
+      );
+      if (!plan.unpaid.equals(remaining)) {
+        throw new PaymentScheduleTotalMismatchException(plan.unpaid, remaining);
+      }
+
+      // Order numbers are unique per deal, removed rows included. Moving all
+      // of them below zero frees 1..n; the removed ones stay there.
+      const range = await db.paymentSchedule.aggregate({
+        where: { dealId },
+        _min: { order: true },
+        _max: { order: true },
+      });
+      const shift =
+        (range._max.order ?? 0) - Math.min(range._min.order ?? 0, 0) + 1;
+      await db.paymentSchedule.updateMany({
+        where: { dealId, order: { gt: 0 } },
+        data: { order: { decrement: shift } },
+      });
+      await db.paymentSchedule.updateMany({
+        where: { id: { in: plan.removedIds } },
+        data: { deletedAt: new Date() },
+      });
+
+      // Voiding a payment tells one taken before the schedule existed by
+      // comparing it with the oldest installment, so new ones carry the
+      // schedule's own date, not today's.
+      const createdAt = current.reduce(
+        (min, s) => (s.createdAt < min ? s.createdAt : min),
+        current[0].createdAt,
+      );
+      for (const { id, ...data } of plan.installments) {
+        if (id) await db.paymentSchedule.update({ where: { id }, data });
+        else {
+          await db.paymentSchedule.create({
+            data: { ...data, dealId, createdAt },
+          });
+        }
+      }
+
+      const terms = (
+        rows: { dueDate: Date; amount: Prisma.Decimal; order: number }[],
+      ) =>
+        rows.map((row) => ({
+          order: row.order,
+          dueDate: row.dueDate.toISOString().slice(0, 10),
+          amount: row.amount.toNumber(),
+        }));
+      await this.activityService.create({
+        db,
+        companyId,
+        userId: user.id,
+        dealId,
+        clientId: deal.clientId,
+        action: ActivityAction.UPDATED_DEAL,
+        type: ActivityType.DEAL_UPDATED,
+        ...activityText('paymentScheduleChanged', {
+          installments: plan.installments.filter(
+            (i) => i.status !== PaymentScheduleStatus.PAID,
+          ).length,
+          toPay: formatMoney(remaining, user.company?.currency),
+        }),
+        metadata: { before: terms(current), after: terms(plan.installments) },
+      });
+
+      return {
+        result: await db.deal.findUniqueOrThrow({
+          where: { id: dealId },
+          include: DEAL_DETAILS_INCLUDE,
+        }),
+        staleIds: [...plan.changedIds, ...plan.removedIds],
+      };
+    });
+
+    await this.dropStaleReminders(dealId, staleIds);
+    await this.generateAnnex(user, result);
+
+    return this.mapper.toDetails(result);
+  }
+
+  /**
+   * A reminder still waiting for the manager names the old date and amount.
+   * Best-effort: the schedule is already saved.
+   */
+  private async dropStaleReminders(dealId: string, scheduleIds: string[]) {
+    if (scheduleIds.length === 0) return;
+    try {
+      const taskIds = await this.outboundMessages.skipStale({
+        paymentScheduleId: { in: scheduleIds },
+      });
+      await this.tasks.closeAutomatedTasks({
+        taskIds,
+        status: TaskStatus.CANCELLED,
+        outcome: 'The payment schedule was changed',
+      });
+    } catch (error) {
+      this.logger.error(
+        `Failed to drop old payment reminders for deal ${dealId}`,
+        error instanceof Error ? error.stack : String(error),
+      );
+    }
   }
 
   /**

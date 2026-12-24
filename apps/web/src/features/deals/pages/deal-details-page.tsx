@@ -8,6 +8,7 @@ import {useDealActions} from "@/features/deals/hooks/use-deal-actions";
 import {usePaymentForm} from "@/features/deals/hooks/use-payment-form.ts";
 import {DEAL_STATUS_VISUALS} from "@/features/deals/types/deal.types";
 import {DealHistoryCard} from "@/features/deals/components/deal-details/deal-history-card.tsx";
+import {EditScheduleDialog} from "@/features/deals/components/deal-details/edit-schedule-dialog.tsx";
 import {GenerateScheduleDialog} from "@/features/deals/components/deal-details/generate-schedule-dialog.tsx";
 import {DealPaymentScheduleCard} from "@/features/deals/components/deal-details/deal-payment-schedule-card.tsx";
 import {DealPaymentsHistoryCard} from "@/features/deals/components/deal-details/deal-payments-history-card.tsx";
@@ -88,6 +89,7 @@ export function DealDetailsPage() {
     const [cancelOpen, setCancelOpen] = useState(false);
     const [signOpen, setSignOpen] = useState(false);
     const [scheduleOpen, setScheduleOpen] = useState(false);
+    const [editScheduleOpen, setEditScheduleOpen] = useState(false);
     const [reassignOpen, setReassignOpen] = useState(false);
     // Counts openings, so the co-buyers dialog starts from the deal each time.
     const [coBuyersOpening, setCoBuyersOpening] = useState(0);
@@ -290,6 +292,7 @@ export function DealDetailsPage() {
                                 status={deal.status}
                                 schedules={deal.paymentSchedules}
                                 onGenerateSchedule={canManagePayments ? () => setScheduleOpen(true) : undefined}
+                                onEditSchedule={canManagePayments ? () => setEditScheduleOpen(true) : undefined}
                             />
                             <DealPaymentsHistoryCard
                                 payments={deal.payments}
@@ -340,6 +343,13 @@ export function DealDetailsPage() {
                 salePrice={deal.salePrice}
                 money={money}
                 generateSchedule={actions.generateSchedule}
+            />
+            <EditScheduleDialog
+                open={editScheduleOpen}
+                onOpenChange={setEditScheduleOpen}
+                deal={deal}
+                money={money}
+                updateSchedule={actions.updateSchedule}
             />
             <VoidPaymentDialog
                 key={`void-${voidSession}`}

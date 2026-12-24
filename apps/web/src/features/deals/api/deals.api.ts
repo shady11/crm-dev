@@ -248,6 +248,11 @@ export type GeneratePaymentSchedulePayload = {
     rows: { dueDate: string; amount: number }[];
 };
 
+/** The installments still open; one with an id changes, one without is new, one left out goes. */
+export type UpdatePaymentSchedulePayload = {
+    rows: { id?: string; dueDate: string; amount: number }[];
+};
+
 export type CreatePaymentPayload = {
     amount: number;
     paymentMethod: PaymentMethod;
@@ -363,6 +368,11 @@ export async function activateDeal(id: string) {
 
 export async function cancelDeal(id: string, reason?: string) {
     const response = await api.post<DealDetails>(`/deals/${id}/cancel`, { reason });
+    return response.data;
+}
+
+export async function updatePaymentSchedule(dealId: string, payload: UpdatePaymentSchedulePayload) {
+    const response = await api.put<DealDetails>(`/deals/${dealId}/payment-schedule`, payload);
     return response.data;
 }
 

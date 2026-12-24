@@ -75,6 +75,8 @@ describe('PaymentScheduleService.generate', () => {
       activityService as any,
       scheduleNeeded as any,
       documentGeneration as any,
+      {} as any,
+      {} as any,
     );
     return {
       service,

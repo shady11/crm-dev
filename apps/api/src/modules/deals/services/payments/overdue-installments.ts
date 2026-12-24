@@ -42,3 +42,17 @@ export async function markOverdueInstallments(
   });
   return count;
 }
+
+/** An installment's status. Overdue the way the reminder job decides it: due before today, not paid. */
+export function installmentStatus(
+  amount: Prisma.Decimal,
+  paid: Prisma.Decimal,
+  dueDate: Date,
+  today: Date,
+): PaymentScheduleStatus {
+  if (paid.greaterThanOrEqualTo(amount)) return PaymentScheduleStatus.PAID;
+  if (dueDate < today) return PaymentScheduleStatus.OVERDUE;
+  return paid.greaterThan(0)
+    ? PaymentScheduleStatus.PARTIAL
+    : PaymentScheduleStatus.PENDING;
+}

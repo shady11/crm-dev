@@ -65,6 +65,7 @@
     "receiptIssued": "{{receipt}} квитанциясы берилди",
     "paymentScheduleGenerated": "Төлөм графиги түзүлдү",
     "paymentScheduleGeneratedTerms": "Төлөм графиги түзүлдү: {{installments}} төлөм, биринчиси {{firstDate}}",
+    "paymentScheduleChanged": "Төлөм графиги өзгөртүлдү: {{installments}} төлөм калды, төлөнөт {{toPay}}",
     "paymentScheduleAnnexGenerated": "«Төлөм графиги» тиркемеси түзүлдү",
     "paymentVoided": "{{payment}} төлөмү жокко чыгарылды",
     "unitRelistedAfterCancellation": "Бүтүм жокко чыгарылгандан кийин объект кайра сатыкка чыкты",

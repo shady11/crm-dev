@@ -26,6 +26,7 @@ import { DealNumberService } from '@/modules/deals/services/deal-number.service'
 import { DocumentGenerationModule } from '@/modules/document-generation/document-generation.module';
 import { RbacModule } from '@/modules/rbac/rbac.module';
 import { TasksModule } from '@/modules/tasks/tasks.module';
+import { PaymentRemindersModule } from '@/modules/payment-reminders/payment-reminders.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { TasksModule } from '@/modules/tasks/tasks.module';
     DocumentGenerationModule,
     RbacModule,
     TasksModule,
+    PaymentRemindersModule,
   ],
   controllers: [DealsController, PaymentsController],
   providers: [

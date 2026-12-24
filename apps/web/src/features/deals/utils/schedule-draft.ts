@@ -1,4 +1,8 @@
+import type {DealDetails} from "@/features/deals/api/deals.api";
 import {addMonths, buildPaymentPlan} from "@/features/units/utils/payment-plan";
+
+/** Kept in sync with MAX_INSTALLMENTS in the API's generate-payment-schedule.dto.ts. */
+export const MAX_PAYMENTS = 360;
 
 export type ScheduleDraftRow = {
     /** Stable across sorting, for React keys. */
@@ -8,6 +12,10 @@ export type ScheduleDraftRow = {
     amount: number;
     /** Set by hand (or the first payment): spreading the balance leaves it alone. */
     fixed: boolean;
+    /** Already received on it. */
+    paid: number;
+    /** The saved installment it started from; none for a new one. */
+    saved?: { id: string; dueDay: string; amount: number };
 };
 
 export type ScheduleTerms = {
@@ -32,9 +40,17 @@ export function draftSchedule(terms: ScheduleTerms): ScheduleDraftRow[] {
         installments: terms.installments,
         intervalMonths: terms.intervalMonths,
         firstPaymentDay: terms.startDay,
-    }).rows.map((row) => ({dueDay: row.dueDay, amount: row.amount, fixed: false}));
-    const rows = first > 0 ? [{dueDay: terms.firstDay, amount: first, fixed: true}, ...rest] : rest;
+    }).rows.map((row) => ({dueDay: row.dueDay, amount: row.amount, fixed: false, paid: 0}));
+    const rows = first > 0 ? [{dueDay: terms.firstDay, amount: first, fixed: true, paid: 0}, ...rest] : rest;
     return sortDraft(rows.map((row, id) => ({...row, id})));
+}
+
+/** The installments of a saved schedule that can still change; the paid ones can't. */
+export function draftFromSchedule(schedule: DealDetails["paymentSchedules"]): ScheduleDraftRow[] {
+    return sortDraft(schedule.filter((s) => s.status !== "PAID").map((s, id) => {
+        const dueDay = s.dueDate.slice(0, 10);
+        return {id, dueDay, amount: s.amount, fixed: s.paidAmount > 0, paid: s.paidAmount, saved: {id: s.id, dueDay, amount: s.amount}};
+    }));
 }
 
 /** By date: payments received are applied to the earliest installment first. */
@@ -44,7 +60,7 @@ export function sortDraft(rows: ScheduleDraftRow[]): ScheduleDraftRow[] {
 
 /** What the rows leave uncovered; negative when they add up to too much. */
 export function draftBalance(rows: ScheduleDraftRow[], total: number): number {
-    return (cents(total) - rows.reduce((sum, row) => sum + cents(row.amount), 0)) / 100;
+    return (cents(total) - rows.reduce((sum, row) => sum + cents(row.amount) - cents(row.paid), 0)) / 100;
 }
 
 /**
@@ -72,5 +88,6 @@ export function appendRow(rows: ScheduleDraftRow[], total: number, intervalMonth
         dueDay: last ? addMonths(last.dueDay, intervalMonths) : today,
         amount: Math.max(draftBalance(rows, total), 0),
         fixed: false,
+        paid: 0,
     }];
 }

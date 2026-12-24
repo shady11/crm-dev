@@ -36,6 +36,7 @@ import { SignContractDto } from '@/modules/deals/dto/sign-contract.dto';
 import { CancelDealDto } from '@/modules/deals/dto/cancel-deal.dto';
 import { RejectDiscountDto } from '@/modules/deals/dto/reject-discount.dto';
 import { GeneratePaymentScheduleDto } from '@/modules/deals/dto/payments/generate-payment-schedule.dto';
+import { UpdatePaymentScheduleDto } from '@/modules/deals/dto/payments/update-payment-schedule.dto';
 import { CreatePaymentDto } from '@/modules/deals/dto/payments/create-payment.dto';
 import { PaymentScheduleService } from '@/modules/deals/services/payments/payment-schedule.service';
 import { PaymentService } from '@/modules/deals/services/payments/payment.service';
@@ -284,6 +285,16 @@ export class DealsController {
     @Body() dto: GeneratePaymentScheduleDto,
   ) {
     return this.paymentScheduleService.generate(user, id, dto);
+  }
+
+  @RequirePermissions('deals.manage_payments')
+  @Put(':id/payment-schedule')
+  updateSchedule(
+    @CurrentUser() user: AuthUser,
+    @Param('id') id: string,
+    @Body() dto: UpdatePaymentScheduleDto,
+  ) {
+    return this.paymentScheduleService.update(user, id, dto);
   }
 
   @RequirePermissions('deals.manage_payments')

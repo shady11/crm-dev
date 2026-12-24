@@ -212,6 +212,60 @@ describe('Payments and refunds (e2e)', () => {
       'PARTIAL',
       'PENDING',
     ]);
+
+    // Changing it: 5 000 of the second is paid, 25 000 is left on the deal.
+    const [first, second, third] = (paid.body as Deal).paymentSchedules;
+    const short2 = await admin
+      .put(url)
+      .send({ rows: [{ id: second.id, ...row('2099-04-10', 7_499.5) }] })
+      .expect(409);
+    expect(short2.body.code).toBe('schedule.totalMismatch');
+    // The part-paid one can't be dropped, nor the paid one changed.
+    for (const rows of [
+      [{ id: third.id, ...row('2099-09-01', 25_000) }],
+      [{ id: first.id, ...row('2099-01-15', 25_000) }],
+    ]) {
+      const stale = await admin.put(url).send({ rows }).expect(409);
+      expect(stale.body.code).toBe('schedule.changed');
+    }
+
+    const edit = async (rows: unknown[]) =>
+      (await admin.put(url).send({ rows }).expect(200)).body as Deal;
+    let edited = await edit([
+      { id: second.id, ...row('2099-05-10', 6_000) },
+      row('2099-07-01', 14_000),
+      row('2099-06-01', 10_000),
+    ]);
+    expect(edited.paymentSchedules.map((s) => [s.amount, s.status])).toEqual([
+      [20_000, 'PAID'],
+      [6_000, 'PARTIAL'],
+      [10_000, 'PENDING'],
+      [14_000, 'PENDING'],
+    ]);
+
+    // Again, now that a removed installment holds an order number too.
+    edited = await edit([
+      { id: second.id, ...row('2099-05-10', 5_000) },
+      row('2099-08-01', 25_000),
+    ]);
+    expect(edited.paymentSchedules.map((s) => s.status)).toEqual([
+      'PAID',
+      'PAID',
+      'PENDING',
+    ]);
+
+    // Voiding the payment still takes it off the installments it covered.
+    const voided = await admin
+      .post(`/api/deals/${deal.id}/payments/${livePayments(edited)[0].id}/void`)
+      .send({ reason: 'typed twice' })
+      .expect(201);
+    expect(
+      (voided.body as Deal).paymentSchedules.map((s) => [s.amount, s.status]),
+    ).toEqual([
+      [20_000, 'PENDING'],
+      [5_000, 'PENDING'],
+      [25_000, 'PENDING'],
+    ]);
   });
 
   it('a deposit taken at booking can be refunded after cancellation', async () => {

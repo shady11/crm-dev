@@ -16,6 +16,8 @@ import {
     type GeneratableDocumentType,
     generatePaymentSchedule,
     type GeneratePaymentSchedulePayload,
+    updatePaymentSchedule,
+    type UpdatePaymentSchedulePayload,
     handOverDeal,
     type HandOverDealPayload,
     remeasureDeal,
@@ -26,6 +28,7 @@ import {
     signContract,
     voidPayment
 } from "@/features/deals/api/deals.api";
+import {PAYMENT_REMINDERS_QUERY_KEY} from "@/features/payment-reminders/api/payment-reminders.api.ts";
 import {useTranslation} from "react-i18next";
 import {toastWithUndo} from "@/lib/undo-toast.ts";
 
@@ -155,6 +158,26 @@ export function useDealActions(dealId: string) {
         },
     });
 
+    const updateSchedule = useMutation({
+        mutationFn: (payload: UpdatePaymentSchedulePayload) => updatePaymentSchedule(dealId, payload),
+        onSuccess: async () => {
+            await invalidate();
+            // Unsent reminders with the old date or amount are dropped.
+            await queryClient.invalidateQueries({ queryKey: PAYMENT_REMINDERS_QUERY_KEY });
+            toast.success({ title: t("toasts.scheduleSaved") });
+        },
+        onError: async (error) => {
+            // The deal has moved on since the form was opened: load it again,
+            // which starts the form over from what is saved now.
+            const stale = isAxiosError(error) && error.response?.status === 409;
+            toast.error({
+                title: t("toasts.scheduleSaveError"),
+                description: stale ? t("toasts.scheduleStale") : undefined,
+            });
+            if (stale) await invalidate();
+        },
+    });
+
     const voidPaymentAction = useMutation({
         mutationFn: ({ paymentId, reason }: { paymentId: string; reason: string }) => voidPayment(dealId, paymentId, reason),
         onSuccess: async () => {
@@ -259,7 +282,7 @@ export function useDealActions(dealId: string) {
 
     return {
         requestDiscount: requestDiscountAction,
-        extend, requestExtension, sign, activate, cancel, generateSchedule, recordPayment, complete, reassign, generateDocument,
+        extend, requestExtension, sign, activate, cancel, generateSchedule, updateSchedule, recordPayment, complete, reassign, generateDocument,
         voidPayment: voidPaymentAction,
         saveCoBuyers,
         remeasure,
