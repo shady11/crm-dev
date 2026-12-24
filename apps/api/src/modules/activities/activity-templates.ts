@@ -51,6 +51,8 @@ const ACTIVITY_TEMPLATES = {
     firstDate: string;
   }) =>
     `Payment schedule generated: ${p.installments} installments from ${p.firstDate}`,
+  paymentScheduleChanged: (p: { installments: number; toPay: string }) =>
+    `Payment schedule changed: ${p.installments} installments left, ${p.toPay} to pay`,
   // E2E-5: the schedule's annex to the contract, made with the schedule.
   paymentScheduleAnnexGenerated: () => 'Payment schedule annex generated',
   paymentVoided: (p: { payment: string }) => `Payment ${p.payment} voided`,

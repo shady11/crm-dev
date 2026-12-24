@@ -10,7 +10,6 @@ import {
   NotificationEntityType,
   NotificationType,
   PaymentSchedule,
-  PaymentScheduleStatus,
   PaymentType,
   Prisma,
 } from '@/generated/prisma/client';
@@ -18,7 +17,7 @@ import { PrismaService } from '@/database/prisma.service';
 import { AuthUser } from '@/common/types/auth-user.type';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { DealActivityService } from '../deal-activity.service';
-import { startOfToday } from './overdue-installments';
+import { installmentStatus, startOfToday } from './overdue-installments';
 import { DealMapper } from '../../mappers/deal.mapper';
 import { DEAL_DETAILS_INCLUDE, formatMoney } from '../../deal.constants';
 import { DealNotFoundException } from '../../exceptions';
@@ -183,7 +182,12 @@ export function unwindSchedule(
         id: last.id,
         data: {
           amount,
-          status: statusFor(amount, last.paidAmount, last.dueDate, today),
+          status: installmentStatus(
+            amount,
+            last.paidAmount,
+            last.dueDate,
+            today,
+          ),
         },
       },
     ];
@@ -200,24 +204,15 @@ export function unwindSchedule(
       id: schedule.id,
       data: {
         paidAmount,
-        status: statusFor(schedule.amount, paidAmount, schedule.dueDate, today),
+        status: installmentStatus(
+          schedule.amount,
+          paidAmount,
+          schedule.dueDate,
+          today,
+        ),
       },
     });
     left = left.minus(taken);
   }
   return changes;
-}
-
-// Overdue the way the reminder job decides it: due before today, not paid.
-function statusFor(
-  amount: Prisma.Decimal,
-  paid: Prisma.Decimal,
-  dueDate: Date,
-  today: Date,
-): PaymentScheduleStatus {
-  if (paid.greaterThanOrEqualTo(amount)) return PaymentScheduleStatus.PAID;
-  if (dueDate < today) return PaymentScheduleStatus.OVERDUE;
-  return paid.greaterThan(0)
-    ? PaymentScheduleStatus.PARTIAL
-    : PaymentScheduleStatus.PENDING;
 }

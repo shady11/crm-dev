@@ -130,7 +130,8 @@ export const NumberInputInput = (props: React.ComponentProps<typeof Input>) => {
           "tabular-nums",
           "border-0 shadow-none ring-0",
           "focus-visible:ring-0 aria-invalid:ring-0 data-invalid:ring-0",
-          "dark:bg-transparent",
+          // The group draws the border as an inset shadow: a filled input hides it.
+          "bg-transparent focus-visible:shadow-none dark:bg-transparent",
           className
         )}
       />

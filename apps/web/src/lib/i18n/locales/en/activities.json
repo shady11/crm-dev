@@ -65,6 +65,7 @@
     "receiptIssued": "Receipt {{receipt}} issued",
     "paymentScheduleGenerated": "Payment schedule generated",
     "paymentScheduleGeneratedTerms": "Payment schedule generated: installments {{installments}}, first on {{firstDate}}",
+    "paymentScheduleChanged": "Payment schedule changed: installments left {{installments}}, {{toPay}} to pay",
     "paymentScheduleAnnexGenerated": "Payment schedule annex generated",
     "paymentVoided": "Payment {{payment}} voided",
     "unitRelistedAfterCancellation": "Unit relisted after deal cancellation",

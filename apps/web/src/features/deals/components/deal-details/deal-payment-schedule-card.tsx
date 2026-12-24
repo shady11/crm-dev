@@ -27,9 +27,11 @@ interface DealPaymentScheduleCardProps {
     schedules: DealDetails["paymentSchedules"];
     /** Omitted without deals.manage_payments, which hides the button. */
     onGenerateSchedule?(): void;
+    /** Omitted the same way. */
+    onEditSchedule?(): void;
 }
 
-export function DealPaymentScheduleCard({ status, schedules, onGenerateSchedule }: DealPaymentScheduleCardProps) {
+export function DealPaymentScheduleCard({ status, schedules, onGenerateSchedule, onEditSchedule }: DealPaymentScheduleCardProps) {
     const { t } = useTranslation(["payments", "deals"]);
     const { formatCurrency } = useCompanyFormatters();
 
@@ -54,12 +56,17 @@ export function DealPaymentScheduleCard({ status, schedules, onGenerateSchedule 
                     )}
                 </div>
 
-                <div className="flex items-center gap-3 w-24">
+                <div className="flex shrink-0 items-center gap-3">
                     {schedules.length > 0 && (
-                        <Progress className="h-1" value={progressPercent} />
+                        <div className="w-24 max-sm:hidden"><Progress className="h-1" value={progressPercent} /></div>
                         // <CircularProgress value={progressPercent} size={36} thickness={4}>
                         //     <CircularProgressValue className="absolute" />
                         // </CircularProgress>
+                    )}
+                    {schedules.some((s) => s.status !== "PAID") && status === "ACTIVE" && onEditSchedule && (
+                        <Button variant="secondary" size="xs" onClick={onEditSchedule}>
+                            {t("paymentSchedule.edit", { ns: "deals" })}
+                        </Button>
                     )}
                     {schedules.length === 0 && canGenerate && onGenerateSchedule && (
                         <Button variant="secondary" size="xs" onClick={onGenerateSchedule}>

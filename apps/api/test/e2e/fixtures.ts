@@ -42,12 +42,12 @@ export const ALPHA = {
   unitPrice: 50_000,
 };
 
-/** Alpha's units, 17 in all, numbered 101..117. */
+/** Alpha's units, 18 in all, numbered 101..118. */
 export const alphaUnit = (n: number) => id(1300 + n);
 
 export const UNITS = {
   deals: [1, 2, 3, 4],
-  payments: [5, 6],
+  payments: [5, 6, 18],
   exports: [7],
   isolation: [8],
   repricing: [9, 10],
