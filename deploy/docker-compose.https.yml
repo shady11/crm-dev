@@ -17,8 +17,8 @@ services:
       CRM_DOMAIN: ${CRM_DOMAIN:?Set CRM_DOMAIN in .env.prod}
     ports:
       - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

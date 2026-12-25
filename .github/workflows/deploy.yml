@@ -25,25 +25,24 @@ jobs:
     name: Install on ARM server
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
+    env:
+      # GitHub's own outbound proxy already listens on 443 on these machines.
+      HTTPS_PORT: 8443
     steps:
       - uses: actions/checkout@v4
 
       - name: Shellcheck
         run: shellcheck deploy/*.sh
 
-      - name: Ports in use before the install
-        run: sudo ss -tulpn
-
       # "localhost" makes Caddy use its own certificate authority.
       - name: Install
-        run: sudo ./deploy/setup.sh localhost
+        run: sudo -E ./deploy/setup.sh localhost
 
       - name: Check the running CRM
-        run: sudo ./deploy/smoke-test.sh
+        run: sudo -E ./deploy/smoke-test.sh
 
       - name: Logs
         if: failure()
         run: |
-          sudo ss -tulpn
-          sudo ./deploy/crm.sh ps --all
-          sudo ./deploy/crm.sh logs --tail 100
+          sudo -E ./deploy/crm.sh ps --all
+          sudo -E ./deploy/crm.sh logs --tail 100

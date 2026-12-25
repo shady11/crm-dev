@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 grep -qx 'CRM_DOMAIN=localhost' .env.prod || { echo "Test installs only." >&2; exit 1; }
 
-url=https://localhost
+url="https://localhost:${HTTPS_PORT:-443}"
 password=Smoke-test-1
 crm() { ./deploy/crm.sh "$@"; }
 get() { curl -fsSk --retry 10 --retry-all-errors --retry-delay 2 "$@"; }
