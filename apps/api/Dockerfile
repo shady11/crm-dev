@@ -43,6 +43,9 @@ RUN apt-get update \
 COPY --from=build /app/package.json /app/package-lock.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+# The provision and whatsapp scripts run from source, and need the generated
+# Prisma client in it.
+COPY --from=build /app/src ./src
 COPY prisma ./prisma
 COPY prisma.config.ts tsconfig.json ./
 
