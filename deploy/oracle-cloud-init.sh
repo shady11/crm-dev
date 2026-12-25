@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paste this into "Cloud-init script" when creating the Oracle Cloud server.
+# Give this file as the "Initialization script" when creating the Oracle Cloud server.
 # It installs the CRM on first boot. Progress: /var/log/cloud-init-output.log
 # Full guide: docs/oracle-cloud-setup.md
 set -eu
