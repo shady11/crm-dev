@@ -23,9 +23,9 @@ expect() { # what expected actual
   echo "ok   $1"
 }
 
-get "$url/api/health" | grep -q '"database":"ok"'
+grep -q '"database":"ok"' <<< "$(get "$url/api/health")"
 echo "ok   API over HTTPS"
-get "$url/deals" | grep -q '<div id="root"'
+grep -q '<div id="root"' <<< "$(get "$url/deals")"
 echo "ok   web app"
 expect "socket.io" 0 "$(get "$url/socket.io/?EIO=4&transport=polling" | cut -c1)"
 

@@ -16,8 +16,10 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 tar -C "$work" -xzf "$archive"
-[ -s "$work/database.dump" ] && [ -f "$work/uploads.tar" ] \
-  || { echo "Not a CRM backup." >&2; exit 1; }
+if [ ! -s "$work/database.dump" ] || [ ! -f "$work/uploads.tar" ]; then
+  echo "Not a CRM backup." >&2
+  exit 1
+fi
 
 ./deploy/crm.sh up -d --wait db
 ./deploy/crm.sh stop api
@@ -28,6 +30,7 @@ tar -C "$work" -xzf "$archive"
   ./deploy/crm.sh exec -T db pg_restore --no-owner -f - < "$work/database.dump" \
     | sed '/^CREATE SCHEMA public;$/d'
 } > "$work/restore.sql"
+# shellcheck disable=SC2016 # expanded inside the container
 ./deploy/crm.sh exec -T db \
   sh -c 'psql -q -v ON_ERROR_STOP=1 --single-transaction -U "$POSTGRES_USER" "$POSTGRES_DB"' \
   < "$work/restore.sql" > /dev/null

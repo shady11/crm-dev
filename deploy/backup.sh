@@ -11,6 +11,7 @@ mkdir -p "$backup_dir"
 work="$(mktemp -d "$backup_dir/.work.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
+# shellcheck disable=SC2016 # expanded inside the container
 ./deploy/crm.sh exec -T db \
   sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > "$work/database.dump"
 ./deploy/crm.sh exec -T api \
