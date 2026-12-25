@@ -21,7 +21,20 @@ Sign up at [oracle.com/cloud/free](https://www.oracle.com/cloud/free/).
 - Choose the **home region** with care: free servers can only be created there.
   Pick one close to your users.
 
-## 2. Server
+## 2. Network
+
+Create it before the server: the server form can't give a public address to a
+network that doesn't exist yet.
+
+1. **Networking → Virtual cloud networks → Actions → Start VCN Wizard →
+   Create VCN with Internet Connectivity**. Any name, defaults for the rest.
+2. Open the new network → **Security → Default Security List → Add Ingress
+   Rules**, one rule with source CIDR `0.0.0.0/0`, protocol TCP, destination
+   port range `80,443`. Leave **Stateless** off.
+
+The server's own firewall needs no change: Docker opens these two ports itself.
+
+## 3. Server
 
 **Compute → Instances → Create instance**, then:
 
@@ -30,31 +43,18 @@ Sign up at [oracle.com/cloud/free](https://www.oracle.com/cloud/free/).
 | Image | Change image → Ubuntu → **Canonical Ubuntu 24.04** |
 | Shape | Change shape → Virtual machine → Ampere → **VM.Standard.A1.Flex**, 2 OCPUs, 12 GB |
 | Advanced options → Management → Initialization script | the file [`deploy/oracle-cloud-init.sh`](../deploy/oracle-cloud-init.sh) |
-| Networking | Create new virtual cloud network, create new **public** subnet, assign a public IPv4 address |
+| Networking | The network from step 2, its **public** subnet, assign a public IPv4 address |
 | SSH keys | Generate a key pair for me → **Save private key**. It can't be downloaded later. |
 | Boot volume | Custom size, 100 GB |
 
-"Out of host capacity" means the region has no free servers right now. Try
-another availability domain, or try again later.
-
-## 3. Open the web ports
-
-Do this right after creating the server, while it installs:
-
-**Networking → Virtual cloud networks → your network → the public subnet →
-Default Security List → Add Ingress Rules**, one rule with:
-
-- Source CIDR `0.0.0.0/0`
-- IP protocol TCP
-- Destination port range `80,443`
-
-Leave **Stateless** off. The server's own firewall needs no change: Docker
-opens these two ports itself.
+"Out of capacity" means the region has no free servers right now. It can last
+for days in busy regions such as Mumbai. Try another availability domain or
+1 OCPU with 6 GB, or try again later.
 
 ## 4. First sign-in
 
 The server installs the CRM by itself on first boot, which takes roughly 10–20
-minutes. Then connect with the key from step 2 and create your account:
+minutes. Then connect with the key from step 3 and create your account:
 
 ```bash
 ssh -i <private key file> ubuntu@<public IP>

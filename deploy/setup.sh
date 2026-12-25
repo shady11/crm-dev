@@ -21,6 +21,15 @@ if ! command -v docker >/dev/null; then
   rm -f "$installer"
 fi
 
+# Docker Hub refuses or drops connections from some networks (seen on Yandex
+# Cloud). Google's public copy of the official images then takes over.
+if [ ! -e /etc/docker/daemon.json ] && ! docker pull -q postgres:17-alpine; then
+  echo "Docker Hub can't be reached, using mirror.gcr.io instead..."
+  mkdir -p /etc/docker
+  echo '{"registry-mirrors": ["https://mirror.gcr.io"]}' > /etc/docker/daemon.json
+  systemctl restart docker
+fi
+
 set_env() { # key value
   if grep -q "^$1=" .env.prod; then
     sed -i "s|^$1=.*|$1=$2|" .env.prod
