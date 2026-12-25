@@ -10,10 +10,18 @@
 
 name: crm-prod
 
+# Without a limit, container logs grow until the disk is full.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-crm}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.prod}
@@ -30,6 +38,7 @@ services:
     build:
       context: ./apps/api
     restart: unless-stopped
+    logging: *logging
     depends_on:
       db:
         condition: service_healthy
@@ -63,6 +72,7 @@ services:
     build:
       context: ./apps/web
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - api
     ports:

@@ -1,0 +1,15 @@
+{$CRM_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	# Straight to the API, not through the web container: the API trusts one
+	# proxy for the client's address, and its login rate limit depends on it.
+	@api path /api/* /socket.io/*
+	handle @api {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}

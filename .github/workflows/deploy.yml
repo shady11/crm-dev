@@ -1,0 +1,48 @@
+name: Deploy
+
+# Installs the CRM with deploy/setup.sh the way a real server does, on ARM like
+# Oracle's free servers, then checks sign-in, PDF, backup and restore.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - deploy/**
+      - docker-compose.prod.yml
+      - .env.prod.example
+      - apps/*/Dockerfile
+      - apps/*/docker/**
+      - apps/*/package-lock.json
+      - .github/workflows/deploy.yml
+  pull_request:
+    paths: *paths
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install on ARM server
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    env:
+      # GitHub's own outbound proxy already listens on 443 on these machines.
+      HTTPS_PORT: 8443
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shellcheck
+        run: shellcheck deploy/*.sh
+
+      # "localhost" makes Caddy use its own certificate authority.
+      - name: Install
+        run: sudo -E ./deploy/setup.sh localhost
+
+      - name: Check the running CRM
+        run: sudo -E ./deploy/smoke-test.sh
+
+      - name: Logs
+        if: failure()
+        run: |
+          sudo -E ./deploy/crm.sh ps --all
+          sudo -E ./deploy/crm.sh logs --tail 100

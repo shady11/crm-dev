@@ -64,6 +64,10 @@ Migrations run on every API start. Uploaded documents live in the `uploads`
 volume, the database in `db-data`. For HTTPS, put a TLS-terminating proxy in
 front of the web container and list the HTTPS address in `FRONTEND_URL`.
 
+On a server with a public address, `sudo ./deploy/setup.sh [domain]` does all of
+this, including HTTPS and daily backups. For a free server, see
+[docs/oracle-cloud-setup.md](docs/oracle-cloud-setup.md).
+
 To turn Instagram Direct messages into leads, see
 [docs/instagram-setup.md](docs/instagram-setup.md).
 
