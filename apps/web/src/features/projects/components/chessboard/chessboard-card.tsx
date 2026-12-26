@@ -12,6 +12,7 @@ import {
     UNIT_STATUS_CLASSES,
     UNIT_STATUS_LABEL_KEYS,
     UNIT_STATUS_VALUES,
+    type UnitStatus,
 } from "@/features/units/types/unit.types";
 import {useTranslation} from "react-i18next";
 import {namedLabel} from "@/lib/i18n/named-label.ts";
@@ -24,6 +25,8 @@ interface ChessboardCardProps {
     selectedUnit: Unit | null;
     hasActiveFilters?: boolean;
     unitMatchesFilters?(unit: Unit): boolean;
+    /** The status filter: picking another one scrolls to the units it leaves lit. */
+    statusFilter?: UnitStatus | "all";
     onUnitClick(floor: Floor, unit: Unit): void;
     /** Controls shown between the header and the grid, e.g. the filters. */
     toolbar?: ReactNode;
@@ -37,6 +40,7 @@ export function ChessboardCard({
                                    selectedUnit,
                                    hasActiveFilters,
                                    unitMatchesFilters,
+                                   statusFilter,
                                    onUnitClick,
                                    toolbar,
                                }: ChessboardCardProps) {
@@ -69,6 +73,25 @@ export function ChessboardCard({
             observer.disconnect();
         };
     }, [floors]);
+
+    // On a new status, bring the first lit unit into view, unless one is
+    // already fully on screen.
+    const lastStatus = useRef(statusFilter);
+    useEffect(() => {
+        if (lastStatus.current === statusFilter) return;
+        lastStatus.current = statusFilter;
+        if (!statusFilter || statusFilter === "all") return;
+        const lit = scrollFrame.current?.querySelectorAll("[data-slot=chessboard-unit]:not([data-dimmed])");
+        if (!lit?.length) return;
+        const observer = new IntersectionObserver((entries) => {
+            observer.disconnect();
+            if (entries.some((entry) => entry.intersectionRatio > 0.99)) return;
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            lit[0].scrollIntoView({behavior: reducedMotion ? "auto" : "smooth", block: "center", inline: "center"});
+        });
+        lit.forEach((unit) => observer.observe(unit));
+        return () => observer.disconnect();
+    }, [statusFilter]);
 
     const scrollBy = (direction: 1 | -1) => {
         const el = viewport();

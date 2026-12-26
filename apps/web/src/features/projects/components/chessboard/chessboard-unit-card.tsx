@@ -30,6 +30,8 @@ export function ChessboardUnitCard({
     return (
         <button
             onClick={onClick}
+            data-dimmed={dimmed || undefined}
+            data-slot="chessboard-unit"
             className={cn(
                 "relative flex h-full min-w-52 cursor-pointer flex-col items-start justify-center gap-1 overflow-hidden rounded-[8px] px-3 py-2 text-left text-white",
                 UNIT_STATUS_CLASSES[unit.status],
