@@ -270,6 +270,7 @@ export function ChessboardMatrix() {
                     selectedUnit={selectedUnit}
                     hasActiveFilters={hasActiveFilters}
                     unitMatchesFilters={unitMatchesFilters}
+                    statusFilter={filters.status}
                     onUnitClick={(floor, unit) => actions.openDetails(unit, floor)}
                     toolbar={<ChessboardFilters filters={filters} onFiltersChange={setFilters} />}
                 />
