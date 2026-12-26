@@ -15,7 +15,7 @@ export function getNotificationLink(notification: Notification): string | null {
         // Platform operator: plan requests and subscription news live on the company page.
         case "COMPANY":
         case "PLAN_REQUEST": return `/companies/${notification.companyId}`;
-        case "TASK": return paths.tasks?.root ?? "/tasks"; // отдельного маршрута на одну задачу пока нет
+        case "TASK": return paths.tasks.detail(notification.entityId);
         default: return null;
     }
 }
