@@ -35,7 +35,8 @@ export function ActivitySubjects({activity}: {activity: Activity}) {
         chips.push(<Chip key="lead" icon={<UserFocusIcon />}>{t("subjects.lead", {name: lead.fullName})}</Chip>);
     }
     if (task) {
-        chips.push(<Chip key="task" icon={<CheckSquareIcon />} to={paths.tasks.root}>{taskTitle(task)}</Chip>);
+        // A deleted task has nothing to open.
+        chips.push(<Chip key="task" icon={<CheckSquareIcon />} to={task.deletedAt ? undefined : paths.tasks.detail(task.id)}>{taskTitle(task)}</Chip>);
     }
     if (unit) {
         chips.push(

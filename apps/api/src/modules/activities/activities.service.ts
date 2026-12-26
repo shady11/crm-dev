@@ -37,7 +37,14 @@ const ACTIVITY_INCLUDE = {
     },
   },
   task: {
-    select: { id: true, title: true, templateKey: true, templateParams: true },
+    select: {
+      id: true,
+      title: true,
+      templateKey: true,
+      templateParams: true,
+      // The log doesn't link to a deleted task.
+      deletedAt: true,
+    },
   },
   unit: {
     select: {
