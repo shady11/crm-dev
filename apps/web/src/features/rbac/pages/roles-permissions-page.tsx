@@ -1,10 +1,9 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
-import {Button} from "@/components/ui/button.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {
@@ -120,15 +119,13 @@ export function RolesPermissionsPage() {
         <div className="space-y-6">
             <div className="flex items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">{t("page.heading")}</h2>
-                <Button
+                <AddButton
                     onClick={() => {
                         setEditing(null);
                         setFormOpen(true);
                     }}
-                >
-                    <PlusIcon className="size-4" />
-                    {t("page.newRole")}
-                </Button>
+                    label={t("page.newRole")}
+                />
             </div>
 
             {isLoading ? (

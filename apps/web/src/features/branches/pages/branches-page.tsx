@@ -1,3 +1,4 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {useState} from "react";
 import {Link} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
@@ -14,7 +15,7 @@ import {
     PhoneIcon,
     PlayCircleIcon,
 } from "@phosphor-icons/react";
-import {DotsThreeVerticalIcon, PlusIcon} from "@/components/ui/line-icons.tsx";
+import {DotsThreeVerticalIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
@@ -105,8 +106,8 @@ export function BranchesPage() {
             <h2 className="text-2xl font-bold tracking-tight">{t("page.heading")}</h2>
 
             {/* Search on the left, the add button on the right, as on the other list pages. */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <InputGroup className="w-full sm:w-80">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <InputGroup className="w-auto min-w-28 flex-1 sm:w-80 sm:flex-none">
                     <InputGroupInput
                         placeholder={t("page.searchPlaceholder")}
                         aria-label={t("page.searchPlaceholder")}
@@ -118,15 +119,13 @@ export function BranchesPage() {
                     </InputGroupAddon>
                 </InputGroup>
                 {canCreate && (
-                    <Button
+                    <AddButton
                         onClick={() => {
                             setEditing(null);
                             setFormOpen(true);
                         }}
-                    >
-                        <PlusIcon className="size-4" />
-                        {t("page.newBranch")}
-                    </Button>
+                        label={t("page.newBranch")}
+                    />
                 )}
             </div>
 

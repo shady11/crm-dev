@@ -18,6 +18,7 @@ import {toast} from "@/components/ui/toast.tsx";
 import {DataTable} from "@/components/shared/data-table.tsx";
 import {DateField} from "@/components/shared/date-field.tsx";
 import {BranchFilterSelect} from "@/features/branches/components/branch-filter-select";
+import {useIsMobile} from "@/hooks/use-is-mobile";
 import {useProjectsFilter} from "@/features/projects/hooks/use-projects-filter.ts";
 import {DealsPagination} from "@/features/deals/components/deals-pagination.tsx";
 import {PAYMENT_METHOD_LABEL_KEYS, PAYMENT_TYPE_LABEL_KEYS} from "@/features/payments/utils/payment-labels.ts";
@@ -69,6 +70,7 @@ export function PaymentsPage() {
     const {t} = useTranslation(["payments", "deals"]);
     const {formatCurrency} = useCompanyFormatters();
     const projects = useProjectsFilter();
+    const isMobile = useIsMobile();
 
     const [period, setPeriod] = useState<Period>("thisMonth");
     const {user} = useAuth();
@@ -107,13 +109,15 @@ export function PaymentsPage() {
         setPage(1);
     };
 
-    // Dropdown filters in the panel that are set; the period stays outside it.
-    const activeFilterCount = [branchId, projectId, paymentMethod, paymentType].filter(Boolean).length;
+    // Dropdown filters in the panel that are set; the period is one of them
+    // only on a phone, where there is no room for it outside.
+    const activeFilterCount = [branchId, projectId, paymentMethod, paymentType, isMobile && period !== "thisMonth"].filter(Boolean).length;
     const resetFilters = () => {
         update(setBranchId)(undefined);
         update(setProjectId)(undefined);
         update(setPaymentMethod)(undefined);
         update(setPaymentType)(undefined);
+        if (isMobile) update(setPeriod)("thisMonth");
     };
 
     const runExport = async (kind: "payments" | "receivables") => {
@@ -146,6 +150,24 @@ export function PaymentsPage() {
     const date = (iso: string) => formatDay(iso, {utc: true});
     const amountClass = (amount: number) => (amount < 0 ? "text-rose-600" : "");
 
+    const periodFilter = (
+        <>
+            <Select collection={periodCollection} value={[period]} onValueChange={({value}) => update(setPeriod)((value[0] ?? "thisMonth") as Period)}>
+                <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                    {periodCollection.items.map((item) => <SelectItem key={item.value} item={item}>{item.label}</SelectItem>)}
+                </SelectContent>
+            </Select>
+            {period === "custom" && (
+                <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:gap-2">
+                    <DateField className="w-full sm:w-40" value={custom.from} max={custom.to} onChange={(from) => update(setCustom)({...custom, from})} />
+                    <span className="text-muted-foreground max-sm:hidden">–</span>
+                    <DateField className="w-full sm:w-40" value={custom.to} min={custom.from} max={companyToday(timeZone)} onChange={(to) => update(setCustom)({...custom, to})} />
+                </div>
+            )}
+        </>
+    );
+
     return (
         <div className="space-y-6">
             {/* Title on the left, the two Excel exports top right. */}
@@ -167,26 +189,15 @@ export function PaymentsPage() {
             <RemindersToSendCard />
 
             {/* Search on the left; period and filters on the right, as on every list. */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <InputGroup className="w-full sm:w-80">
+            <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+                <InputGroup className="w-auto min-w-28 flex-1 sm:w-80 sm:flex-none">
                     <InputGroupInput placeholder={t("page.searchPlaceholder")} value={search} onChange={(e) => update(setSearch)(e.target.value)} />
                     <InputGroupAddon><MagnifyingGlassIcon className="size-4" /></InputGroupAddon>
                 </InputGroup>
                 <div className="flex flex-wrap items-center gap-2">
-                <Select collection={periodCollection} value={[period]} onValueChange={({value}) => update(setPeriod)((value[0] ?? "thisMonth") as Period)}>
-                    <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                        {periodCollection.items.map((item) => <SelectItem key={item.value} item={item}>{item.label}</SelectItem>)}
-                    </SelectContent>
-                </Select>
-                {period === "custom" && (
-                    <>
-                        <DateField className="w-40" value={custom.from} max={custom.to} onChange={(from) => update(setCustom)({...custom, from})} />
-                        <span className="text-muted-foreground">–</span>
-                        <DateField className="w-40" value={custom.to} min={custom.from} max={companyToday(timeZone)} onChange={(to) => update(setCustom)({...custom, to})} />
-                    </>
-                )}
+                {isMobile ? null : periodFilter}
                 <FilterPopover activeCount={activeFilterCount} onReset={resetFilters}>
+                    {isMobile ? periodFilter : null}
                     <BranchFilterSelect value={branchId ?? "all"} onChange={(value) => update(setBranchId)(value === "all" ? undefined : value)} />
                     <Select collection={projectCollection} value={[projectId ?? "all"]} onValueChange={({value}) => update(setProjectId)(value[0] === "all" ? undefined : value[0])}>
                         <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>

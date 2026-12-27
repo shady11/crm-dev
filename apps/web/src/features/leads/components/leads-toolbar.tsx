@@ -95,8 +95,8 @@ export function LeadsToolbar({
 
     return (
         // Search on the left, filters and actions on the right, as on every list.
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <InputGroup className="w-full sm:w-80">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <InputGroup className="w-auto min-w-28 flex-1 sm:w-80 sm:flex-none">
                 <InputGroupInput
                     placeholder={t("toolbar.searchPlaceholder")}
                     value={search}
@@ -113,9 +113,10 @@ export function LeadsToolbar({
                     size="md"
                     pressed={mineOnly}
                     onPressedChange={onMineOnlyChange}
+                    title={t("toolbar.mineOnly")}
                 >
                     <UserIcon className="size-4" />
-                    {t("toolbar.mineOnly")}
+                    <span className="max-sm:sr-only">{t("toolbar.mineOnly")}</span>
                 </Toggle>
 
                 <FilterPopover activeCount={activeFilterCount} onReset={resetFilters}>

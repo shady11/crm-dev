@@ -16,7 +16,8 @@ export const toggleVariants = tv({
   ],
   variants: {
     size: {
-      sm: "h-7 min-w-7 px-1.5",
+      // Small controls grow to the common height on phones.
+      sm: "h-8 min-w-8 px-1.5 sm:h-7 sm:min-w-7",
       md: "h-8 min-w-8 px-2",
       lg: "h-9 min-w-9 px-2.5",
     },

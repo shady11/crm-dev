@@ -3,7 +3,6 @@ import {useMutation} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {useTranslation} from "react-i18next";
 import {EyeIcon} from "@phosphor-icons/react";
-import {Alert, AlertAction, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {endImpersonation} from "../api/auth.api";
 import {authStorage} from "../utils/auth-storage";
@@ -45,21 +44,29 @@ export function ImpersonationBanner() {
         return null;
     }
 
+    const company = user.company?.name ?? "";
+    const label = t("impersonation.banner", {name: user.name, company});
+
     return (
-        <Alert variant="warning" className="rounded-none border-x-0 border-t-0">
-            <EyeIcon />
-            <AlertTitle>
-                {t("impersonation.banner", {name: user.name, company: user.company?.name ?? ""})}
-            </AlertTitle>
+        <div className="flex h-9 items-center gap-2 border-b border-warning/32 bg-warning/4 px-4 text-xs sm:px-6">
+            <EyeIcon className="size-4 shrink-0 text-warning" />
+            {/* One line: on a phone just who and where, so both fit. */}
+            <p className="min-w-0 truncate font-medium" title={label}>
+                <span className="sm:hidden" aria-hidden>{user.name}{company ? ` · ${company}` : ""}</span>
+                <span className="max-sm:sr-only">{label}</span>
+            </p>
             {minutesLeft !== null ? (
-                <AlertDescription>{t("impersonation.minutesLeft", {count: minutesLeft})}</AlertDescription>
+                <span
+                    className="shrink-0 text-muted-foreground tabular-nums"
+                    title={t("impersonation.minutesLeft", {count: minutesLeft})}
+                >
+                    {t("impersonation.minutesShort", {count: minutesLeft})}
+                </span>
             ) : null}
-            <AlertAction>
-                <Button size="sm" variant="ghost" disabled={exit.isPending} onClick={() => exit.mutate()}>
-                    {exit.isPending ? t("impersonation.exiting") : t("impersonation.exit")}
-                </Button>
-            </AlertAction>
-        </Alert>
+            <Button size="xs" variant="ghost" className="ms-auto" disabled={exit.isPending} onClick={() => exit.mutate()}>
+                {exit.isPending ? t("impersonation.exiting") : t("impersonation.exit")}
+            </Button>
+        </div>
     );
 }
 

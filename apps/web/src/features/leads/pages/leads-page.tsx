@@ -1,6 +1,6 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {Link} from "react-router-dom";
 import {InstagramLogoIcon} from "@phosphor-icons/react";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {LeadsToolbar} from "@/features/leads/components/leads-toolbar.tsx";
 import {LeadsTable} from "@/features/leads/components/leads-table.tsx";
@@ -57,10 +57,7 @@ function LeadsList() {
                         </Button>
                     ) : null}
                     {can("leads.create") ? (
-                        <Button onClick={form.openCreateForm}>
-                            <PlusIcon className="size-3" />
-                            {t("toolbar.addLead")}
-                        </Button>
+                        <AddButton onClick={form.openCreateForm} label={t("toolbar.addLead")} />
                     ) : null}
                 </div>
             </div>

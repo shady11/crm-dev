@@ -1,8 +1,7 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {roleLabel} from "@/features/rbac/utils/role-label.ts";
 import {MagnifyingGlassIcon} from "@phosphor-icons/react";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {createListCollection} from "@ark-ui/react";
-import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import type {RoleFilterValue, StatusFilter} from "@/features/users/hooks/use-users-list.ts";
@@ -69,8 +68,8 @@ export function UsersToolbar({
 
     return (
         // Search on the left, filters and actions on the right, as on every list.
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <InputGroup className="w-full sm:w-80">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <InputGroup className="w-auto min-w-28 flex-1 sm:w-80 sm:flex-none">
                 <InputGroupInput
                     placeholder={t("toolbar.placeholders.searchUsers")}
                     value={search}
@@ -120,10 +119,7 @@ export function UsersToolbar({
                     </Select>
                 </FilterPopover>
 
-                <Button onClick={onAddUser}>
-                    <PlusIcon className="size-3" />
-                    {t("toolbar.addUser")}
-                </Button>
+                <AddButton onClick={onAddUser} label={t("toolbar.addUser")} />
             </div>
         </div>
     );

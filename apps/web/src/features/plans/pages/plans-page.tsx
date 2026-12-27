@@ -1,8 +1,8 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {CardholderIcon, PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {Badge} from "@/components/ui/badge.tsx";
@@ -83,20 +83,18 @@ export function PlansPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3 sm:flex-wrap">
                 <div>
                     <h2 className="text-2xl font-bold tracking-tight">{t("page.heading")}</h2>
                     <p className="text-muted-foreground text-sm">{t("page.description")}</p>
                 </div>
-                <Button
+                <AddButton
                     onClick={() => {
                         setEditing(null);
                         setFormOpen(true);
                     }}
-                >
-                    <PlusIcon className="size-4" />
-                    {t("page.newPlan")}
-                </Button>
+                    label={t("page.newPlan")}
+                />
             </div>
 
             <PlanRequestsPanel />
