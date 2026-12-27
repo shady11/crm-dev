@@ -107,7 +107,7 @@ export function NavUser({
                                         {t("language.switchLabel")}
                                     </MenuGroupLabel>
                                     {/* Indented to start under the heading's text. */}
-                                    <LanguageMenuItems itemClassName="ms-6 w-auto py-2 text-xs" />
+                                    <LanguageMenuItems itemClassName="ms-5 w-auto py-2 text-xs [&_svg:not([class*='size-'])]:size-2.5" />
                                 </MenuGroup>
                             </>
                         ) : null}
