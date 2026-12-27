@@ -106,7 +106,7 @@ export function NavUser({
                                         <TranslateIcon className="size-4" />
                                         {t("language.switchLabel")}
                                     </MenuGroupLabel>
-                                    <LanguageMenuItems />
+                                    <LanguageMenuItems itemClassName="py-2 text-xs" />
                                 </MenuGroup>
                             </>
                         ) : null}

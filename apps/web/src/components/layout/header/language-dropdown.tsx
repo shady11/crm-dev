@@ -11,7 +11,7 @@ type Props = {
 }
 
 /** The languages as menu items, for any menu. */
-export function LanguageMenuItems() {
+export function LanguageMenuItems({ itemClassName }: { itemClassName?: string }) {
     const { t, i18n } = useTranslation("common");
 
     const labels: Record<SupportedLanguage, string> = {
@@ -26,7 +26,7 @@ export function LanguageMenuItems() {
             onValueChange={(details) => setUserLanguage(details.value as SupportedLanguage)}
         >
             {SUPPORTED_LANGUAGES.map((lang) => (
-                <MenuRadioItem key={lang} value={lang}>
+                <MenuRadioItem key={lang} value={lang} className={itemClassName}>
                     {labels[lang]}
                 </MenuRadioItem>
             ))}
