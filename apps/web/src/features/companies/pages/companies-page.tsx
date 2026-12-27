@@ -240,10 +240,10 @@ export function CompaniesPage() {
                         <MagnifyingGlassIcon className="size-4" />
                     </InputGroupAddon>
                 </InputGroup>
-                <Tabs value={view} onValueChange={({value}) => setView(value as View)}>
-                    <TabsList>
-                        <TabsTrigger value="current">{t("page.views.current")}</TabsTrigger>
-                        <TabsTrigger value="deleted">{t("page.views.deleted")}</TabsTrigger>
+                <Tabs value={view} onValueChange={({value}) => setView(value as View)} className="w-full sm:w-auto">
+                    <TabsList className="w-full sm:w-fit">
+                        <TabsTrigger value="current" className="max-sm:flex-1">{t("page.views.current")}</TabsTrigger>
+                        <TabsTrigger value="deleted" className="max-sm:flex-1">{t("page.views.deleted")}</TabsTrigger>
                     </TabsList>
                 </Tabs>
             </div>
