@@ -1,7 +1,6 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
-import {Button} from "@/components/ui/button.tsx";
 import {Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle,} from "@/components/ui/sheet.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue,} from "@/components/ui/select.tsx";
 import {ProjectForm} from "@/features/projects/components/project-form";
@@ -136,8 +135,7 @@ export function ProjectsPage() {
                         </SelectContent>
                     </Select>
                     {canCreate && (
-                        <Button type="button" onClick={openCreateForm}>
-                            <PlusIcon className="size-3"/> {t("tabs.addProject")}</Button>
+                        <AddButton onClick={openCreateForm} label={t("tabs.addProject")} />
                     )}
                 </div>
             </div>

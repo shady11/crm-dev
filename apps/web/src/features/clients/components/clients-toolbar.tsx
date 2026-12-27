@@ -1,7 +1,6 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {MagnifyingGlassIcon} from "@phosphor-icons/react";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {createListCollection} from "@ark-ui/react";
-import {Button} from "@/components/ui/button.tsx";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {useProjectsFilter} from "@/features/projects/hooks/use-projects-filter.ts";
@@ -50,8 +49,8 @@ export function ClientsToolbar({
     return (
         // No heading here: the page title above already says "Clients".
         // Search on the left, filters and the add button on the right.
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <InputGroup className="w-full sm:w-80">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <InputGroup className="w-auto min-w-28 flex-1 sm:w-80 sm:flex-none">
                 <InputGroupInput
                     placeholder={t("toolbar.searchPlaceholder")}
                     value={search}
@@ -85,10 +84,7 @@ export function ClientsToolbar({
                 </FilterPopover>
 
                 {onAddClient && (
-                    <Button onClick={onAddClient}>
-                        <PlusIcon className="size-3" />
-                        {t("toolbar.addClient")}
-                    </Button>
+                    <AddButton onClick={onAddClient} label={t("toolbar.addClient")} />
                 )}
             </div>
         </div>

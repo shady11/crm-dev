@@ -1,10 +1,11 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
 import {useTranslation} from "react-i18next";
 import {PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
-import {PlusIcon, SlidersHorizontalIcon} from "@/components/ui/line-icons.tsx";
+import {SlidersHorizontalIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Switch} from "@/components/ui/switch.tsx";
@@ -160,15 +161,13 @@ function OptionsPanel({type}: {type: SettingOptionType}) {
     return (
         <div className="space-y-4">
             <div className="flex justify-end">
-                <Button
+                <AddButton
                     onClick={() => {
                         setEditing(null);
                         setFormOpen(true);
                     }}
-                >
-                    <PlusIcon className="size-4" />
-                    {t("page.newOption")}
-                </Button>
+                    label={t("page.newOption")}
+                />
             </div>
 
             <DataTable

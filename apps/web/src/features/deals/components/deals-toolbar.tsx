@@ -69,8 +69,8 @@ export function DealsToolbar({ statusFilter, onStatusFilterChange, projectId, on
 
     return (
         // Search on the left, filters on the right, as on the Clients list.
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <InputGroup className="w-full sm:w-80">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <InputGroup className="w-auto min-w-28 flex-1 sm:w-80 sm:flex-none">
                 <InputGroupInput placeholder={t("toolbar.searchPlaceholder")} value={search} onChange={(e) => onSearchChange(e.target.value)} />
                 <InputGroupAddon><MagnifyingGlassIcon className="size-4" /></InputGroupAddon>
             </InputGroup>

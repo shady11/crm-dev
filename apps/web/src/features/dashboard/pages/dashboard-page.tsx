@@ -125,7 +125,7 @@ export function DashboardPage() {
 
                 {/* On a phone the title and one button share a row. */}
                 {isMobile ? (
-                    <FilterPopover activeCount={activeFilterCount} onReset={resetFilters}>{filters}</FilterPopover>
+                    <FilterPopover labelOnPhone activeCount={activeFilterCount} onReset={resetFilters}>{filters}</FilterPopover>
                 ) : (
                     <div className="flex flex-wrap items-center gap-2">{filters}</div>
                 )}

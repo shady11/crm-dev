@@ -1,9 +1,8 @@
+import {AddButton} from "@/components/shared/add-button.tsx";
 import {MagnifyingGlassIcon} from "@phosphor-icons/react";
-import {PlusIcon} from "@/components/ui/line-icons.tsx";
 import {createListCollection} from "@ark-ui/react";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
-import {Button} from "@/components/ui/button.tsx";
 import {TASK_STATUS_LABEL_KEYS, TaskStatus} from "@/features/tasks/types/task.types.ts";
 import type {TaskStatusFilter} from "@/features/tasks/hooks/use-tasks-list.ts";
 import {useTaskAssignees} from "@/features/tasks/hooks/use-task-assignees.ts";
@@ -59,8 +58,8 @@ export function TasksToolbar({ statusFilter, onStatusFilterChange, assignedToId,
 
     return (
         // Search on the left, filters and actions on the right, as on every list.
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <InputGroup className="w-full sm:w-80">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <InputGroup className="w-auto min-w-28 flex-1 sm:w-80 sm:flex-none">
                 <InputGroupInput placeholder={t("toolbar.searchPlaceholder")} value={search} onChange={(e) => onSearchChange(e.target.value)} />
                 <InputGroupAddon><MagnifyingGlassIcon className="size-4" /></InputGroupAddon>
             </InputGroup>
@@ -90,10 +89,7 @@ export function TasksToolbar({ statusFilter, onStatusFilterChange, assignedToId,
                 </FilterPopover>
 
                 {canCreateTask(user) && (
-                    <Button onClick={onAddTask}>
-                        <PlusIcon className="size-4" />
-                        {t("toolbar.addTask")}
-                    </Button>
+                    <AddButton onClick={onAddTask} label={t("toolbar.addTask")} />
                 )}
             </div>
         </div>
