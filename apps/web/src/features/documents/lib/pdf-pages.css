@@ -1,0 +1,155 @@
+/* Only the parts of pdfjs-dist/web/pdf_viewer.css that showing pages needs.
+   The full file also restyles the whole app (it sets color-scheme on :root)
+   and carries the toolbars and editors of Firefox's own viewer. Compare with
+   that file when upgrading pdfjs-dist. */
+.pdfViewer {
+    --scale-factor: 1;
+}
+
+.pdfViewer .page {
+    --user-unit: 1;
+    --total-scale-factor: calc(var(--scale-factor) * var(--user-unit));
+    --scale-round-x: 1px;
+    --scale-round-y: 1px;
+
+    position: relative;
+    box-sizing: content-box;
+    margin: 0 auto;
+    /* pdf.js subtracts a fixed gutter when it fits a page to the width. */
+    border: 8px solid transparent;
+    background: #fff content-box;
+    direction: ltr;
+}
+
+.pdfViewer .canvasWrapper {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.pdfViewer .canvasWrapper canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    contain: content;
+}
+
+/* Invisible text over the drawn page, so it can be selected and copied. */
+.pdfViewer .textLayer {
+    --min-font-size: 1;
+    --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+    --min-font-size-inv: calc(1 / var(--min-font-size));
+
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    text-align: initial;
+    line-height: 1;
+    letter-spacing: normal;
+    word-spacing: normal;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    forced-color-adjust: none;
+    transform-origin: 0 0;
+}
+
+.pdfViewer .textLayer :is(span, br) {
+    position: absolute;
+    color: transparent;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0 0;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.pdfViewer .textLayer > :not(.markedContent),
+.pdfViewer .textLayer .markedContent span:not(.markedContent) {
+    --font-height: 0;
+    --scale-x: 1;
+    --rotate: 0deg;
+
+    z-index: 1;
+    font-size: calc(var(--text-scale-factor) * var(--font-height));
+    transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.pdfViewer .textLayer .markedContent {
+    display: contents;
+}
+
+.pdfViewer .textLayer span[role="img"] {
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.pdfViewer .textLayer ::selection {
+    background: color-mix(in srgb, var(--primary), transparent 65%);
+    color: transparent;
+}
+
+.pdfViewer .textLayer br::selection {
+    background: transparent;
+}
+
+.pdfViewer .textLayer .endOfContent {
+    position: absolute;
+    inset: 100% 0 0;
+    z-index: 0;
+    display: block;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.pdfViewer .textLayer.selecting .endOfContent {
+    top: 0;
+}
+
+/* Links are the only annotations that do anything here; the others are
+   already drawn on the page. */
+.pdfViewer .annotationLayer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    transform-origin: 0 0;
+}
+
+.pdfViewer .annotationLayer > :not(.linkAnnotation) {
+    display: none;
+}
+
+.pdfViewer .annotationLayer .linkAnnotation {
+    position: absolute;
+    box-sizing: border-box;
+    pointer-events: auto;
+    transform-origin: 0 0;
+}
+
+.pdfViewer .annotationLayer .linkAnnotation > a {
+    position: absolute;
+    inset: 0;
+}
+
+.pdfViewer .textLayer.selecting ~ .annotationLayer .linkAnnotation {
+    pointer-events: none;
+}
+
+/* A page turned on its side in the file (landscape scans). */
+.pdfViewer [data-main-rotation="90"] {
+    transform: rotate(90deg) translateY(-100%);
+}
+
+.pdfViewer [data-main-rotation="180"] {
+    transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.pdfViewer [data-main-rotation="270"] {
+    transform: rotate(270deg) translateX(-100%);
+}

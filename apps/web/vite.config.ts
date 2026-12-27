@@ -1,6 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from "@tailwindcss/vite";
+import {readdirSync, readFileSync} from "fs";
 import path from "path";
 
 /**
@@ -39,10 +40,52 @@ function contentSecurityPolicy(apiUrl: string | undefined): Plugin {
     };
 }
 
+/**
+ * The files pdf.js (the document viewer) loads by itself at run time: its
+ * worker, fonts and character maps for PDFs that don't embed their own, and
+ * the decoders for scans. Served from /pdfjs/<version>/, so nothing comes
+ * from another site and an upgrade never meets an old cached worker.
+ */
+function pdfjsAssets(): Plugin {
+    const root = path.resolve(__dirname, "node_modules/pdfjs-dist");
+    const files = () => {
+        const {version} = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+        const list = new Map([
+            // Named .js: not every web server knows .mjs is JavaScript.
+            [`pdfjs/${version}/pdf.worker.min.js`, path.join(root, "legacy/build/pdf.worker.min.mjs")],
+        ]);
+        for (const dir of ["cmaps", "standard_fonts", "wasm"]) {
+            for (const name of readdirSync(path.join(root, dir))) {
+                // WebAssembly is off (see pdf-engine.ts), only its fallbacks are used.
+                if (dir === "wasm" && !name.endsWith("_nowasm_fallback.js") && !name.startsWith("LICENSE")) continue;
+                list.set(`pdfjs/${version}/${dir}/${name}`, path.join(root, dir, name));
+            }
+        }
+        return list;
+    };
+
+    return {
+        name: "pdfjs-assets",
+        configureServer(server) {
+            server.middlewares.use((req, res, next) => {
+                const url = req.url?.split("?")[0].slice(1) ?? "";
+                const file = url.startsWith("pdfjs/") && files().get(url);
+                if (!file) return next();
+                res.setHeader("Content-Type", url.endsWith(".js") ? "text/javascript" : "application/octet-stream");
+                res.end(readFileSync(file));
+            });
+        },
+        generateBundle() {
+            for (const [fileName, file] of files()) this.emitFile({type: "asset", fileName, source: readFileSync(file)});
+        },
+    };
+}
+
 export default defineConfig(({ mode }) => ({
     plugins: [
         react(),
         tailwindcss(),
+        pdfjsAssets(),
         contentSecurityPolicy(process.env.VITE_API_URL ?? loadEnv(mode, process.cwd(), "VITE_").VITE_API_URL),
     ],
     server: {

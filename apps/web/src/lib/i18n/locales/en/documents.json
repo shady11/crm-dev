@@ -18,6 +18,15 @@
     "fromDeal": "From deal {{number}}",
     "replaced": "Replaced by a newer version"
   },
+  "viewer": {
+    "open": "View",
+    "page": "Page {{page}} of {{pages}}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to width",
+    "loadError": "Could not load the document.",
+    "cannotShow": "This file can't be shown here. It may be damaged or protected with a password. Try downloading it."
+  },
   "toast": {
     "uploaded": "Document uploaded",
     "uploadError": "Failed to upload document",

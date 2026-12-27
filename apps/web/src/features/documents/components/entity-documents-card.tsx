@@ -1,14 +1,17 @@
 import {type ReactNode, useRef, useState} from "react";
 import {Link} from "react-router-dom";
 import {createListCollection} from "@ark-ui/react";
-import {FileIcon, TrashIcon} from "@phosphor-icons/react";
+import {EyeIcon, FileIcon, TrashIcon} from "@phosphor-icons/react";
 import {DownloadSimpleIcon} from "@/components/ui/line-icons.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {IconTooltipButton} from "@/components/shared/icon-tooltip-button.tsx";
 import {Card, CardContent, CardHeader, CardTitle} from "@/components/ui/card.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
 import {useEntityDocuments} from "@/features/documents/hooks/use-entity-documents.ts";
+import type {Document} from "@/features/documents/api/documents.api.ts";
+import {DocumentViewerDialog} from "@/features/documents/components/document-viewer-dialog.tsx";
 import {useDocumentActions} from "@/features/documents/hooks/use-document-actions.ts";
+import {documentView} from "@/features/documents/utils/document-view.ts";
 import {
     DOCUMENT_TYPE_LABEL_KEYS,
     type DocumentOwnerType,
@@ -52,6 +55,7 @@ export function EntityDocumentsCard({ ownerType, ownerId, headerActions, clientD
     }
     const dealNumbers = new Map(clientDeals?.map((deal) => [deal.id, deal.dealNumber]));
     const actions = useDocumentActions();
+    const [viewing, setViewing] = useState<Document | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedType, setSelectedType] = useState<DocumentType>(DocumentType.OTHER);
 
@@ -109,7 +113,13 @@ export function EntityDocumentsCard({ ownerType, ownerId, headerActions, clientD
                             <div key={doc.id} className="flex items-center gap-3 py-2.5 text-sm">
                                 <FileIcon size={18} className="shrink-0 text-muted-foreground" />
                                 <div className="min-w-0 flex-1">
-                                    <p className={`truncate font-medium ${replaced.has(doc.id) ? "text-muted-foreground" : ""}`}>{doc.originalName}</p>
+                                    <p className={`truncate font-medium ${replaced.has(doc.id) ? "text-muted-foreground" : ""}`}>
+                                        {documentView(doc) ? (
+                                            <button type="button" className="max-w-full cursor-pointer truncate align-bottom hover:underline" onClick={() => setViewing(doc)}>
+                                                {doc.originalName}
+                                            </button>
+                                        ) : doc.originalName}
+                                    </p>
                                     <p className="text-xs text-muted-foreground">
                                         {doc.ownerType === "DEAL" && dealNumbers.has(doc.ownerId) && (
                                             <>
@@ -123,6 +133,12 @@ export function EntityDocumentsCard({ ownerType, ownerId, headerActions, clientD
                                         {replaced.has(doc.id) && <> · <span className="font-medium">{t("card.replaced")}</span></>}
                                     </p>
                                 </div>
+                                {/* On phones the name itself opens the document. */}
+                                {documentView(doc) && (
+                                    <IconTooltipButton variant="ghost" size="icon-sm" className="max-sm:hidden" onClick={() => setViewing(doc)} label={t("viewer.open")}>
+                                        <EyeIcon className="size-3.5" />
+                                    </IconTooltipButton>
+                                )}
                                 <Button variant="ghost" size="icon-sm" onClick={() => actions.download.mutate(doc)} aria-label={t("common:actions.download")}>
                                     <DownloadSimpleIcon className="size-3.5" />
                                 </Button>
@@ -142,6 +158,7 @@ export function EntityDocumentsCard({ ownerType, ownerId, headerActions, clientD
                     </div>
                 )}
             </CardContent>
+            <DocumentViewerDialog document={viewing} onClose={() => setViewing(null)} />
         </Card>
     );
 }
