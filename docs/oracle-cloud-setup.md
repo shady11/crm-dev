@@ -113,3 +113,13 @@ sudo ./deploy/crm.sh logs -f api    # API log
 
 Settings such as email and WhatsApp go in `.env.prod`; apply them with
 `sudo ./deploy/setup.sh`.
+
+To install every merged pull request by itself, turn on automatic updates:
+
+```bash
+sudo ./deploy/auto-update.sh on     # "off" to stop
+```
+
+The server then looks for a new version every 5 minutes and installs it once
+all its GitHub checks have passed, with a backup first. The log is
+`/var/log/crm-auto-update.log`.
