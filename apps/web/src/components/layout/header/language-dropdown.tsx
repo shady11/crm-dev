@@ -10,7 +10,8 @@ type Props = {
     defaultOpen?: boolean
 }
 
-const LanguageDropdown = ({ defaultOpen, trigger }: Props) => {
+/** The languages as menu items, for any menu. */
+export function LanguageMenuItems() {
     const { t, i18n } = useTranslation("common");
 
     const labels: Record<SupportedLanguage, string> = {
@@ -20,22 +21,26 @@ const LanguageDropdown = ({ defaultOpen, trigger }: Props) => {
     };
 
     return (
-        <Menu defaultOpen={defaultOpen}>
-            <MenuTrigger asChild>{trigger}</MenuTrigger>
-            <MenuContent>
-                <MenuRadioGroup
-                    value={i18n.language}
-                    onValueChange={(details) => setUserLanguage(details.value as SupportedLanguage)}
-                >
-                    {SUPPORTED_LANGUAGES.map((lang) => (
-                        <MenuRadioItem key={lang} value={lang}>
-                            {labels[lang]}
-                        </MenuRadioItem>
-                    ))}
-                </MenuRadioGroup>
-            </MenuContent>
-        </Menu>
+        <MenuRadioGroup
+            value={i18n.language}
+            onValueChange={(details) => setUserLanguage(details.value as SupportedLanguage)}
+        >
+            {SUPPORTED_LANGUAGES.map((lang) => (
+                <MenuRadioItem key={lang} value={lang}>
+                    {labels[lang]}
+                </MenuRadioItem>
+            ))}
+        </MenuRadioGroup>
     )
 }
+
+const LanguageDropdown = ({ defaultOpen, trigger }: Props) => (
+    <Menu defaultOpen={defaultOpen}>
+        <MenuTrigger asChild>{trigger}</MenuTrigger>
+        <MenuContent>
+            <LanguageMenuItems />
+        </MenuContent>
+    </Menu>
+)
 
 export default LanguageDropdown

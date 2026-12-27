@@ -1,7 +1,7 @@
 "use client"
 
 import {Avatar, AvatarFallback, AvatarImage,} from "@/components/ui/avatar.tsx"
-import {SidebarMenu, SidebarMenuButton, SidebarMenuItem,} from "@/components/ui/sidebar.tsx"
+import {SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,} from "@/components/ui/sidebar.tsx"
 import {authStorage} from "@/features/auth/utils/auth-storage.ts";
 import {useNavigate} from "react-router-dom";
 import {useQueryClient} from "@tanstack/react-query";
@@ -14,10 +14,12 @@ import {
     MenuSeparator,
     MenuTrigger
 } from "@/components/ui/menu.tsx";
-import {BellIcon, SealCheckIcon, SignOutIcon} from "@phosphor-icons/react";
+import {BellIcon, MoonStarsIcon, SealCheckIcon, SignOutIcon, SunIcon} from "@phosphor-icons/react";
 import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {disconnectNotificationsSocket} from "@/lib/socket.ts";
 import {useTranslation} from "react-i18next";
+import {LanguageMenuItems} from "@/components/layout/header/language-dropdown.tsx";
+import {useTheme} from "@/hooks/use-theme.ts";
 import {paths} from "@/routes/paths.ts";
 import {initials} from "@/features/users/utils/format.ts";
 
@@ -32,6 +34,8 @@ export function NavUser({
 }) {
     const { t } = useTranslation("common");
     const navigate = useNavigate();
+    const { isMobile } = useSidebar();
+    const { theme, toggleTheme } = useTheme();
     const queryClient = useQueryClient();
 
     const logout = () => {
@@ -88,6 +92,21 @@ export function NavUser({
                                 {t("userMenu.notifications")}
                             </MenuItem>
                         </MenuGroup>
+                        {/* In the header on wider screens. */}
+                        {isMobile ? (
+                            <>
+                                <MenuSeparator />
+                                <MenuItem value="theme" onClick={toggleTheme}>
+                                    {theme === "dark" ? <SunIcon /> : <MoonStarsIcon />}
+                                    {theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")}
+                                </MenuItem>
+                                <MenuSeparator />
+                                <MenuGroup>
+                                    <MenuGroupLabel>{t("language.switchLabel")}</MenuGroupLabel>
+                                    <LanguageMenuItems />
+                                </MenuGroup>
+                            </>
+                        ) : null}
                         <MenuSeparator />
                         <MenuItem value="logout" onClick={logout}>
                             <SignOutIcon />

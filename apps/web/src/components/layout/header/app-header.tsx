@@ -150,9 +150,10 @@ export function AppHeader({showIsland}: {showIsland: boolean}) {
                     admin has none, and the API refuses them its endpoints. */}
                 {/* The platform operator has no company but gets plan and subscription news. */}
                 {user?.companyId || user?.isSuperAdmin ? <NotificationBell /> : null}
+                {/* On a phone these two are in the user menu (NavUser). */}
                 <LanguageDropdown
                     trigger={
-                        <Button variant="ghost" size="icon-md" className="rounded-lg border border-panel-border bg-card hover:bg-accent" title={t("language.switchLabel")}>
+                        <Button variant="ghost" size="icon-md" className="hidden rounded-lg border border-panel-border bg-card hover:bg-accent md:inline-flex" title={t("language.switchLabel")}>
                             <TranslateIcon />
                         </Button>
                     }
@@ -160,7 +161,7 @@ export function AppHeader({showIsland}: {showIsland: boolean}) {
                 <Button
                     variant="ghost"
                     size="icon-md"
-                    className="rounded-lg border border-panel-border bg-card hover:bg-accent"
+                    className="hidden rounded-lg border border-panel-border bg-card hover:bg-accent md:inline-flex"
                     onClick={toggleTheme}
                     title={theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")}
                 >
