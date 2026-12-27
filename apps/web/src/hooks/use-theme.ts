@@ -1,28 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+type Theme = "light" | "dark";
+
+// One theme for the whole app: the header (desktop) and the user menu (phone)
+// both switch it.
+let current: Theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
+const listeners = new Set<() => void>();
+
+function setTheme(theme: Theme) {
+    current = theme;
+    localStorage.setItem("theme", theme);
+    listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+        listeners.delete(listener);
+    };
+}
 
 export function useTheme() {
-    // Initialize theme state from localStorage, defaulting to 'light'
-    const [theme, setTheme] = useState<"light" | "dark">(() => {
-        if (typeof window !== "undefined") {
-            return (localStorage.getItem("theme") as "light" | "dark") || "light";
-        }
-        return "light";
-    });
+    const theme = useSyncExternalStore(subscribe, () => current);
 
-    // Synchronize theme state with the DOM <html> element and localStorage
     useEffect(() => {
-        const root = window.document.documentElement;
-        if (theme === "dark") {
-            root.classList.add("dark");
-        } else {
-            root.classList.remove("dark");
-        }
-        localStorage.setItem("theme", theme);
+        document.documentElement.classList.toggle("dark", theme === "dark");
     }, [theme]);
 
-    const toggleTheme = () => {
-        setTheme((prevTheme) => (prevTheme === "dark" ? "light" : "dark"));
-    };
+    const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
-    return { theme, setTheme, toggleTheme };
+    return { theme, toggleTheme };
 }

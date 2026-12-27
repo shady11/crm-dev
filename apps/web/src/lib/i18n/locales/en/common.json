@@ -102,6 +102,8 @@
     "kyrgyz": "Кыргызча"
   },
   "theme": {
+    "light": "Light",
+    "dark": "Dark",
     "switchToLight": "Switch to light mode",
     "switchToDark": "Switch to dark mode"
   },

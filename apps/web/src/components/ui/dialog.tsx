@@ -102,7 +102,7 @@ export const DialogPositioner = (
 
 export const dialogContentVariants = tv({
   base: [
-    "[--space:--spacing(6)]",
+    "[--space:--spacing(4)] sm:[--space:--spacing(6)]",
     "z-[calc(50+var(--layer-index,0))]",
     "relative",
     "row-start-2",

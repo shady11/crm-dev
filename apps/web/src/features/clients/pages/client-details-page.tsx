@@ -178,7 +178,7 @@ export function ClientDetailsPage() {
                             <DataList className="divide-y">
                                 <DataListItem>
                                     <DataListItemLabel>{t("detail.phone")}</DataListItemLabel>
-                                    <DataListItemValue className="flex items-center gap-3">
+                                    <DataListItemValue className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                         <a href={`tel:${client.phone}`} className="flex items-center gap-1.5 hover:text-foreground">
                                             <PhoneIcon size={14} />{client.phone}
                                         </a>

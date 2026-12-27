@@ -70,7 +70,7 @@ export function FunnelCard({
                             value={[managerId ?? "all"]}
                             onValueChange={({ value }) => onManagerChange(value[0] === "all" ? undefined : value[0])}
                         >
-                            <SelectTrigger size="sm" className="w-44"><SelectValue placeholder={t("funnel.allManagers")} /></SelectTrigger>
+                            <SelectTrigger size="sm" className="w-36 sm:w-44"><SelectValue placeholder={t("funnel.allManagers")} /></SelectTrigger>
                             <SelectContent>
                                 {managerCollection.items.map((item) => <SelectItem key={item.value} item={item}>{item.label}</SelectItem>)}
                             </SelectContent>

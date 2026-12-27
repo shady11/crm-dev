@@ -1,7 +1,8 @@
 "use client"
 
+import {useState} from "react";
 import {Avatar, AvatarFallback, AvatarImage,} from "@/components/ui/avatar.tsx"
-import {SidebarMenu, SidebarMenuButton, SidebarMenuItem,} from "@/components/ui/sidebar.tsx"
+import {SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar,} from "@/components/ui/sidebar.tsx"
 import {authStorage} from "@/features/auth/utils/auth-storage.ts";
 import {useNavigate} from "react-router-dom";
 import {useQueryClient} from "@tanstack/react-query";
@@ -14,12 +15,46 @@ import {
     MenuSeparator,
     MenuTrigger
 } from "@/components/ui/menu.tsx";
-import {BellIcon, SealCheckIcon, SignOutIcon} from "@phosphor-icons/react";
-import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
+import {BellIcon, MoonStarsIcon, SealCheckIcon, SignOutIcon, SunIcon, TranslateIcon} from "@phosphor-icons/react";
+import {CaretDownIcon, CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
+import {Collapsible, CollapsibleContent} from "@/components/ui/collapsible.tsx";
 import {disconnectNotificationsSocket} from "@/lib/socket.ts";
 import {useTranslation} from "react-i18next";
+import {LanguageMenuItems} from "@/components/layout/header/language-dropdown.tsx";
+import {useTheme} from "@/hooks/use-theme.ts";
+import {cn} from "@/lib/utils";
 import {paths} from "@/routes/paths.ts";
 import {initials} from "@/features/users/utils/format.ts";
+
+// Closed each time the menu opens: the menu unmounts its content.
+function LanguageAccordion() {
+    const { t } = useTranslation("common");
+    const [open, setOpen] = useState(false);
+
+    return (
+        <Collapsible open={open}>
+            <MenuItem
+                value="language"
+                closeOnSelect={false}
+                aria-expanded={open}
+                onClick={() => setOpen((prev) => !prev)}
+            >
+                <TranslateIcon />
+                {t("language.switchLabel")}
+                <CaretDownIcon
+                    className={cn(
+                        "ms-auto transition-transform duration-200 motion-reduce:transition-none",
+                        open && "rotate-180",
+                    )}
+                />
+            </MenuItem>
+            <CollapsibleContent>
+                {/* Indented to start under the row's text. */}
+                <LanguageMenuItems itemClassName="ms-5 w-auto py-2 text-xs [&_svg:not([class*='size-'])]:size-2.5" />
+            </CollapsibleContent>
+        </Collapsible>
+    );
+}
 
 export function NavUser({
                             user,
@@ -32,6 +67,8 @@ export function NavUser({
 }) {
     const { t } = useTranslation("common");
     const navigate = useNavigate();
+    const { isMobile } = useSidebar();
+    const { theme, toggleTheme } = useTheme();
     const queryClient = useQueryClient();
 
     const logout = () => {
@@ -62,7 +99,7 @@ export function NavUser({
                         </SidebarMenuButton>
                     </MenuTrigger>
                     <MenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                        className="w-(--reference-width) min-w-56 rounded-lg"
                     >
                         <MenuGroup>
                             <MenuGroupLabel className="p-0 font-normal">
@@ -88,6 +125,18 @@ export function NavUser({
                                 {t("userMenu.notifications")}
                             </MenuItem>
                         </MenuGroup>
+                        {/* In the header on wider screens. */}
+                        {isMobile ? (
+                            <>
+                                <MenuSeparator />
+                                <MenuItem value="theme" onClick={toggleTheme}>
+                                    {theme === "dark" ? <SunIcon /> : <MoonStarsIcon />}
+                                    {theme === "dark" ? t("theme.light") : t("theme.dark")}
+                                </MenuItem>
+                                <MenuSeparator />
+                                <LanguageAccordion />
+                            </>
+                        ) : null}
                         <MenuSeparator />
                         <MenuItem value="logout" onClick={logout}>
                             <SignOutIcon />

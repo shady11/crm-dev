@@ -111,9 +111,9 @@ export function ProjectsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">{t("tabs.heading")}</h2>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                     <Select
                         collection={statusCollection}
                         value={[statusFilter]}
@@ -122,7 +122,7 @@ export function ProjectsPage() {
                         }}
                     >
                         <SelectTrigger
-                            className="w-40"
+                            className="w-32 sm:w-40"
                             aria-label={t("tabs.statusFilterAriaLabel")}
                         >
                             <SelectValue placeholder={t("tabs.statusAll")} />
@@ -142,7 +142,7 @@ export function ProjectsPage() {
                 </div>
             </div>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
                 {projectsQuery.data?.items.map((project) => (
                     <ProjectCard
                         key={project.id}

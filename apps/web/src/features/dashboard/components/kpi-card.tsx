@@ -21,7 +21,7 @@ interface KpiCardProps {
 export function KpiCard({ icon: Icon, label, value, accent, subtext, to }: KpiCardProps) {
     const rows = `grid grid-rows-subgrid gap-y-0 ${subtext ? "row-span-3" : "row-span-2"}`;
     const card = (
-        <Card className={`${rows} border max-sm:[--space:--spacing(4)] ${to ? "transition-colors hover:bg-secondary/40" : ""}`}>
+        <Card className={`${rows} border ${to ? "transition-colors hover:bg-secondary/40" : ""}`}>
             <CardContent className={rows}>
                 <div className="flex items-center justify-between gap-3">
                     <p className="min-w-0 text-xs text-muted-foreground sm:text-sm">{label}</p>

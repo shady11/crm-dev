@@ -21,7 +21,7 @@ export function PeriodToggle({value, onChange}: {value: DashboardPeriod; onChang
             aria-label={t("period.label")}
         >
             {DASHBOARD_PERIODS.map((period) => (
-                <ToggleGroupItem key={period} value={period} className="px-3">{t(`period.${period}`)}</ToggleGroupItem>
+                <ToggleGroupItem key={period} value={period} className="grow px-3">{t(`period.${period}`)}</ToggleGroupItem>
             ))}
         </ToggleGroup>
     );

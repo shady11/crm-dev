@@ -61,7 +61,7 @@ export function AppLayout() {
 
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background md:rounded-2xl md:panel-surface">
                     <ScrollArea className="flex-1">
-                        <SkipNavContent className="flex-1 p-6 md:p-7">
+                        <SkipNavContent className="flex-1 p-4 sm:p-6 md:p-7">
                             <Outlet />
                         </SkipNavContent>
                     </ScrollArea>

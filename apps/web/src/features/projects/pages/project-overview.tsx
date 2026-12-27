@@ -79,7 +79,7 @@ export function ProjectOverview() {
                 <KpiCard icon={BuildingsIcon} accent={UNIT_STATUS_CLASSES[UnitStatus.SOLD]} label={t(UNIT_STATUS_LABEL_KEYS[UnitStatus.SOLD])} value={count(UnitStatus.SOLD)} />
             </div>
 
-            <div className="grid items-start gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
                 <Card className="gap-0 py-0">
                     <CardHeader className="border-b py-4">
                         <CardTitle className="text-sm font-semibold">{t("overview.details")}</CardTitle>
