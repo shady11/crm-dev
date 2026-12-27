@@ -54,14 +54,23 @@ export async function restoreDocument(id: string) {
     await api.post(`/documents/${id}/restore`);
 }
 
-export async function downloadDocument(doc: Document) {
-    const response = await api.get(`/documents/${doc.id}/download`, { responseType: "blob" });
-    const url = window.URL.createObjectURL(new Blob([response.data]));
+export async function getDocumentFile(id: string) {
+    const response = await api.get<Blob>(`/documents/${id}/download`, { responseType: "blob" });
+    return response.data;
+}
+
+/** Hands a file to the browser as a download. */
+export function saveFile(file: Blob, name: string) {
+    const url = window.URL.createObjectURL(file);
     const link = window.document.createElement("a");
     link.href = url;
-    link.download = doc.originalName;
+    link.download = name;
     window.document.body.appendChild(link);
     link.click();
     link.remove();
     window.URL.revokeObjectURL(url);
+}
+
+export async function downloadDocument(doc: Document) {
+    saveFile(await getDocumentFile(doc.id), doc.originalName);
 }
