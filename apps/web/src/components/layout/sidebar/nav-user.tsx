@@ -14,7 +14,7 @@ import {
     MenuSeparator,
     MenuTrigger
 } from "@/components/ui/menu.tsx";
-import {BellIcon, MoonStarsIcon, SealCheckIcon, SignOutIcon, SunIcon} from "@phosphor-icons/react";
+import {BellIcon, MoonStarsIcon, SealCheckIcon, SignOutIcon, SunIcon, TranslateIcon} from "@phosphor-icons/react";
 import {CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {disconnectNotificationsSocket} from "@/lib/socket.ts";
 import {useTranslation} from "react-i18next";
@@ -98,11 +98,14 @@ export function NavUser({
                                 <MenuSeparator />
                                 <MenuItem value="theme" onClick={toggleTheme}>
                                     {theme === "dark" ? <SunIcon /> : <MoonStarsIcon />}
-                                    {theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")}
+                                    {theme === "dark" ? t("theme.light") : t("theme.dark")}
                                 </MenuItem>
                                 <MenuSeparator />
                                 <MenuGroup>
-                                    <MenuGroupLabel>{t("language.switchLabel")}</MenuGroupLabel>
+                                    <MenuGroupLabel className="flex items-center gap-2">
+                                        <TranslateIcon className="size-4" />
+                                        {t("language.switchLabel")}
+                                    </MenuGroupLabel>
                                     <LanguageMenuItems />
                                 </MenuGroup>
                             </>
