@@ -24,6 +24,8 @@ export const DataList = (props: DataListProps) => {
         // Horizontal: one shared label column sized to the longest label, so
         // every row's value starts at the same x (items join it via subgrid).
         "data-[orientation=horizontal]:grid data-[orientation=horizontal]:grid-cols-[auto_minmax(0,1fr)] data-[orientation=horizontal]:gap-x-0",
+        // On phones long labels wrap, which leaves the values enough room.
+        "max-sm:data-[orientation=horizontal]:grid-cols-[fit-content(40%)_minmax(0,1fr)]",
         "text-sm",
         className
       )}
@@ -61,7 +63,7 @@ export const DataListItemLabel = (
   return (
     <ark.dt
       className={cn(
-        "min-w-24 shrink-0",
+        "shrink-0 sm:min-w-24",
         "font-medium text-muted-foreground",
         "group-data-[orientation=vertical]/data-list:min-w-0",
         className
@@ -79,7 +81,7 @@ export const DataListItemValue = (
 
   return (
     <ark.dd
-      className={cn("flex-1", "text-foreground", className)}
+      className={cn("min-w-0 flex-1 wrap-break-word", "text-foreground", className)}
       data-slot="data-list-item-value"
       {...rest}
     />
