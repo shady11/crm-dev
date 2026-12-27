@@ -28,7 +28,7 @@ const inpuGroupVariants = tv({
   ],
   variants: {
     size: {
-      sm: ["h-7"],
+      sm: ["h-8 sm:h-7"],
       md: ["h-8"],
       lg: ["h-9"],
     },

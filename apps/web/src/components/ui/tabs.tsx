@@ -25,6 +25,9 @@ export const Tabs = (props: React.ComponentProps<typeof ArkTabs.Root>) => {
   );
 };
 
+// On phones the whole track is as tall as a button or an input.
+const phoneHeight = "max-sm:data-[orientation=horizontal]:h-8";
+
 const tabsListVariants = tv({
   slots: {
     base: [
@@ -44,7 +47,7 @@ const tabsListVariants = tv({
   variants: {
     variant: {
       default: {
-        base: ["seg-surface rounded-[6px] p-[3px]"],
+        base: ["seg-surface rounded-[6px] p-[3px]", phoneHeight],
         indicator: ["-z-1 bottom-[3px] rounded-[5px] seg-thumb"],
       },
       // Page-level tabs, as in the reference design: the segmented
@@ -52,7 +55,8 @@ const tabsListVariants = tv({
       page: {
         base: [
           "seg-surface rounded-[8px] p-[4px] gap-x-1",
-          "*:data-[slot=tabs-trigger]:h-9 *:data-[slot=tabs-trigger]:px-4",
+          "sm:*:data-[slot=tabs-trigger]:h-9 *:data-[slot=tabs-trigger]:px-4",
+          phoneHeight,
         ],
         indicator: ["-z-1 bottom-[4px] rounded-[6px] seg-thumb"],
       },
@@ -110,7 +114,7 @@ export const TabsTrigger = (
     <ArkTabs.Trigger
       className={cn(
         "relative",
-        "h-9 sm:h-8",
+        "h-9 sm:h-8 max-sm:data-[orientation=horizontal]:h-full",
         "flex shrink-0 grow items-center justify-center gap-1.5",
         "px-[calc(--spacing(2.5)-1px)]",
         "whitespace-nowrap font-medium text-sm",

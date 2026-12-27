@@ -72,7 +72,7 @@ export const NumberInputDecrement = (
       asChild
       className={cn(
         "relative",
-        "h-8 in-data-[size=lg]:h-9 in-data-[size=sm]:h-7",
+        "h-8 in-data-[size=lg]:h-9 sm:in-data-[size=sm]:h-7",
         "flex shrink-0",
         "text-foreground",
         "rounded-none rounded-s-[calc(var(--radius-lg)+1px)]",
@@ -100,7 +100,7 @@ export const NumberInputIncrement = (
       asChild
       className={cn(
         "relative",
-        "h-8 in-data-[size=lg]:h-9 in-data-[size=sm]:h-7",
+        "h-8 in-data-[size=lg]:h-9 sm:in-data-[size=sm]:h-7",
         "flex shrink-0",
         "text-foreground",
         "rounded-none rounded-e-[calc(var(--radius-lg)+1px)]",
@@ -126,7 +126,7 @@ export const NumberInputInput = (props: React.ComponentProps<typeof Input>) => {
       <Input
         className={cn(
           "grow",
-          "h-8 in-data-[size=lg]:h-9 in-data-[size=sm]:h-7",
+          "h-8 in-data-[size=lg]:h-9 sm:in-data-[size=sm]:h-7",
           "tabular-nums",
           "border-0 shadow-none ring-0",
           "focus-visible:ring-0 aria-invalid:ring-0 data-invalid:ring-0",

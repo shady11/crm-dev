@@ -422,6 +422,11 @@
     background-color: var(--field-bg);
     border-color: transparent;
     box-shadow: var(--field-shadow);
+    /* The visible outline is the inset shadow, which starts inside the border.
+       Without the border it is as tall as a filled button beside it. */
+    @media (width < 40rem) {
+        border-width: 0 !important;
+    }
 }
 @utility field-focus {
     box-shadow: var(--field-focus);

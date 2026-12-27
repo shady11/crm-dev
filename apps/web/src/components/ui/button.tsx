@@ -74,7 +74,7 @@ export const buttonVariants = tv({
         "[&_svg:not([class*='size-'])]:size-2.5",
       ],
       sm: [
-        "h-7",
+        "h-8 sm:h-7",
         "px-2.5",
         "gap-1.5",
         "[&_svg:not([class*='size-'])]:size-3.5",

@@ -32,7 +32,7 @@ export function ProjectTabs() {
         // active tab on a white pill. Too wide for a phone in some languages,
         // so it scrolls sideways there, in ScrollArea like the chessboard.
         <ScrollArea className="max-w-full">
-            <nav ref={navRef} className="seg-surface inline-flex gap-1 rounded-[8px] p-[4px]">
+            <nav ref={navRef} className="seg-surface inline-flex gap-1 rounded-[8px] p-[4px] max-sm:h-8">
                 {tabs.map((tab) => (
                     <NavLink
                         key={tab.to}
@@ -41,7 +41,7 @@ export function ProjectTabs() {
                         end={tab.to !== "chessboard"}
                         className={({ isActive }) =>
                             cn(
-                                "inline-flex h-9 shrink-0 items-center rounded-[6px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors sm:px-4",
+                                "inline-flex h-full shrink-0 items-center rounded-[6px] px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors sm:h-9 sm:px-4",
                                 "hover:text-foreground",
                                 isActive && "seg-thumb text-foreground"
                             )
