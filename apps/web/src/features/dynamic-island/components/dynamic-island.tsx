@@ -103,6 +103,7 @@ export function DynamicIsland() {
     const items = islandItems(data, ownId).filter((item) => canAccess(user, item.feature));
     const matters = items.filter((item) => item.key !== "tasks");
     const top = items[0];
+    const tasks = items.find((item) => item.key === "tasks");
     const TopIcon = top ? VISUALS[top.key].icon : CheckCircleIcon;
     const showTasks = canAccess(user, "tasks");
     // Whose task it is, for whoever the API sends the whole team's.
@@ -147,7 +148,7 @@ export function DynamicIsland() {
                     ? "w-[min(40rem,calc(100cqw-2rem))]"
                     // On a phone the closed pill sits beside the buttons, not
                     // in the middle, where the first button already is.
-                    : "w-[3.9rem] max-md:translate-x-[calc(50vw-6.45rem)] xl:w-[22rem]",
+                    : "w-[8.4rem] translate-x-[calc(50vw-8.7rem)] md:w-[3.9rem] md:translate-x-0 xl:w-[22rem]",
             )}
         >
             <div className="flex h-[2.4rem] items-center">
@@ -166,7 +167,7 @@ export function DynamicIsland() {
                     }}
                     className={cn(
                         "flex h-full min-w-0 flex-1 items-center gap-2 text-sm font-medium outline-none focus-visible:bg-white/10",
-                        open ? "px-4" : "justify-center px-2 xl:justify-start xl:px-4",
+                        open ? "px-4" : "justify-center px-3 md:px-2 xl:justify-start xl:px-4",
                     )}
                 >
                     {open ? (
@@ -191,6 +192,13 @@ export function DynamicIsland() {
                                 <TopIcon size={14} className="xl:hidden" />
                             </span>
                             {top ? <span className="tabular-nums xl:hidden">{top.count}</span> : null}
+                            {/* A phone always shows the tasks too, not only what comes first. */}
+                            {tasks && top !== tasks ? (
+                                <span className="ms-1 flex shrink-0 items-center gap-1 tabular-nums md:hidden">
+                                    <ListChecksIcon size={16} className="text-white/65" />
+                                    {tasks.count}
+                                </span>
+                            ) : null}
                             <span className="hidden min-w-0 flex-1 items-center gap-3 xl:flex">
                                 <span className="min-w-0 flex-1 truncate text-left">{t(top ? "island.today" : "island.allClear")}</span>
                                 {pillItems(items).map((item) => {
@@ -305,5 +313,5 @@ export function DynamicIsland() {
 
 /** The room the header leaves for the closed pill. */
 export function DynamicIslandSpace() {
-    return <div aria-hidden className="w-[3.9rem] shrink-0 xl:w-[22rem]" />;
+    return <div aria-hidden className="w-[8.4rem] shrink-0 md:w-[3.9rem] xl:w-[22rem]" />;
 }
