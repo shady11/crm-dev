@@ -213,7 +213,7 @@ export function PaymentsPage() {
             {totals && (
                 <>
                     {/* The same number cards as Home and Deals: label, big figure, tile. */}
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <KpiCard icon={HandCoinsIcon} accent="bg-emerald-500" label={t("page.totals.received")} value={formatCurrency(totals.received)} />
                         <KpiCard icon={ArrowUUpLeftIcon} accent="bg-rose-400" label={t("page.totals.refunded")} value={formatCurrency(totals.refunded)} />
                         <KpiCard icon={WalletIcon} accent="bg-blue-500" label={t("page.totals.net")} value={formatCurrency(totals.net)} />

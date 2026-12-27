@@ -169,7 +169,7 @@ export const DrawerPositioner = (props: DrawerPositionerProps) => {
 // ::after bleed — https://ark-ui.com/docs/components/drawer#preventing-overdrag-gaps
 const drawerContentVariants = tv({
   base: [
-    "[--space:--spacing(6)]",
+    "[--space:--spacing(4)] sm:[--space:--spacing(6)]",
     "[--stack-peek:1.25rem]",
     "[--stack-scale:calc(1-(var(--nested-drawers,0)*var(--stack-step)))] [--stack-step:0.05]",
     "[--stack-height:calc(var(--drawer-frontmost-height,var(--drawer-height,0px))+var(--stack-peek))]",

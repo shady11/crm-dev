@@ -31,7 +31,7 @@ export const Pagination = (props: PaginationProps) => {
       className={cn(
         "mx-auto",
         "w-full",
-        "flex justify-center gap-1",
+        "flex flex-wrap justify-center sm:gap-1",
         className
       )}
       data-slot="pagination"
@@ -46,9 +46,10 @@ export const PaginationPrevious = (
   const { t } = useTranslation("common");
   return (
     <ArkPagination.PrevTrigger asChild data-slot="pagination-previous" {...props}>
-      <Button variant="ghost">
+      <Button variant="ghost" className="max-sm:h-7 max-sm:px-1.5">
         <CaretLeftIcon />
-        {t("ui.previous")}
+        {/* On a phone the arrows alone, so the pages fit in one row. */}
+        <span className="hidden sm:inline">{t("ui.previous")}</span>
       </Button>
     </ArkPagination.PrevTrigger>
   );
@@ -60,8 +61,8 @@ export const PaginationNext = (
   const { t } = useTranslation("common");
   return (
     <ArkPagination.NextTrigger asChild data-slot="pagination-next" {...props}>
-      <Button variant="ghost">
-        {t("ui.next")}
+      <Button variant="ghost" className="max-sm:h-7 max-sm:px-1.5">
+        <span className="hidden sm:inline">{t("ui.next")}</span>
         <CaretRightIcon />
       </Button>
     </ArkPagination.NextTrigger>
@@ -78,6 +79,7 @@ export const PaginationItem = (
       <Button
         className={cn(
           "tabular-nums",
+          "max-sm:size-7",
           "data-selected:not-[hover]:bg-transparent dark:data-selected:not-[hover]:bg-input/30",
           "data-selected:not-[hover]:text-foreground",
           "data-selected:not-[hover]:border-input",
@@ -157,7 +159,7 @@ export const PaginationEllipsis = (
   return (
     <ArkPagination.Ellipsis
       className={cn(
-        "h-8 w-12",
+        "h-8 w-6 sm:w-12",
         "flex items-end justify-center",
         "text-muted-foreground",
         "pointer-events-none select-none",

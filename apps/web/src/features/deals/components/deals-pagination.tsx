@@ -27,7 +27,7 @@ export function DealsPagination({ page, limit, total, onPageChange, onLimitChang
     }
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+        <div className="flex flex-col items-center justify-between gap-3 text-sm sm:flex-row">
             <div className="flex items-center gap-2">
                 <span className="text-muted-foreground">{t("pagination.rowsPerPage")}</span>
                 <Select
@@ -49,7 +49,7 @@ export function DealsPagination({ page, limit, total, onPageChange, onLimitChang
             </div>
 
             <Pagination
-                className="flex-1 justify-end"
+                className="sm:flex-1 sm:justify-end"
                 count={total}
                 pageSize={limit}
                 page={page}

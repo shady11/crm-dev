@@ -147,7 +147,7 @@ export function DynamicIsland() {
                     ? "w-[min(40rem,calc(100cqw-2rem))]"
                     // On a phone the closed pill sits beside the buttons, not
                     // in the middle, where the first button already is.
-                    : "w-[3.9rem] max-md:translate-x-[calc(50vw-12.95rem)] xl:w-[22rem]",
+                    : "w-[3.9rem] max-md:translate-x-[calc(50vw-6.45rem)] xl:w-[22rem]",
             )}
         >
             <div className="flex h-[2.4rem] items-center">

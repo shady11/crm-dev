@@ -83,7 +83,7 @@ export const SheetPositioner = (props: SheetPositionerProps) => {
 
 const sheetContentVariants = tv({
   base: [
-    "[--space:--spacing(6)]",
+    "[--space:--spacing(4)] sm:[--space:--spacing(6)]",
     "relative",
     "max-h-full min-h-0 w-full min-w-0",
     "flex flex-col",
