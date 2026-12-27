@@ -126,6 +126,7 @@
     "exiting": "Exiting...",
     "exitError": "Could not exit. Try again.",
     "ended": "The \"view as\" session ended. You are back in your own account.",
+    "minutesShort": "{{count}} min",
     "minutesLeft_one": "Ends in {{count}} minute",
     "minutesLeft_few": "Ends in {{count}} minutes",
     "minutesLeft_many": "Ends in {{count}} minutes",
