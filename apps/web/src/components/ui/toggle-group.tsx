@@ -93,9 +93,14 @@ export const ToggleGroupItem = (props: ToggleGroupItemProps) => {
           "data-[orientation=vertical]:data-[spacing=0]:first:rounded-t-lg",
           "data-[orientation=horizontal]:data-[spacing=0]:last:rounded-r-lg",
           "data-[orientation=vertical]:data-[spacing=0]:last:rounded-b-lg",
-          "data-[orientation=horizontal]:data-[spacing=0]:data-[variant=outline]:border-l-0",
-          "data-[orientation=vertical]:data-[spacing=0]:data-[variant=outline]:border-t-0",
-          "data-[orientation=horizontal]:data-[spacing=0]:data-[variant=outline]:first:border-l",
+          // The outline is an inset shadow (field-surface), not the border, so
+          // joined items share one line by overlapping it. The selected item
+          // sits on top to show its own colour on every side.
+          "data-[spacing=0]:data-[variant=outline]:border-0",
+          "data-[orientation=horizontal]:data-[spacing=0]:data-[variant=outline]:not-first:-ml-px",
+          "data-[orientation=vertical]:data-[spacing=0]:data-[variant=outline]:not-first:-mt-px",
+          "data-[spacing=0]:data-[variant=outline]:data-[state=on]:z-1",
+          "data-[spacing=0]:data-[variant=outline]:data-[state=on]:not-focus-visible:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--primary)_45%,var(--background))]",
           className
         )}
         data-spacing={spacing}

@@ -8,7 +8,6 @@
     "heading": "Companies",
     "description": "Companies on this installation. Each has its own users, projects and deals.",
     "newCompany": "New company",
-    "manageSettingOptions": "Currency, locale & timezone",
     "searchPlaceholder": "Search companies",
     "table": {
       "headers": {

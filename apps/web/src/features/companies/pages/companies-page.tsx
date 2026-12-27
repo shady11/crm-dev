@@ -3,7 +3,7 @@ import {Link} from "react-router-dom";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
 import {BuildingsIcon, MagnifyingGlassIcon, PauseCircleIcon, PencilSimpleIcon, PlayCircleIcon, TrashIcon} from "@phosphor-icons/react";
-import {ArrowCounterClockwiseIcon, DotsThreeVerticalIcon, PlusIcon, SlidersHorizontalIcon} from "@/components/ui/line-icons.tsx";
+import {ArrowCounterClockwiseIcon, DotsThreeVerticalIcon, PlusIcon} from "@/components/ui/line-icons.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Menu, MenuContent, MenuItem, MenuTrigger} from "@/components/ui/menu.tsx";
@@ -194,18 +194,10 @@ export function CompaniesPage() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl font-bold tracking-tight">{t("page.heading")}</h2>
-                <div className="flex flex-wrap gap-2">
-                    <Button variant="secondary" asChild>
-                        <Link to="/setting-options">
-                            <SlidersHorizontalIcon className="size-4" />
-                            {t("page.manageSettingOptions")}
-                        </Link>
-                    </Button>
-                    <Button onClick={() => setFormOpen(true)}>
-                        <PlusIcon className="size-4" />
-                        {t("page.newCompany")}
-                    </Button>
-                </div>
+                <Button onClick={() => setFormOpen(true)}>
+                    <PlusIcon className="size-4" />
+                    {t("page.newCompany")}
+                </Button>
             </div>
 
             {created ? (

@@ -8,7 +8,6 @@
     "heading": "Компании",
     "description": "Компании на этой инсталляции. У каждой свои пользователи, проекты и сделки.",
     "newCompany": "Новая компания",
-    "manageSettingOptions": "Валюта, локаль и часовой пояс",
     "searchPlaceholder": "Поиск компаний",
     "table": {
       "headers": {
