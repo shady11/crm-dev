@@ -196,7 +196,7 @@ export function ClientDetailsPage() {
                                         <DataListItemLabel>{t("detail.email")}</DataListItemLabel>
                                         <DataListItemValue>
                                             <a href={`mailto:${client.email}`} className="flex items-center gap-1.5 hover:text-foreground">
-                                                <EnvelopeIcon size={14} />{client.email}
+                                                <EnvelopeIcon size={14} className="shrink-0" /><span className="min-w-0 break-words">{client.email}</span>
                                             </a>
                                         </DataListItemValue>
                                     </DataListItem>

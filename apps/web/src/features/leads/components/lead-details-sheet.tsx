@@ -1,3 +1,4 @@
+import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {GridFourIcon, PencilSimpleIcon, TrashIcon, UserPlusIcon} from "@phosphor-icons/react";
 import {ArrowsLeftRightIcon, DotsThreeVerticalIcon, RepeatIcon} from "@/components/ui/line-icons.tsx";
 import {Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger} from "@/components/ui/menu.tsx";
@@ -62,14 +63,17 @@ export function LeadDetailsSheet({
                 <SheetBody scrollFade>
                     <div className="py-4">
                         <Tabs defaultValue="overview" className="gap-6">
-                            <TabsList>
-                                <TabsTrigger value="overview">{t("detailsSheet.overviewTab")}</TabsTrigger>
-                                <TabsTrigger value="activity">{t("detailsSheet.activityTab")}</TabsTrigger>
-                                {lead.instagramConversationId && (
-                                    <TabsTrigger value="instagram">{t("detailsSheet.instagramTab")}</TabsTrigger>
-                                )}
-                                <TabsTrigger value="client">{t("detailsSheet.clientTab")}</TabsTrigger>
-                            </TabsList>
+                            {/* Scrolls sideways where the tabs don't fit (a phone, with the Instagram tab). */}
+                            <ScrollArea className="max-w-full">
+                                <TabsList>
+                                    <TabsTrigger value="overview">{t("detailsSheet.overviewTab")}</TabsTrigger>
+                                    <TabsTrigger value="activity">{t("detailsSheet.activityTab")}</TabsTrigger>
+                                    {lead.instagramConversationId && (
+                                        <TabsTrigger value="instagram">{t("detailsSheet.instagramTab")}</TabsTrigger>
+                                    )}
+                                    <TabsTrigger value="client">{t("detailsSheet.clientTab")}</TabsTrigger>
+                                </TabsList>
+                            </ScrollArea>
 
                             <TabsContent value="overview">
                                 <LeadOverview lead={lead} />
