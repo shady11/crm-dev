@@ -174,7 +174,8 @@ export function DashboardPage() {
                 <GettingStartedCard companyId={user.companyId} />
             ) : null}
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            {/* grid-cols-1 lets the chart shrink: an implicit column would stay as wide as the chart. */}
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <div className="lg:col-span-2">
                     <SalesTrendChart data={revenueTrend.data ?? []} />
                 </div>
