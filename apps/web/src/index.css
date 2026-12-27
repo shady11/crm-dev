@@ -146,6 +146,8 @@
     --shadow-xl: var(--shadow-xl);
     --shadow-2xl: var(--shadow-2xl);
     --shadow-custom: var(--shadow-custom);
+    --animate-drawer-slide-in-bottom: drawer-slide-in-bottom 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+    --animate-drawer-slide-out-bottom: drawer-slide-out-bottom 0.25s ease-in forwards;
     --animate-slide-up: slideUp 0.2s ease-out;
     --animate-slide-down: slideDown 0.2s ease-out;
     --animate-expand: expand 0.2s ease-out;
@@ -162,6 +164,18 @@
     --color-info-foreground: var(--info-foreground);
     --color-info: var(--info);
     --color-destructive-foreground: var(--destructive-foreground);
+  /* The missing end is the drawer's own transform, so a swipe continues from
+     where the finger left it. */
+  @keyframes drawer-slide-in-bottom {
+    from {
+      transform: translate3d(0, 100%, 0);
+    }
+  }
+  @keyframes drawer-slide-out-bottom {
+    to {
+      transform: translate3d(0, 100%, 0);
+    }
+  }
   @keyframes slideUp {
   from {
     height: var(--height);

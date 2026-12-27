@@ -78,10 +78,11 @@ export function LeadActivityTab({lead}: LeadActivityTabProps) {
         ],
     });
 
+    // On phones a swipe that starts on the form must not close the sheet and lose the note.
     return (
         <div className="space-y-4">
             {canLog ? (
-            <div className="rounded-lg border border-secondary p-3 space-y-3">
+            <div data-no-drag className="rounded-lg border border-secondary p-3 space-y-3">
                 <Select
                     collection={typeCollection}
                     value={[type]}

@@ -13,6 +13,7 @@ import { tv, type VariantProps } from "tailwind-variants";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useTranslation } from "react-i18next";
 
 export const useDrawer = useDrawerContext;
 
@@ -264,6 +265,7 @@ interface DrawerContentProps
 }
 
 export const DrawerContent = (props: DrawerContentProps) => {
+  const { t } = useTranslation("common");
   const {
     variant = "default",
     showBar,
@@ -302,7 +304,7 @@ export const DrawerContent = (props: DrawerContentProps) => {
                 {!!showCloseButton && (
                   <DrawerClose asChild>
                     <Button
-                      aria-label="Close"
+                      aria-label={t("actions.close")}
                       className="absolute inset-e-4 top-4 opacity-64 hover:opacity-100 group-data-[swipe-direction=up]/drawer:top-[calc(1rem+env(safe-area-inset-top,0))]"
                       size="icon-sm"
                       variant="ghost"
@@ -442,7 +444,21 @@ export const DrawerBody = (props: DrawerBodyProps) => {
   const { scrollFade = false, className, ...rest } = props;
 
   return (
-    <ScrollArea className="min-h-0 flex-1 touch-pan-y" scrollFade={scrollFade}>
+    <ScrollArea
+      className="min-h-0 flex-1 touch-pan-y"
+      // A gesture that starts in scrolled content only scrolls. Otherwise one
+      // long swipe back to the top would also drag the drawer closed.
+      onPointerDownCapture={(event) => {
+        const viewport = event.currentTarget.querySelector(
+          "[data-slot=scroll-area-viewport]"
+        );
+        event.currentTarget.toggleAttribute(
+          "data-no-drag",
+          !!viewport && viewport.scrollTop > 0
+        );
+      }}
+      scrollFade={scrollFade}
+    >
       <ark.div
         className={cn(
           "p-(--space) text-center",

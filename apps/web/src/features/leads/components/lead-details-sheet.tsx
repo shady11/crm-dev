@@ -3,7 +3,7 @@ import {GridFourIcon, PencilSimpleIcon, TrashIcon, UserPlusIcon} from "@phosphor
 import {ArrowsLeftRightIcon, DotsThreeVerticalIcon, RepeatIcon} from "@/components/ui/line-icons.tsx";
 import {Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger} from "@/components/ui/menu.tsx";
 import {Button} from "@/components/ui/button.tsx";
-import {Sheet, SheetBody, SheetContent, SheetFooter, SheetHeader, SheetTitle} from "@/components/ui/sheet.tsx";
+import {DetailsPanel} from "@/components/shared/details-panel.tsx";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs.tsx";
 import type {Lead} from "@/features/leads/api/leads.api.ts";
 import {LeadOverview} from "@/features/leads/components/lead-overview.tsx";
@@ -54,49 +54,12 @@ export function LeadDetailsSheet({
     }
 
     return (
-        <Sheet open={open} onOpenChange={({ open: isOpen }) => onOpenChange(isOpen)}>
-            <SheetContent className="sm:max-w-lg" variant="inset">
-                <SheetHeader>
-                    <SheetTitle>{lead.fullName}</SheetTitle>
-                </SheetHeader>
-
-                <SheetBody scrollFade>
-                    <div className="py-4">
-                        <Tabs defaultValue="overview" className="gap-6">
-                            {/* Scrolls sideways where the tabs don't fit (a phone, with the Instagram tab). */}
-                            <ScrollArea className="max-w-full">
-                                <TabsList>
-                                    <TabsTrigger value="overview">{t("detailsSheet.overviewTab")}</TabsTrigger>
-                                    <TabsTrigger value="activity">{t("detailsSheet.activityTab")}</TabsTrigger>
-                                    {lead.instagramConversationId && (
-                                        <TabsTrigger value="instagram">{t("detailsSheet.instagramTab")}</TabsTrigger>
-                                    )}
-                                    <TabsTrigger value="client">{t("detailsSheet.clientTab")}</TabsTrigger>
-                                </TabsList>
-                            </ScrollArea>
-
-                            <TabsContent value="overview">
-                                <LeadOverview lead={lead} />
-                            </TabsContent>
-
-                            <TabsContent value="activity">
-                                <LeadActivityTab lead={lead} />
-                            </TabsContent>
-
-                            {lead.instagramConversationId && (
-                                <TabsContent value="instagram">
-                                    <InstagramChat conversationId={lead.instagramConversationId} />
-                                </TabsContent>
-                            )}
-
-                            <TabsContent value="client">
-                                <LeadClientTab lead={lead} onConvert={canEdit ? onRequestConvert : undefined} />
-                            </TabsContent>
-                        </Tabs>
-                    </div>
-                </SheetBody>
-
-                <SheetFooter className="flex-row justify-between sm:justify-between">
+        <DetailsPanel
+            open={open}
+            onOpenChange={onOpenChange}
+            title={lead.fullName}
+            footer={
+                <>
                     {/* Secondary actions tucked behind "⋯"; the main action stands apart. */}
                     {hasMenu ? (
                     <Menu positioning={{placement: "top-start"}}>
@@ -148,8 +111,40 @@ export function LeadDetailsSheet({
                             {t("reserveUnit")}
                         </Button>
                     )}
-                </SheetFooter>
-            </SheetContent>
-        </Sheet>
+                </>
+            }
+        >
+            <Tabs defaultValue="overview" className="gap-6">
+                {/* Scrolls sideways where the tabs don't fit (a phone, with the Instagram tab). */}
+                <ScrollArea className="max-w-full">
+                    <TabsList>
+                        <TabsTrigger value="overview">{t("detailsSheet.overviewTab")}</TabsTrigger>
+                        <TabsTrigger value="activity">{t("detailsSheet.activityTab")}</TabsTrigger>
+                        {lead.instagramConversationId && (
+                            <TabsTrigger value="instagram">{t("detailsSheet.instagramTab")}</TabsTrigger>
+                        )}
+                        <TabsTrigger value="client">{t("detailsSheet.clientTab")}</TabsTrigger>
+                    </TabsList>
+                </ScrollArea>
+
+                <TabsContent value="overview">
+                    <LeadOverview lead={lead} />
+                </TabsContent>
+
+                <TabsContent value="activity">
+                    <LeadActivityTab lead={lead} />
+                </TabsContent>
+
+                {lead.instagramConversationId && (
+                    <TabsContent value="instagram" data-no-drag>
+                        <InstagramChat conversationId={lead.instagramConversationId} />
+                    </TabsContent>
+                )}
+
+                <TabsContent value="client">
+                    <LeadClientTab lead={lead} onConvert={canEdit ? onRequestConvert : undefined} />
+                </TabsContent>
+            </Tabs>
+        </DetailsPanel>
     );
 }
