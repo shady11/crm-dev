@@ -3,6 +3,8 @@ import {createListCollection} from "@ark-ui/react";
 import {SignatureIcon, UserPlusIcon} from "@phosphor-icons/react";
 import {CurrencyDollarIcon, TrendUpIcon} from "@/components/ui/line-icons.tsx";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select.tsx";
+import {FilterPopover} from "@/components/shared/filter-popover.tsx";
+import {useIsMobile} from "@/hooks/use-is-mobile";
 import {KpiCard} from "@/features/dashboard/components/kpi-card.tsx";
 import {PeriodDelta} from "@/features/dashboard/components/period-delta.tsx";
 import {PeriodToggle} from "@/features/dashboard/components/period-toggle.tsx";
@@ -49,6 +51,7 @@ export function DashboardPage() {
     const [projectId, setProjectId] = useState<string | undefined>();
     const [branchId, setBranchId] = useState<string | "all">("all");
     const [funnelManagerId, setFunnelManagerId] = useState<string | undefined>();
+    const isMobile = useIsMobile();
     const { formatCurrency, formatNumber } = useCompanyFormatters();
     const projects = useProjectsFilter();
     const selectedBranchId = branchId === "all" ? undefined : branchId;
@@ -92,27 +95,40 @@ export function DashboardPage() {
     const delta = (key: "contractsSigned" | "salesVolume" | "cashCollected" | "newLeads") =>
         summary ? <PeriodDelta current={summary.current[key]} previous={summary.previous[key]} /> : undefined;
 
+    const activeFilterCount = [period !== "month", branchId !== "all", !!projectId].filter(Boolean).length;
+    const resetFilters = () => {
+        setPeriod("month");
+        setBranchId("all");
+        setProjectId(undefined);
+    };
+    const filters = (
+        <>
+            <PeriodToggle value={period} onChange={setPeriod} />
+            <BranchFilterSelect value={branchId} onChange={setBranchId} />
+            <Select
+                collection={projectCollection}
+                value={[projectId ?? "all"]}
+                onValueChange={({ value }) => setProjectId(value[0] === "all" ? undefined : value[0])}
+            >
+                <SelectTrigger className="w-56"><SelectValue placeholder={t("allProjects")} /></SelectTrigger>
+                <SelectContent>
+                    {projectCollection.items.map((item) => <SelectItem key={item.value} item={item}>{item.label}</SelectItem>)}
+                </SelectContent>
+            </Select>
+        </>
+    );
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-2xl font-bold tracking-tight">{t("title")}</h2>
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <PeriodToggle value={period} onChange={setPeriod} />
-
-                    <BranchFilterSelect value={branchId} onChange={setBranchId} />
-
-                    <Select
-                        collection={projectCollection}
-                        value={[projectId ?? "all"]}
-                        onValueChange={({ value }) => setProjectId(value[0] === "all" ? undefined : value[0])}
-                    >
-                        <SelectTrigger className="w-56"><SelectValue placeholder={t("allProjects")} /></SelectTrigger>
-                        <SelectContent>
-                            {projectCollection.items.map((item) => <SelectItem key={item.value} item={item}>{item.label}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                </div>
+                {/* On a phone the title and one button share a row. */}
+                {isMobile ? (
+                    <FilterPopover activeCount={activeFilterCount} onReset={resetFilters}>{filters}</FilterPopover>
+                ) : (
+                    <div className="flex flex-wrap items-center gap-2">{filters}</div>
+                )}
             </div>
 
             {/* A manager starts from their own day. */}
