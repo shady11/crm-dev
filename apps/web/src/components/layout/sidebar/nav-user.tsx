@@ -66,7 +66,7 @@ export function NavUser({
                         </SidebarMenuButton>
                     </MenuTrigger>
                     <MenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                        className="w-(--reference-width) min-w-56 rounded-lg"
                     >
                         <MenuGroup>
                             <MenuGroupLabel className="p-0 font-normal">
@@ -102,7 +102,7 @@ export function NavUser({
                                 </MenuItem>
                                 <MenuSeparator />
                                 <MenuGroup>
-                                    <MenuGroupLabel className="flex items-center gap-2">
+                                    <MenuGroupLabel className="flex items-center gap-2 font-normal text-popover-foreground">
                                         <TranslateIcon className="size-4" />
                                         {t("language.switchLabel")}
                                     </MenuGroupLabel>
