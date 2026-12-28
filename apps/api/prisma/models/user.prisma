@@ -69,7 +69,8 @@ model User {
 
   instagramAccountsManaged InstagramAccount[]
 
-  notifications Notification[]
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
 
   auditLogs AuditLog[] @relation("AuditLogActor")
 

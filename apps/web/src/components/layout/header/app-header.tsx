@@ -113,8 +113,9 @@ export function AppHeader({showIsland}: {showIsland: boolean}) {
                 below, so repeating it here would only crowd the buttons. */}
             <div className="flex min-w-0 flex-1 items-center gap-2">
 
-                <SidebarTrigger aria-label={t("nav.toggleSidebar")} />
-                <Separator orientation='vertical' className='hidden h-4! data-vertical:self-center sm:block' />
+                {/* On a phone the menu opens from the bottom bar. */}
+                <SidebarTrigger aria-label={t("nav.toggleSidebar")} className="hidden md:inline-flex" />
+                <Separator orientation='vertical' className='hidden h-4! data-vertical:self-center md:block' />
 
                 {breadcrumbs.map((crumb, index) => {
                     const isLast = index === breadcrumbs.length - 1;

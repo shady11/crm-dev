@@ -86,7 +86,9 @@
     "myTeam": "Менин командам",
     "payments": "Төлөмдөр",
     "priceChanges": "Баа өзгөрүүлөрү",
-    "documentTemplates": "Документ шаблондору"
+    "documentTemplates": "Документ шаблондору",
+    "menu": "Меню",
+    "quickNavigation": "Тез навигация"
   },
   "navGroup": {
     "sales": "Сатуулар",

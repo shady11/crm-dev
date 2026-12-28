@@ -68,6 +68,15 @@ On a server with a public address, `sudo ./deploy/setup.sh [domain]` does all of
 this, including HTTPS and daily backups. For a free server, see
 [docs/oracle-cloud-setup.md](docs/oracle-cloud-setup.md).
 
+### Installing it on a phone
+
+Over HTTPS the CRM can be installed like an app (Profile > App explains how on
+each device) and sends the bell's notifications while it is closed. There is
+nothing to configure: the server makes its own Web Push keys on first use and
+keeps them in the database. It has to reach Apple's and Google's push servers
+(`*.push.apple.com`, `fcm.googleapis.com`). The dev server has no service
+worker, so notifications can only be tried on a production build.
+
 To turn Instagram Direct messages into leads, see
 [docs/instagram-setup.md](docs/instagram-setup.md).
 

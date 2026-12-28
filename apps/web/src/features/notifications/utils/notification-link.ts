@@ -1,7 +1,9 @@
 import {paths} from "@/routes/paths.ts";
 import type {Notification} from "@/features/notifications/api/notifications.api.ts";
 
-export function getNotificationLink(notification: Notification): string | null {
+export function getNotificationLink(
+    notification: Pick<Notification, "entityType" | "entityId" | "companyId">,
+): string | null {
     if (!notification.entityType || !notification.entityId) return null;
 
     switch (notification.entityType) {

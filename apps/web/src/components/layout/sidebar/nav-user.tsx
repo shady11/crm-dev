@@ -19,6 +19,7 @@ import {BellIcon, MoonStarsIcon, SealCheckIcon, SignOutIcon, SunIcon, TranslateI
 import {CaretDownIcon, CaretUpDownIcon} from "@/components/ui/line-icons.tsx";
 import {Collapsible, CollapsibleContent} from "@/components/ui/collapsible.tsx";
 import {disconnectNotificationsSocket} from "@/lib/socket.ts";
+import {forgetDevice} from "@/features/mobile-app/utils/push.ts";
 import {useTranslation} from "react-i18next";
 import {LanguageMenuItems} from "@/components/layout/header/language-dropdown.tsx";
 import {useTheme} from "@/hooks/use-theme.ts";
@@ -73,6 +74,7 @@ export function NavUser({
 
     const logout = () => {
         disconnectNotificationsSocket();
+        void forgetDevice();
         authStorage.clear();
         queryClient.clear();
         navigate("/login");
@@ -120,7 +122,7 @@ export function NavUser({
                                 <SealCheckIcon />
                                 {t("userMenu.account")}
                             </MenuItem>
-                            <MenuItem value="notifications">
+                            <MenuItem value="notifications" onClick={() => navigate(paths.profileApp)}>
                                 <BellIcon />
                                 {t("userMenu.notifications")}
                             </MenuItem>

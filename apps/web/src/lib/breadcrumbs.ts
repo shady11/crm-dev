@@ -27,6 +27,7 @@ const ROUTE_LABEL_KEYS: Record<string, string> = {
     sales: "nav.sales",
     branches: "nav.branches",
     settings: "nav.settings",
+    profile: "settings:profile.page.heading",
     "activity-log": "nav.activityLog",
     "audit-log": "nav.auditLog",
     "login-activity": "nav.loginActivity",

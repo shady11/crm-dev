@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { build, defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from "@tailwindcss/vite";
 import {readdirSync, readFileSync} from "fs";
@@ -81,11 +81,45 @@ function pdfjsAssets(): Plugin {
     };
 }
 
+/**
+ * The service worker (push notifications), as one self-contained /sw.js:
+ * browsers look for it under a fixed name, and a worker for the whole site
+ * has to sit at its root. Only in builds; the dev server has no push.
+ */
+function serviceWorker(): Plugin {
+    return {
+        name: "service-worker",
+        apply: "build",
+        async generateBundle() {
+            const result = await build({
+                configFile: false,
+                logLevel: "warn",
+                publicDir: false,
+                resolve: {alias: {"@": path.resolve(__dirname, "./src")}},
+                build: {
+                    write: false,
+                    lib: {
+                        entry: path.resolve(__dirname, "src/sw/service-worker.ts"),
+                        formats: ["iife"],
+                        name: "serviceWorker",
+                        fileName: () => "sw.js",
+                    },
+                },
+                define: {"process.env.NODE_ENV": JSON.stringify("production")},
+            });
+            const [output] = [result].flat();
+            if (!("output" in output)) throw new Error("Service worker: nothing was built");
+            this.emitFile({type: "asset", fileName: "sw.js", source: output.output[0].code});
+        },
+    };
+}
+
 export default defineConfig(({ mode }) => ({
     plugins: [
         react(),
         tailwindcss(),
         pdfjsAssets(),
+        serviceWorker(),
         contentSecurityPolicy(process.env.VITE_API_URL ?? loadEnv(mode, process.cwd(), "VITE_").VITE_API_URL),
     ],
     server: {

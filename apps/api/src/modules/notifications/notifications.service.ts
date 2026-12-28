@@ -8,6 +8,7 @@ import { PrismaService } from '@/database/prisma.service';
 import { AuthUser } from '@/common/types/auth-user.type';
 import { QueryNotificationsDto } from './dto/query-notifications.dto';
 import { NotificationsGateway } from '@/modules/notifications/notifications.gateway';
+import { PushService } from '@/modules/notifications/push.service';
 import type { NotificationTemplate } from '@/modules/notifications/notification-templates';
 
 // title/message stay required: they're the English fallback for anything
@@ -27,6 +28,7 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly gateway: NotificationsGateway,
+    private readonly push: PushService,
   ) {}
 
   async create(params: CreateNotificationParams) {
@@ -42,6 +44,9 @@ export class NotificationsService {
     this.gateway.emitToUser(params.userId, 'notification:unread-count', {
       count: unreadCount,
     });
+    // Not awaited: Apple's or Google's server being slow must not hold up
+    // whatever caused the notification. Never rejects.
+    void this.push.send(notification);
 
     return notification;
   }

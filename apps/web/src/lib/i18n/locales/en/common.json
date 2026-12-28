@@ -86,7 +86,9 @@
     "myTeam": "My team",
     "payments": "Payments",
     "priceChanges": "Price changes",
-    "documentTemplates": "Document templates"
+    "documentTemplates": "Document templates",
+    "menu": "Menu",
+    "quickNavigation": "Quick navigation"
   },
   "navGroup": {
     "sales": "Sales",

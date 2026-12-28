@@ -13,13 +13,8 @@ import {
 } from "@/components/ui/sidebar.tsx"
 import {type Icon as PhosphorIcon} from "@phosphor-icons/react";
 import {CaretRightIcon} from "@/components/ui/line-icons.tsx";
+import {isPathActive} from "@/components/layout/nav-items.ts";
 import {Link, useLocation} from "react-router-dom";
-
-// A nav item is active on its own page and on any page nested under it
-// (e.g. /projects/:id highlights «Projects»).
-function isPathActive(pathname: string, url: string) {
-    return pathname === url || pathname.startsWith(`${url}/`);
-}
 
 export function NavMain({
                             label,

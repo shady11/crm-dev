@@ -183,7 +183,7 @@ export const ActionBarTrigger = (props: ActionBarTriggerProps) => {
 
 const actionBarPositionerVariants = tv({
   base: [
-    "fixed inset-x-0 bottom-0 z-50",
+    "fixed inset-x-0 bottom-0 z-50 max-md:bottom-14" /* above the phone nav bar */,
     "flex",
     "px-4 pb-[calc(var(--gutter)+env(safe-area-inset-bottom,0))]",
     "pointer-events-none",

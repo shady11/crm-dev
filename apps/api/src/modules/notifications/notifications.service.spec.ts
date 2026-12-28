@@ -41,8 +41,14 @@ describe('NotificationsService', () => {
     };
     const gateway = { emitToUser: jest.fn() };
 
-    const service = new NotificationsService(prisma as any, gateway as any);
-    return { service, prisma, gateway };
+    const push = { send: jest.fn().mockResolvedValue(undefined) };
+
+    const service = new NotificationsService(
+      prisma as any,
+      gateway as any,
+      push as any,
+    );
+    return { service, prisma, gateway, push };
   }
 
   const createParams = (overrides: Record<string, unknown> = {}) => ({
@@ -54,6 +60,12 @@ describe('NotificationsService', () => {
   });
 
   describe('create', () => {
+    it("sends the stored notification to the user's devices", async () => {
+      const { service, push } = build();
+      const notification = await service.create(createParams());
+      expect(push.send).toHaveBeenCalledWith(notification);
+    });
+
     it('persists the notification with exactly the given params', async () => {
       const { service, prisma } = build();
       await service.create(

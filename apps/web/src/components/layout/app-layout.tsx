@@ -2,11 +2,13 @@ import type React from "react";
 import {Outlet} from "react-router-dom";
 import {useTranslation} from "react-i18next";
 import {AppHeader} from "./header/app-header.tsx";
+import {BottomNav} from "./bottom-nav.tsx";
 import {AppSidebar} from "./sidebar/app-sidebar.tsx";
 import {SidebarInset, SidebarProvider} from "@/components/ui/sidebar.tsx";
 import {ScrollArea} from "@/components/ui/scroll-area.tsx";
 import {SkipNavContent, SkipNavLink} from "@/components/ui/skip-nav.tsx";
 import {useNotificationsSocket} from "@/features/notifications/hooks/use-notifications-socket.ts";
+import {usePushRefresh} from "@/features/mobile-app/hooks/use-push-refresh.ts";
 import {ImpersonationBanner} from "@/features/auth/components/impersonation-banner.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 import {TrialBanner} from "@/features/plans/components/trial-banner.tsx";
@@ -17,6 +19,7 @@ export function AppLayout() {
     const { user } = useAuth();
     // SA-9: only a company's users have notifications to receive.
     useNotificationsSocket(Boolean(user?.companyId));
+    usePushRefresh(user?.id, !user?.impersonation);
     const { t } = useTranslation("common");
     // What it shows is the dashboard's own data, so the same access.
     const showIsland = canAccess(user, "dashboard");
@@ -66,6 +69,8 @@ export function AppLayout() {
                         </SkipNavContent>
                     </ScrollArea>
                 </div>
+
+                <BottomNav />
             </SidebarInset>
         </SidebarProvider>
     );

@@ -1,7 +1,7 @@
 import {useEffect, useState} from "react";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {KeyIcon, UserIcon} from "@phosphor-icons/react";
+import {DeviceMobileIcon, KeyIcon, UserIcon} from "@phosphor-icons/react";
 import {SettingsLayout, SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {useSettingsSection} from "@/components/shared/use-settings-section.ts";
 import {Button} from "@/components/ui/button.tsx";
@@ -9,9 +9,10 @@ import {Input} from "@/components/ui/input.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {updateOwnProfile, type UpdateOwnProfilePayload} from "@/features/auth/api/auth.api.ts";
 import {ChangePasswordForm} from "@/features/auth/components/change-password-form.tsx";
+import {AppPanel} from "@/features/mobile-app/components/app-panel.tsx";
 import {useAuth} from "@/features/auth/hooks/use-auth.ts";
 
-const SECTION_IDS = ["general", "password"] as const;
+const SECTION_IDS = ["general", "password", "app"] as const;
 
 // SM-A1: lets any signed-in user fix their own name/phone — previously the
 // only self-service action was changing a password, so a typo at onboarding
@@ -28,6 +29,7 @@ export function ProfilePage() {
                 sections={[
                     {id: "general", label: t("profile.tabs.general"), icon: UserIcon},
                     {id: "password", label: t("profile.tabs.password"), icon: KeyIcon},
+                    {id: "app", label: t("profile.tabs.app"), icon: DeviceMobileIcon},
                 ]}
                 activeSection={activeSection}
                 onSelect={selectSection}
@@ -39,6 +41,7 @@ export function ProfilePage() {
                         description={t("profile.password.description")}
                     />
                 )}
+                {activeSection === "app" && <AppPanel />}
             </SettingsLayout>
         </div>
     );

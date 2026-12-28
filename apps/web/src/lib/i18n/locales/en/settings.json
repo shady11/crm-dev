@@ -32,7 +32,8 @@
     },
     "tabs": {
       "general": "General",
-      "password": "Password"
+      "password": "Password",
+      "app": "App"
     },
     "fields": {
       "fullName": "Full name",
@@ -67,6 +68,32 @@
         "title": "Choose your own password",
         "description": "The password for {{email}} was set by an administrator. Choose a new one that only you know before you continue.",
         "signOut": "Sign out"
+      }
+    },
+    "app": {
+      "title": "App",
+      "description": "The CRM on your phone or computer screen, like any other app.",
+      "install": {
+        "title": "Install",
+        "installed": "The app is installed on this device.",
+        "ready": "You get an icon on the home screen, and the CRM opens full screen.",
+        "button": "Install",
+        "ios": {
+          "share": "Open the CRM in Safari and tap Share.",
+          "add": "Choose “Add to Home Screen” and tap Add.",
+          "open": "Open the CRM from the new icon, sign in and turn on notifications here."
+        },
+        "other": "Open the browser menu and choose “Install app” or “Add to Home screen”."
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Leads, tasks, payments and everything else from the bell, even when the CRM is closed.",
+        "installFirst": "On iPhone and iPad, notifications only work in the installed app. iOS 16.4 or later is needed.",
+        "unsupported": "This browser doesn't support notifications, or the CRM isn't opened over https.",
+        "blocked": "Notifications are blocked in this device's settings. Allow them for the CRM and come back here.",
+        "impersonating": "Not available while you are viewing the CRM as another user.",
+        "errorTitle": "Couldn't change the setting",
+        "errorDescription": "Check your internet connection and try again."
       }
     }
   },

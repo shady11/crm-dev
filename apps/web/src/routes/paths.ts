@@ -24,6 +24,8 @@ export const paths = {
     },
     settings: "/settings",
     profile: "/profile",
+    // Installing the app and its notifications.
+    profileApp: "/profile?section=app",
     projects: {
         root: "/projects",
         detail: (projectId: string) => `/projects/${projectId}`,

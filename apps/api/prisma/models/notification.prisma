@@ -85,3 +85,37 @@ model Notification {
   @@index([userId, isRead])
   @@index([createdAt])
 }
+
+// A browser or installed app that asked for notifications while the CRM is
+// closed. One row per device: signing in as someone else there moves it.
+model PushSubscription {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // The push service's address for this device, and the keys its messages
+  // are encrypted with (Web Push, RFC 8030 and 8291).
+  endpoint String @unique
+  p256dh   String
+  auth     String
+
+  // The app's language on that device: "ru", "en" or "ky".
+  language String
+
+  // Refreshed whenever the CRM is opened there. A device that hasn't been
+  // seen since the user's sessions were revoked gets nothing.
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+}
+
+// The server's own Web Push (VAPID) key pair, made on first use. A single row:
+// a new pair would silence every device until the CRM is opened there again.
+model PushKey {
+  id         String   @id @default("default")
+  publicKey  String
+  privateKey String
+  createdAt  DateTime @default(now())
+}

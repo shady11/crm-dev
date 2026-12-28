@@ -86,7 +86,9 @@
     "myTeam": "Моя команда",
     "payments": "Платежи",
     "priceChanges": "Изменения цен",
-    "documentTemplates": "Шаблоны документов"
+    "documentTemplates": "Шаблоны документов",
+    "menu": "Меню",
+    "quickNavigation": "Быстрая навигация"
   },
   "navGroup": {
     "sales": "Продажи",
