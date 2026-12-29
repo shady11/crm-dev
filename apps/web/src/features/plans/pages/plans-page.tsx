@@ -153,7 +153,8 @@ export function PlansPage() {
                                 <span className="text-muted-foreground text-xs whitespace-nowrap">
                                     {t("page.companies", {count: plan._count?.subscriptions ?? 0})}
                                 </span>
-                                <div className="flex items-center gap-1">
+                                {/* Pulled out by the last button's own padding, so its icon lines up with the text above. */}
+                                <div className="-mr-2 flex items-center gap-1">
                                     <Switch
                                         checked={plan.isActive}
                                         onCheckedChange={() => toggleActive.mutate(plan)}
