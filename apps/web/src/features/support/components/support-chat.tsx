@@ -147,7 +147,7 @@ export function SupportChat({requestId, asSupport, onBack, onChanged}: Props) {
                 />
                 <div className="flex flex-wrap justify-end gap-2">
                     {!isClosed && (
-                        <Button type="button" variant="outline" disabled={close.isPending} onClick={() => close.mutate()}>
+                        <Button type="button" variant="outline" className="mr-auto" disabled={close.isPending} onClick={() => close.mutate()}>
                             {t("chat.close")}
                         </Button>
                     )}
