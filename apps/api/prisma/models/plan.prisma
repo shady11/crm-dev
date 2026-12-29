@@ -32,6 +32,10 @@ model Plan {
   priceYearly  Decimal @db.Decimal(12, 2)
   currency     String  @default("USD")
 
+  // Companies see "price by agreement" instead of the prices, which are
+  // then only the operator's own reference.
+  priceByAgreement Boolean @default(false)
+
   // null = unlimited. Projects count only while they take a sales slot
   // (PLANNING, ACTIVE, PAUSED); users count only while active. See
   // PlanLimitsService.

@@ -2,9 +2,10 @@ import {AddButton} from "@/components/shared/add-button.tsx";
 import {useState} from "react";
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
 import {useTranslation} from "react-i18next";
-import {CardholderIcon, PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
+import {CardholderIcon, EnvelopeSimpleIcon, PencilSimpleIcon, TrashIcon} from "@phosphor-icons/react";
 import {toast} from "@/components/ui/toast.tsx";
 import {apiErrorMessage} from "@/lib/api-error.ts";
+import {Alert, AlertDescription, AlertTitle} from "@/components/ui/alert.tsx";
 import {Badge} from "@/components/ui/badge.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card, CardContent, CardFooter, CardHeader, CardTitle} from "@/components/ui/card.tsx";
@@ -21,10 +22,10 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog.tsx";
-import {createPlan, deletePlan, getPlans, type PlanPayload, updatePlan} from "../api/plans.api";
+import {createPlan, deletePlan, getEmailStatus, getPlans, type PlanPayload, updatePlan} from "../api/plans.api";
 import type {Plan} from "../types/plan.types";
 import {PlanFormSheet} from "../components/plan-form-sheet";
-import {PlanFeatureList, PlanHighlights, PlanLimits, PlanPrice} from "../components/plan-display";
+import {PlanIncludes, PlanLimits, PlanPrice} from "../components/plan-display";
 import {PlanRequestsPanel} from "../components/plan-requests-panel";
 
 const PLANS_QUERY_KEY = ["plans"] as const;
@@ -41,6 +42,8 @@ export function PlansPage() {
         queryKey: [...PLANS_QUERY_KEY, {includeInactive: true}],
         queryFn: () => getPlans({includeInactive: true}),
     });
+
+    const emailQuery = useQuery({queryKey: ["email-status"], queryFn: getEmailStatus});
 
     const refresh = () => queryClient.invalidateQueries({queryKey: PLANS_QUERY_KEY});
 
@@ -97,6 +100,14 @@ export function PlansPage() {
                 />
             </div>
 
+            {emailQuery.data?.configured === false && (
+                <Alert variant="warning">
+                    <EnvelopeSimpleIcon />
+                    <AlertTitle>{t("page.noEmail.title")}</AlertTitle>
+                    <AlertDescription>{t("page.noEmail.body")}</AlertDescription>
+                </Alert>
+            )}
+
             <PlanRequestsPanel />
 
             {plansQuery.isLoading ? (
@@ -135,15 +146,15 @@ export function PlansPage() {
                             <CardContent className="flex-1 space-y-5">
                                 <PlanPrice plan={plan} />
                                 <PlanLimits plan={plan} />
-                                <PlanFeatureList plan={plan} />
-                                <PlanHighlights plan={plan} />
+                                <PlanIncludes plan={plan} plans={plans} />
                             </CardContent>
 
-                            <CardFooter className="flex-wrap justify-between gap-2 border-t pt-4">
-                                <span className="text-muted-foreground text-xs">
+                            <CardFooter className="justify-between gap-2 border-t py-2">
+                                <span className="text-muted-foreground text-xs whitespace-nowrap">
                                     {t("page.companies", {count: plan._count?.subscriptions ?? 0})}
                                 </span>
-                                <div className="flex items-center gap-1">
+                                {/* Pulled out by the last button's own padding, so its icon lines up with the text above. */}
+                                <div className="-mr-2 flex items-center gap-1">
                                     <Switch
                                         checked={plan.isActive}
                                         onCheckedChange={() => toggleActive.mutate(plan)}

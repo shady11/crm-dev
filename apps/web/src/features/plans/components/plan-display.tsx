@@ -1,23 +1,42 @@
 import {useTranslation} from "react-i18next";
-import {CheckIcon, MinusIcon} from "@/components/ui/line-icons.tsx";
+import {CheckIcon} from "@/components/ui/line-icons.tsx";
 import {Badge, type BadgeVariant} from "@/components/ui/badge.tsx";
 import {Progress} from "@/components/ui/progress.tsx";
 import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
 import {cn} from "@/lib/utils";
-import {PLAN_FEATURES, type CompanyPlan, type Plan, type SubscriptionStatus} from "../types/plan.types";
+import {featuresToList} from "../utils/plan-includes";
+import {type CompanyPlan, type Plan, type SubscriptionStatus} from "../types/plan.types";
 
 /** "155 USD / mo · 1,548 USD / yr" */
 export function PlanPrice({plan}: {plan: Plan}) {
     const {t} = useTranslation("plans");
+    // Only the operator gets the numbers of a plan priced by agreement.
+    const prices = plan.priceMonthly !== null && plan.priceYearly !== null && {
+        monthly: formatMoneyIn(plan.priceMonthly, plan.currency),
+        yearly: formatMoneyIn(plan.priceYearly, plan.currency),
+    };
+
+    if (plan.priceByAgreement || !prices) {
+        return (
+            <div>
+                <p className="text-xl font-bold tracking-tight">{t("byAgreement")}</p>
+                {prices && (
+                    <p className="text-muted-foreground text-sm">
+                        {t("priceForOperator", {monthly: prices.monthly, yearly: prices.yearly})}
+                    </p>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div>
             <p className="text-2xl font-bold tracking-tight">
-                {formatMoneyIn(plan.priceMonthly, plan.currency)}
+                {prices.monthly}
                 <span className="text-muted-foreground text-sm font-normal"> {t("perMonth")}</span>
             </p>
             <p className="text-muted-foreground text-sm">
-                {formatMoneyIn(plan.priceYearly, plan.currency)} {t("perYear")}
+                {prices.yearly} {t("perYear")}
             </p>
         </div>
     );
@@ -34,51 +53,40 @@ export function PlanLimits({plan}: {plan: Plan}) {
         <dl className="divide-y text-sm">
             <Row label={t("fields.maxProjects")} value={count(plan.maxProjects)} />
             <Row label={t("fields.maxUsers")} value={count(plan.maxUsers)} />
-            <Row label={t("fields.extraProjectPrice")} value={addOn(plan.extraProjectPrice)} />
-            <Row label={t("fields.extraUserPrice")} value={addOn(plan.extraUserPrice)} />
+            {/* Nothing to buy on top of "unlimited". */}
+            {plan.maxProjects !== null && <Row label={t("fields.extraProjectPrice")} value={addOn(plan.extraProjectPrice)} />}
+            {plan.maxUsers !== null && <Row label={t("fields.extraUserPrice")} value={addOn(plan.extraUserPrice)} />}
         </dl>
     );
 }
 
 function Row({label, value}: {label: string; value: string}) {
     return (
-        <div className="flex items-center justify-between gap-4 py-1.5">
+        <div className="flex items-center justify-between gap-2 py-1.5">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="text-right font-medium">{value}</dd>
+            <dd className="text-right font-medium whitespace-nowrap">{value}</dd>
         </div>
     );
 }
 
-/** Every catalog feature, ticked when the plan includes it. */
-export function PlanFeatureList({plan}: {plan: Plan}) {
+/**
+ * What the plan gives, in one list: its own lines, then the catalog features
+ * it includes. Beside other plans (`plans`), a feature that a line such as
+ * "Всё из Business" already covers isn't repeated.
+ */
+export function PlanIncludes({plan, plans, className}: {plan: Plan; plans?: Plan[]; className?: string}) {
     const {t} = useTranslation("plans");
+    const included = [...plan.highlights, ...featuresToList(plan, plans).map((feature) => t(`features.${feature}.label`))];
+
+    if (included.length === 0) return null;
 
     return (
-        <ul className="space-y-1.5 text-sm">
-            {PLAN_FEATURES.map((feature) => {
-                const included = plan.features.includes(feature);
-                return (
-                    <li key={feature} className={cn("flex items-center gap-2", !included && "text-muted-foreground")}>
-                        {included ? (
-                            <CheckIcon className="text-success size-4 shrink-0" aria-label={t("included")} />
-                        ) : (
-                            <MinusIcon className="size-4 shrink-0" aria-label={t("notIncluded")} />
-                        )}
-                        {t(`features.${feature}.label`)}
-                    </li>
-                );
-            })}
-        </ul>
-    );
-}
-
-export function PlanHighlights({plan}: {plan: Plan}) {
-    if (plan.highlights.length === 0) return null;
-
-    return (
-        <ul className="list-disc space-y-1 pl-5 text-sm">
-            {plan.highlights.map((line, index) => (
-                <li key={index}>{line}</li>
+        <ul className={cn("space-y-1.5 text-sm", className)}>
+            {included.map((line, index) => (
+                <li key={index} className="flex items-start gap-2">
+                    <CheckIcon className="text-success mt-0.5 size-4 shrink-0" aria-label={t("included")} />
+                    <span className="min-w-0">{line}</span>
+                </li>
             ))}
         </ul>
     );

@@ -1,14 +1,16 @@
 {
     "perMonth": "/ mo",
     "perYear": "/ yr",
-    "unlimited": "Unlimited",
+    "priceByAgreement": "Price by agreement",
+    "byAgreement": "By agreement",
+    "priceForOperator": "Only for you: {{monthly}} / mo, {{yearly}} / yr",
+    "unlimited": "No limit",
     "notAvailable": "Not available",
     "inactive": "Inactive",
     "included": "Included",
-    "notIncluded": "Not included",
     "fields": {
         "maxProjects": "Projects in sale",
-        "maxUsers": "Active users",
+        "maxUsers": "Users",
         "extraProjectPrice": "Extra project",
         "extraUserPrice": "Extra user"
     },
@@ -48,12 +50,12 @@
     },
     "page": {
         "heading": "Plans",
-        "description": "What each plan costs, its limits and the features it includes. Changes apply to every company on the plan at once.",
+        "description": "Changes apply at once to every company on the plan.",
         "newPlan": "New plan",
-        "companies_one": "{{count}} company on this plan",
-        "companies_few": "{{count}} companies on this plan",
-        "companies_many": "{{count}} companies on this plan",
-        "companies_other": "{{count}} companies on this plan",
+        "companies_one": "{{count}} company",
+        "companies_few": "{{count}} companies",
+        "companies_many": "{{count}} companies",
+        "companies_other": "{{count}} companies",
         "empty": {
             "title": "No plans yet",
             "description": "Create a plan to put companies on it."
@@ -63,6 +65,10 @@
             "delete": "Delete {{name}}",
             "activate": "Offer {{name}} again",
             "deactivate": "Stop offering {{name}}"
+        },
+        "noEmail": {
+            "title": "Email isn't connected",
+            "body": "Payment reminder emails don't go out; the manager gets a task. Set up SMTP on the server."
         }
     },
     "form": {
@@ -94,9 +100,10 @@
             "maxProjects": "Planning, active and paused projects. Drafts and finished projects are free.",
             "maxUsers": "Deactivated users don't count.",
             "features": "Switched-off features are refused for companies on this plan.",
-            "highlights": "One selling point per line, e.g. \"Chat support\". Shown on the plan, not enforced.",
+            "highlights": "One point per line. A line like “Everything in Business” stands for that plan's features.",
             "sortOrder": "Lower numbers are listed first.",
-            "trialDays": "New companies start on this plan for this many days, then turn read-only until they get a plan. Only one plan can offer a trial: setting it here removes it from the others."
+            "trialDays": "New companies start on this plan for this many days, then turn read-only until they get a plan. Only one plan can offer a trial: setting it here removes it from the others.",
+            "priceByAgreement": "Companies see “By agreement” instead of the amounts."
         },
         "submit": {
             "create": "Create plan"
@@ -171,15 +178,14 @@
         "description": "Your plan, what it includes and how much of it you use.",
         "paidUntil": "paid until {{date}}",
         "slotHint": "Drafts, sold-out, completed and archived projects don't count toward the limit.",
-        "features": "Features",
-        "alsoIncluded": "Also included",
+        "features": "What's included",
         "none": "Your company isn't on a plan yet, so no limits apply.",
         "trialUntil": "Free trial until {{date}}",
         "trialEnded": "Free trial ended on {{date}}"
     },
     "compare": {
         "title": "Compare plans",
-        "description": "Everything each plan includes. Ask for another plan and we'll move you over.",
+        "description": "Ask for another plan and we'll move you.",
         "current": "Your plan",
         "requested": "Requested",
         "request": "Request this plan",

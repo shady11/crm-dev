@@ -89,6 +89,52 @@ describe('Plan path (e2e)', () => {
     await app.close();
   });
 
+  it('companies see no price of a plan priced by agreement', async () => {
+    type Listed = {
+      name: string;
+      priceByAgreement: boolean;
+      priceMonthly: string | null;
+      priceYearly: string | null;
+    };
+    const find = (body: unknown, name: string) =>
+      (body as Listed[]).find((plan) => plan.name === name);
+    const hidden = { priceByAgreement: true, priceMonthly: null };
+
+    const { body: offered } = await admin
+      .get('/api/plans/available')
+      .expect(200);
+    expect(find(offered, 'Enterprise')).toMatchObject({
+      ...hidden,
+      priceYearly: null,
+    });
+    expect(find(offered, 'Business')).toMatchObject({ priceMonthly: '395' });
+
+    const { body: all } = await operator.get('/api/plans').expect(200);
+    expect(find(all, 'Enterprise')).toMatchObject({ priceMonthly: '1500' });
+
+    // Nor when it is the company's own plan.
+    const before = await db.subscription.findUniqueOrThrow({
+      where: { companyId },
+    });
+    await db.subscription.update({
+      where: { companyId },
+      data: { planId: await planId('Enterprise') },
+    });
+    const { body: own } = await admin.get('/api/plans/me').expect(200);
+    expect(
+      (own as { subscription: { plan: Listed } }).subscription.plan,
+    ).toMatchObject(hidden);
+    await db.subscription.update({
+      where: { companyId },
+      data: { planId: before.planId },
+    });
+
+    await admin.get('/api/plans/email-status').expect(403);
+    await operator
+      .get('/api/plans/email-status')
+      .expect(200, { configured: Boolean(process.env.SMTP_HOST) });
+  });
+
   it('starts on a trial that turns read-only when it ends', async () => {
     expect((await me()).company.readOnly).toBe(false);
 

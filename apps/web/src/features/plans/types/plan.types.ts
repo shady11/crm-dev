@@ -12,9 +12,12 @@ export type Plan = {
     id: string;
     name: string;
     description: string | null;
-    // Decimals arrive as strings.
-    priceMonthly: string;
-    priceYearly: string;
+    // Decimals arrive as strings. Null for a company looking at a plan
+    // priced by agreement.
+    priceMonthly: string | null;
+    priceYearly: string | null;
+    /** Companies see "price by agreement" instead of the prices. */
+    priceByAgreement: boolean;
     currency: string;
     /** null = unlimited */
     maxProjects: number | null;

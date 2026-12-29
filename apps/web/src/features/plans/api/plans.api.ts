@@ -6,11 +6,18 @@ export async function getPlans(params: {includeInactive?: boolean} = {}) {
     return response.data;
 }
 
+/** Whether the server can email payment reminders (operator only). */
+export async function getEmailStatus() {
+    const response = await api.get<{configured: boolean}>("/plans/email-status");
+    return response.data;
+}
+
 export type PlanPayload = {
     name: string;
     description: string | null;
     priceMonthly: number;
     priceYearly: number;
+    priceByAgreement: boolean;
     currency: string;
     maxProjects: number | null;
     maxUsers: number | null;

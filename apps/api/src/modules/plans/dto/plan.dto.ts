@@ -43,6 +43,11 @@ export class CreatePlanDto {
   @Max(MAX_PRICE)
   priceYearly!: number;
 
+  // Companies see "price by agreement" instead of the prices.
+  @IsOptional()
+  @IsBoolean()
+  priceByAgreement?: boolean;
+
   // Validated against the active currency options in the service.
   @IsOptional()
   @IsString()

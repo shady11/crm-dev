@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import {
   AuditAction,
+  type Plan,
   PlanRequestStatus,
   Prisma,
   SettingOptionType,
@@ -27,6 +28,13 @@ import {
 const PLAN_INCLUDE = {
   _count: { select: { subscriptions: true } },
 } satisfies Prisma.PlanInclude;
+
+/** A price by agreement is the operator's reference, not for the company. */
+function withoutAgreedPrice<T extends Plan>(plan: T) {
+  return plan.priceByAgreement
+    ? { ...plan, priceMonthly: null, priceYearly: null }
+    : plan;
+}
 
 const REQUEST_INCLUDE = {
   plan: { select: { id: true, name: true } },
@@ -173,11 +181,34 @@ export class PlansService {
    * What a company can compare and ask for: the plans on offer. Leaves out
    * how many companies are on each, which is the operator's business.
    */
-  listAvailable() {
-    return this.prisma.plan.findMany({
+  async listAvailable() {
+    const plans = await this.prisma.plan.findMany({
       where: { isActive: true },
       orderBy: [{ sortOrder: 'asc' }, { priceMonthly: 'asc' }, { name: 'asc' }],
     });
+    return plans.map(withoutAgreedPrice);
+  }
+
+  /** getCompanyPlan as the company itself may see it. */
+  async getOwnPlan(companyId: string) {
+    const data = await this.getCompanyPlan(companyId);
+    const { subscription } = data;
+    return {
+      ...data,
+      subscription: subscription && {
+        ...subscription,
+        plan: withoutAgreedPrice(subscription.plan),
+      },
+    };
+  }
+
+  /**
+   * Whether payment reminders can go out by email. Without a mail server a
+   * manager gets a task to remind the client instead, whatever the plan
+   * says, so the operator is told.
+   */
+  emailStatus() {
+    return { configured: Boolean(process.env.SMTP_HOST) };
   }
 
   // ---- Plan requests ---------------------------------------------------
@@ -233,7 +264,7 @@ export class PlansService {
       byName: actor.name,
     });
 
-    return this.getCompanyPlan(companyId);
+    return this.getOwnPlan(companyId);
   }
 
   async cancelOwnRequest(companyId: string) {
@@ -246,7 +277,7 @@ export class PlansService {
       throw new NotFoundException('There is no pending plan request');
     }
     await this.notifyResolved(withdrawn, 'canceled');
-    return this.getCompanyPlan(companyId);
+    return this.getOwnPlan(companyId);
   }
 
   /** The operator's queue, newest first. Pending only unless a status is given. */
@@ -436,6 +467,7 @@ export class PlansService {
         dto.description === undefined
           ? undefined
           : dto.description?.trim() || null,
+      priceByAgreement: dto.priceByAgreement,
       maxProjects: dto.maxProjects,
       maxUsers: dto.maxUsers,
       extraProjectPrice: dto.extraProjectPrice,
