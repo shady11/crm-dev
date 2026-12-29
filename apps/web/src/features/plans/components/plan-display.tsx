@@ -1,5 +1,5 @@
 import {useTranslation} from "react-i18next";
-import {CheckIcon, MinusIcon} from "@/components/ui/line-icons.tsx";
+import {CheckIcon} from "@/components/ui/line-icons.tsx";
 import {Badge, type BadgeVariant} from "@/components/ui/badge.tsx";
 import {Progress} from "@/components/ui/progress.tsx";
 import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
@@ -68,27 +68,19 @@ function Row({label, value}: {label: string; value: string}) {
     );
 }
 
-/**
- * What the plan gives, in one list: its own lines, the catalog features it
- * includes, and last, muted, the ones it doesn't.
- */
+/** What the plan gives, in one list: its own lines, then the catalog features it includes. */
 export function PlanIncludes({plan, className}: {plan: Plan; className?: string}) {
     const {t} = useTranslation("plans");
-    const label = (feature: string) => t(`features.${feature}.label`);
-    const included = [...plan.highlights, ...PLAN_FEATURES.filter((feature) => plan.features.includes(feature)).map(label)];
-    const missing = PLAN_FEATURES.filter((feature) => !plan.features.includes(feature)).map(label);
+    const features = PLAN_FEATURES.filter((feature) => plan.features.includes(feature));
+    const included = [...plan.highlights, ...features.map((feature) => t(`features.${feature}.label`))];
+
+    if (included.length === 0) return null;
 
     return (
         <ul className={cn("space-y-1.5 text-sm", className)}>
             {included.map((line, index) => (
                 <li key={index} className="flex items-start gap-2">
                     <CheckIcon className="text-success mt-0.5 size-4 shrink-0" aria-label={t("included")} />
-                    <span className="min-w-0">{line}</span>
-                </li>
-            ))}
-            {missing.map((line) => (
-                <li key={line} className="text-muted-foreground flex items-start gap-2">
-                    <MinusIcon className="mt-0.5 size-4 shrink-0" aria-label={t("notIncluded")} />
                     <span className="min-w-0">{line}</span>
                 </li>
             ))}

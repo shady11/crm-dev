@@ -8,7 +8,6 @@
     "notAvailable": "Недоступно",
     "inactive": "Не предлагается",
     "included": "Включено",
-    "notIncluded": "Не включено",
     "fields": {
         "maxProjects": "Проекты в продаже",
         "maxUsers": "Пользователи",
