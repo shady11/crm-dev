@@ -53,10 +53,10 @@
         "heading": "Тарифтер",
         "description": "Өзгөртүүлөр тарифтеги бардык компанияларга дароо колдонулат.",
         "newPlan": "Жаңы тариф",
-        "companies_one": "Тарифте {{count}} компания",
-        "companies_few": "Тарифте {{count}} компания",
-        "companies_many": "Тарифте {{count}} компания",
-        "companies_other": "Тарифте {{count}} компания",
+        "companies_one": "{{count}} компания",
+        "companies_few": "{{count}} компания",
+        "companies_many": "{{count}} компания",
+        "companies_other": "{{count}} компания",
         "empty": {
             "title": "Азырынча тарифтер жок",
             "description": "Компанияларды кошуу үчүн тариф түзүңүз."

@@ -53,10 +53,10 @@
         "heading": "Тарифы",
         "description": "Изменения сразу действуют для всех компаний на тарифе.",
         "newPlan": "Новый тариф",
-        "companies_one": "{{count}} компания на тарифе",
-        "companies_few": "{{count}} компании на тарифе",
-        "companies_many": "{{count}} компаний на тарифе",
-        "companies_other": "{{count}} компании на тарифе",
+        "companies_one": "{{count}} компания",
+        "companies_few": "{{count}} компании",
+        "companies_many": "{{count}} компаний",
+        "companies_other": "{{count}} компании",
         "empty": {
             "title": "Тарифов пока нет",
             "description": "Создайте тариф, чтобы подключать к нему компании."

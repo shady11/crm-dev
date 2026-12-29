@@ -149,8 +149,8 @@ export function PlansPage() {
                                 <PlanIncludes plan={plan} />
                             </CardContent>
 
-                            <CardFooter className="flex-wrap justify-between gap-2 border-t pt-4">
-                                <span className="text-muted-foreground text-xs">
+                            <CardFooter className="justify-between gap-2 border-t py-2">
+                                <span className="text-muted-foreground text-xs whitespace-nowrap">
                                     {t("page.companies", {count: plan._count?.subscriptions ?? 0})}
                                 </span>
                                 <div className="flex items-center gap-1">

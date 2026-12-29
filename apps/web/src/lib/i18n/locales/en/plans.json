@@ -53,10 +53,10 @@
         "heading": "Plans",
         "description": "Changes apply at once to every company on the plan.",
         "newPlan": "New plan",
-        "companies_one": "{{count}} company on this plan",
-        "companies_few": "{{count}} companies on this plan",
-        "companies_many": "{{count}} companies on this plan",
-        "companies_other": "{{count}} companies on this plan",
+        "companies_one": "{{count}} company",
+        "companies_few": "{{count}} companies",
+        "companies_many": "{{count}} companies",
+        "companies_other": "{{count}} companies",
         "empty": {
             "title": "No plans yet",
             "description": "Create a plan to put companies on it."
