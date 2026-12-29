@@ -18,7 +18,7 @@ export function PlanPrice({plan}: {plan: Plan}) {
     if (plan.priceByAgreement || !prices) {
         return (
             <div>
-                <p className="text-xl font-bold tracking-tight">{t("priceByAgreement")}</p>
+                <p className="text-xl font-bold tracking-tight">{t("byAgreement")}</p>
                 {prices && (
                     <p className="text-muted-foreground text-sm">
                         {t("priceForOperator", {monthly: prices.monthly, yearly: prices.yearly})}
@@ -61,9 +61,9 @@ export function PlanLimits({plan}: {plan: Plan}) {
 
 function Row({label, value}: {label: string; value: string}) {
     return (
-        <div className="flex items-center justify-between gap-4 py-1.5">
+        <div className="flex items-center justify-between gap-2 py-1.5">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="text-right font-medium">{value}</dd>
+            <dd className="text-right font-medium whitespace-nowrap">{value}</dd>
         </div>
     );
 }

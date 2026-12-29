@@ -2,15 +2,16 @@
     "perMonth": "/ mo",
     "perYear": "/ yr",
     "priceByAgreement": "Price by agreement",
-    "priceForOperator": "Only you see this: {{monthly}} / mo, {{yearly}} / yr",
-    "unlimited": "Unlimited",
+    "byAgreement": "By agreement",
+    "priceForOperator": "Only for you: {{monthly}} / mo, {{yearly}} / yr",
+    "unlimited": "No limit",
     "notAvailable": "Not available",
     "inactive": "Inactive",
     "included": "Included",
     "notIncluded": "Not included",
     "fields": {
         "maxProjects": "Projects in sale",
-        "maxUsers": "Active users",
+        "maxUsers": "Users",
         "extraProjectPrice": "Extra project",
         "extraUserPrice": "Extra user"
     },
@@ -50,7 +51,7 @@
     },
     "page": {
         "heading": "Plans",
-        "description": "What each plan costs, its limits and the features it includes. Changes apply to every company on the plan at once.",
+        "description": "Changes apply at once to every company on the plan.",
         "newPlan": "New plan",
         "companies_one": "{{count}} company on this plan",
         "companies_few": "{{count}} companies on this plan",
@@ -68,7 +69,7 @@
         },
         "noEmail": {
             "title": "Email isn't connected",
-            "body": "The plans promise automatic payment reminders by email, but no emails go out: the manager gets a task to remind the client instead. To send emails, set a mail server (SMTP) in the server settings."
+            "body": "Payment reminder emails don't go out; the manager gets a task. Set up SMTP on the server."
         }
     },
     "form": {
@@ -103,7 +104,7 @@
             "highlights": "One selling point per line, e.g. \"Chat support\". Shown on the plan, not enforced.",
             "sortOrder": "Lower numbers are listed first.",
             "trialDays": "New companies start on this plan for this many days, then turn read-only until they get a plan. Only one plan can offer a trial: setting it here removes it from the others.",
-            "priceByAgreement": "Companies see “Price by agreement”; the amounts above stay visible only to you."
+            "priceByAgreement": "Companies see “By agreement” instead of the amounts."
         },
         "submit": {
             "create": "Create plan"
@@ -185,7 +186,7 @@
     },
     "compare": {
         "title": "Compare plans",
-        "description": "Everything each plan includes. Ask for another plan and we'll move you over.",
+        "description": "Ask for another plan and we'll move you.",
         "current": "Your plan",
         "requested": "Requested",
         "request": "Request this plan",
