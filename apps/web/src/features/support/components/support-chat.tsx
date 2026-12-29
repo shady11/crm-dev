@@ -6,7 +6,7 @@ import {PaperPlaneRightIcon} from "@phosphor-icons/react";
 import {PageError} from "@/components/shared/page-query-state.tsx";
 import {Button} from "@/components/ui/button.tsx";
 import {Card} from "@/components/ui/card.tsx";
-import {ArrowLeftIcon, CheckIcon} from "@/components/ui/line-icons.tsx";
+import {ArrowLeftIcon} from "@/components/ui/line-icons.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {Textarea} from "@/components/ui/textarea.tsx";
 import {toast} from "@/components/ui/toast.tsx";
@@ -110,15 +110,7 @@ export function SupportChat({requestId, asSupport, onBack, onChanged}: Props) {
                         {request.createdBy.fullName}
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <SupportStateBadge request={request} />
-                    {!isClosed && (
-                        <Button size="sm" variant="outline" disabled={close.isPending} onClick={() => close.mutate()}>
-                            <CheckIcon className="size-4" />
-                            {t("chat.close")}
-                        </Button>
-                    )}
-                </div>
+                <SupportStateBadge request={request} />
             </div>
 
             <div ref={listRef} className="flex max-h-[50vh] min-h-40 flex-col gap-3 overflow-y-auto rounded-lg border border-secondary p-3">
@@ -153,7 +145,12 @@ export function SupportChat({requestId, asSupport, onBack, onChanged}: Props) {
                     placeholder={t("chat.placeholder")}
                     onChange={(event) => setText(event.target.value)}
                 />
-                <div className="flex justify-end">
+                <div className="flex flex-wrap justify-end gap-2">
+                    {!isClosed && (
+                        <Button type="button" variant="outline" disabled={close.isPending} onClick={() => close.mutate()}>
+                            {t("chat.close")}
+                        </Button>
+                    )}
                     <Button type="submit" disabled={!text.trim() || reply.isPending}>
                         <PaperPlaneRightIcon className="size-4" />
                         {t("chat.send")}
