@@ -4,7 +4,7 @@ import {SettingsSectionHeader} from "@/components/shared/settings-layout.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import {formatDay} from "@/utils/date-formatter.ts";
 import {getOwnPlan} from "../api/plans.api";
-import {PlanFeatureList, PlanHighlights, PlanPrice, PlanUsage, SubscriptionStatusBadge} from "./plan-display";
+import {PlanIncludes, PlanPrice, PlanUsage, SubscriptionStatusBadge} from "./plan-display";
 import {ComparePlans} from "./compare-plans";
 
 /** Read-only: the company's plan, what it includes and how much of it is used. */
@@ -56,19 +56,10 @@ export function OwnPlanSection() {
                     <PlanUsage data={data} />
                     <p className="text-muted-foreground text-xs">{t("own.slotHint")}</p>
 
-                    <div className="grid gap-6 border-t pt-4 sm:grid-cols-2">
-                        <div className="space-y-2">
-                            <h5 className="text-sm font-semibold">{t("own.features")}</h5>
-                            <PlanFeatureList plan={subscription.plan} />
-                        </div>
-                        {subscription.plan.highlights.length > 0 && (
-                            <div className="space-y-2">
-                                <h5 className="text-sm font-semibold">{t("own.alsoIncluded")}</h5>
-                                <PlanHighlights plan={subscription.plan} />
-                            </div>
-                        )}
+                    <div className="space-y-2 border-t pt-4">
+                        <h5 className="text-sm font-semibold">{t("own.features")}</h5>
+                        <PlanIncludes plan={subscription.plan} className="gap-x-6 sm:columns-2 [&>li]:break-inside-avoid" />
                     </div>
-
                 </>
             ) : (
                 <>

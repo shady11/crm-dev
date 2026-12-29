@@ -25,7 +25,7 @@ import {
 import {createPlan, deletePlan, getEmailStatus, getPlans, type PlanPayload, updatePlan} from "../api/plans.api";
 import type {Plan} from "../types/plan.types";
 import {PlanFormSheet} from "../components/plan-form-sheet";
-import {PlanFeatureList, PlanHighlights, PlanLimits, PlanPrice} from "../components/plan-display";
+import {PlanIncludes, PlanLimits, PlanPrice} from "../components/plan-display";
 import {PlanRequestsPanel} from "../components/plan-requests-panel";
 
 const PLANS_QUERY_KEY = ["plans"] as const;
@@ -146,8 +146,7 @@ export function PlansPage() {
                             <CardContent className="flex-1 space-y-5">
                                 <PlanPrice plan={plan} />
                                 <PlanLimits plan={plan} />
-                                <PlanFeatureList plan={plan} />
-                                <PlanHighlights plan={plan} />
+                                <PlanIncludes plan={plan} />
                             </CardContent>
 
                             <CardFooter className="flex-wrap justify-between gap-2 border-t pt-4">

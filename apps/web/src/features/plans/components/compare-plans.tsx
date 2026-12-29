@@ -23,7 +23,7 @@ import {
 import {cn} from "@/lib/utils";
 import {cancelPlanRequest, getAvailablePlans, requestPlan} from "../api/plans.api";
 import type {CompanyPlan, Plan} from "../types/plan.types";
-import {PlanFeatureList, PlanHighlights, PlanLimits, PlanPrice} from "./plan-display";
+import {PlanIncludes, PlanLimits, PlanPrice} from "./plan-display";
 
 /**
  * Every plan on offer side by side, the company's own marked, with a button
@@ -129,8 +129,7 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
 
                                 <PlanPrice plan={plan} />
                                 <PlanLimits plan={plan} />
-                                <PlanFeatureList plan={plan} />
-                                <PlanHighlights plan={plan} />
+                                <PlanIncludes plan={plan} />
 
                                 {canRequest && (!isCurrent || canKeepCurrent) && (
                                     <Button

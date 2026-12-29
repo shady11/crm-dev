@@ -178,8 +178,7 @@
         "description": "Your plan, what it includes and how much of it you use.",
         "paidUntil": "paid until {{date}}",
         "slotHint": "Drafts, sold-out, completed and archived projects don't count toward the limit.",
-        "features": "Features",
-        "alsoIncluded": "Also included",
+        "features": "What's included",
         "none": "Your company isn't on a plan yet, so no limits apply.",
         "trialUntil": "Free trial until {{date}}",
         "trialEnded": "Free trial ended on {{date}}"
