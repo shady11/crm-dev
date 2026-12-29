@@ -259,6 +259,22 @@
     "instagramInbox": {
       "title": "Новые сообщения в Instagram Direct",
       "message": "@{{username}}"
+    },
+    "supportRequested": {
+      "title": "{{companyName}}: обращение в поддержку",
+      "message": "{{subject}}, от {{byName}}"
+    },
+    "supportMessage": {
+      "title": "{{companyName}}: новое сообщение в поддержку",
+      "message": "{{subject}}, от {{byName}}"
+    },
+    "supportReplied": {
+      "title": "Поддержка ответила",
+      "message": "{{subject}}"
+    },
+    "supportClosed": {
+      "title": "Поддержка закрыла обращение",
+      "message": "{{subject}}"
     }
   }
 }

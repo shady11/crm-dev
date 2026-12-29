@@ -33,6 +33,7 @@ const ROUTE_LABEL_KEYS: Record<string, string> = {
     "roles-permissions": "nav.rolesPermissions",
     "setting-options": "nav.settingOptions",
     plans: "nav.plans",
+    support: "nav.support",
     "super-admin-dashboard": "nav.superAdminDashboard",
 };
 

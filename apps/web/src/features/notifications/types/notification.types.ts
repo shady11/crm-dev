@@ -6,6 +6,7 @@ import {
     CalendarXIcon,
     CardholderIcon,
     InstagramLogoIcon,
+    LifebuoyIcon,
     CheckCircleIcon,
     ClockIcon,
     FileArrowUpIcon,
@@ -41,6 +42,7 @@ export const NotificationType = {
     PAYMENT_SCHEDULE_NEEDED: "PAYMENT_SCHEDULE_NEEDED",
     PAYMENT_SCHEDULE_CREATED: "PAYMENT_SCHEDULE_CREATED",
     INSTAGRAM_MESSAGE: "INSTAGRAM_MESSAGE",
+    SUPPORT_MESSAGE: "SUPPORT_MESSAGE",
     // Platform operator only.
     PLAN_REQUESTED: "PLAN_REQUESTED",
     PLAN_REQUEST_RESOLVED: "PLAN_REQUEST_RESOLVED",
@@ -55,6 +57,7 @@ export const NotificationEntityType = {
     UNIT_PRICE_REQUEST: "UNIT_PRICE_REQUEST", UNIT: "UNIT",
     COMPANY: "COMPANY", PLAN_REQUEST: "PLAN_REQUEST",
     INSTAGRAM_CONVERSATION: "INSTAGRAM_CONVERSATION",
+    SUPPORT_REQUEST: "SUPPORT_REQUEST",
 } as const;
 export type NotificationEntityType = (typeof NotificationEntityType)[keyof typeof NotificationEntityType];
 
@@ -81,6 +84,7 @@ export const NOTIFICATION_VISUALS: Record<NotificationType, { icon: typeof BellI
     PAYMENT_SCHEDULE_NEEDED: { icon: CalendarDotsIcon, bg: "bg-amber-500" },
     PAYMENT_SCHEDULE_CREATED: { icon: CalendarDotsIcon, bg: "bg-blue-500" },
     INSTAGRAM_MESSAGE: { icon: InstagramLogoIcon, bg: "bg-pink-500" },
+    SUPPORT_MESSAGE: { icon: LifebuoyIcon, bg: "bg-blue-500" },
     PLAN_REQUESTED: { icon: CardholderIcon, bg: "bg-amber-500" },
     PLAN_REQUEST_RESOLVED: { icon: CardholderIcon, bg: "bg-gray-400" },
     PLAN_LIMIT_REACHED: { icon: GaugeIcon, bg: "bg-rose-400" },

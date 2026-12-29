@@ -86,14 +86,16 @@
     "myTeam": "Моя команда",
     "payments": "Платежи",
     "priceChanges": "Изменения цен",
-    "documentTemplates": "Шаблоны документов"
+    "documentTemplates": "Шаблоны документов",
+    "support": "Поддержка"
   },
   "navGroup": {
     "sales": "Продажи",
     "properties": "Объекты",
     "company": "Компания",
     "platform": "Платформа",
-    "logs": "Журналы"
+    "logs": "Журналы",
+    "help": "Помощь"
   },
   "language": {
     "switchLabel": "Язык",

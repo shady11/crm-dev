@@ -259,6 +259,22 @@
     "instagramInbox": {
       "title": "New messages in Instagram Direct",
       "message": "@{{username}}"
+    },
+    "supportRequested": {
+      "title": "{{companyName}} wrote to support",
+      "message": "{{subject}}, from {{byName}}"
+    },
+    "supportMessage": {
+      "title": "{{companyName}}: new message to support",
+      "message": "{{subject}}, from {{byName}}"
+    },
+    "supportReplied": {
+      "title": "Support replied",
+      "message": "{{subject}}"
+    },
+    "supportClosed": {
+      "title": "Support closed your request",
+      "message": "{{subject}}"
     }
   }
 }

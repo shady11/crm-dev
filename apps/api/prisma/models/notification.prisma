@@ -34,6 +34,9 @@ enum NotificationType {
   SUBSCRIPTION_EXPIRED
   // New Instagram Direct messages: in the inbox, or on a lead.
   INSTAGRAM_MESSAGE
+  // To the platform operator: a company wrote to support. To the company:
+  // support answered, or closed the request.
+  SUPPORT_MESSAGE
 }
 
 enum NotificationEntityType {
@@ -48,6 +51,7 @@ enum NotificationEntityType {
   COMPANY
   PLAN_REQUEST
   INSTAGRAM_CONVERSATION
+  SUPPORT_REQUEST
 }
 
 model Notification {

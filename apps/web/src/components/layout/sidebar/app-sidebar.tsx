@@ -24,6 +24,7 @@ import {
     FileTextIcon,
     GearIcon,
     HandshakeIcon,
+    LifebuoyIcon,
     ListChecksIcon,
     MapPinIcon,
     ScrollIcon,
@@ -43,7 +44,8 @@ import {KeregeLogo, KeregeMark} from "@/components/shared/kerege-logo.tsx";
 // English string regardless of which language is active.
 type NavItem = {
     titleKey: string;
-    feature: Feature;
+    /** Left out: open to everyone. */
+    feature?: Feature;
     url: string;
     icon: typeof SquaresFourIcon;
 };
@@ -101,6 +103,12 @@ const NAV_GROUPS: {labelKey?: string; items: NavItem[]}[] = [
             { titleKey: "nav.loginActivity", feature: "loginActivity", url: "/login-activity", icon: ShieldCheckIcon },
         ],
     },
+    {
+        labelKey: "navGroup.help",
+        items: [
+            { titleKey: "nav.support", url: "/support", icon: LifebuoyIcon },
+        ],
+    },
 ];
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -112,7 +120,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         .map((group) => ({
             label: group.labelKey ? t(group.labelKey) : undefined,
             items: group.items
-                .filter((item) => canAccess(user, item.feature))
+                .filter((item) => !item.feature || canAccess(user, item.feature))
                 .map((item) => ({
                     title: t(navTitleKey(user, item.titleKey)),
                     url: item.url,

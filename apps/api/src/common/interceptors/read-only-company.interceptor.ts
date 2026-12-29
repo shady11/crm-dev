@@ -14,9 +14,15 @@ const READS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * What a read-only company can still change: its own session and profile,
- * its notifications, and its plan request, which is the way out.
+ * its notifications, its plan request, which is the way out, and what it
+ * writes to support.
  */
-const ALLOWED_PREFIXES = ['/auth/', '/notifications', '/plans/requests'];
+const ALLOWED_PREFIXES = [
+  '/auth/',
+  '/notifications',
+  '/plans/requests',
+  '/support/',
+];
 
 /**
  * A company whose trial has ended, or whose plan is unpaid or canceled, is

@@ -86,14 +86,16 @@
     "myTeam": "Менин командам",
     "payments": "Төлөмдөр",
     "priceChanges": "Баа өзгөрүүлөрү",
-    "documentTemplates": "Документ шаблондору"
+    "documentTemplates": "Документ шаблондору",
+    "support": "Колдоо"
   },
   "navGroup": {
     "sales": "Сатуулар",
     "properties": "Объекттер",
     "company": "Компания",
     "platform": "Платформа",
-    "logs": "Журналдар"
+    "logs": "Журналдар",
+    "help": "Жардам"
   },
   "language": {
     "switchLabel": "Тил",

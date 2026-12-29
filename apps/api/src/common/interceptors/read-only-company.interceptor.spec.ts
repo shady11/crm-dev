@@ -65,6 +65,9 @@ describe('ReadOnlyCompanyInterceptor', () => {
     expect(() =>
       run({ user: locked, method: 'DELETE', path: '/api/plans/requests/me' }),
     ).not.toThrow();
+    expect(() =>
+      run({ user: locked, method: 'POST', path: '/api/support/requests' }),
+    ).not.toThrow();
   });
 
   it("does nothing for a company that isn't read-only, or for the operator", () => {

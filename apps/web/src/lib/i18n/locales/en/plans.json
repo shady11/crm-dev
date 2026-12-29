@@ -242,7 +242,8 @@
             "title": "Your plan has been canceled",
             "admin": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Choose a plan to keep working.",
             "member": "The CRM is read-only: everything stays visible, but nothing can be added or changed. Ask your company admin to choose a plan."
-        }
+        },
+        "support": "Contact support"
     },
     "errors": {
         "limit": {

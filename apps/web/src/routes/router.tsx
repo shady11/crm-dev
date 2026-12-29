@@ -10,6 +10,7 @@ import {branchesRoutes} from "@/features/branches/branches.routes";
 import {paths} from "@/routes/paths";
 import {LeadsPage} from "@/features/leads";
 import {InstagramInboxPage} from "@/features/instagram/pages/instagram-inbox-page";
+import {SupportPage} from "@/features/support/pages/support-page";
 import {dealsRoutes} from "@/features/deals/deals.routes.tsx";
 import {paymentsRoutes} from "@/features/payments/payments.routes.tsx";
 import {priceChangesRoutes} from "@/features/units/price-changes.routes.tsx";
@@ -61,6 +62,8 @@ export const router = createBrowserRouter([
                     // SM-A1: self-service name/phone edit, open to every role —
                     // unlike companySettingsRoutes above, no RoleGuard here.
                     {path: "profile", element: <ProfilePage />},
+                    // Everyone may write to support; the operator answers there.
+                    {path: "support", element: <SupportPage />},
                     auditLogRoutes,
                     loginActivityRoutes,
                     activitiesRoutes,

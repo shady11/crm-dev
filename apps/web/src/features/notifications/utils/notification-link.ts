@@ -16,6 +16,7 @@ export function getNotificationLink(notification: Notification): string | null {
         case "COMPANY":
         case "PLAN_REQUEST": return `/companies/${notification.companyId}`;
         case "TASK": return paths.tasks.detail(notification.entityId);
+        case "SUPPORT_REQUEST": return paths.support.detail(notification.entityId);
         default: return null;
     }
 }
