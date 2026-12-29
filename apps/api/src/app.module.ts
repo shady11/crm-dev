@@ -37,6 +37,7 @@ import { ReadOnlyCompanyInterceptor } from '@/common/interceptors/read-only-comp
 import { PasswordChangeInterceptor } from '@/common/interceptors/password-change.interceptor';
 import { RbacModule } from '@/modules/rbac/rbac.module';
 import { PlansModule } from '@/modules/plans/plans.module';
+import { SupportModule } from '@/modules/support/support.module';
 
 @Module({
   imports: [
@@ -102,6 +103,8 @@ import { PlansModule } from '@/modules/plans/plans.module';
     CompaniesModule,
     // Platform-wide, append-only audit trail for SUPER_ADMIN actions.
     AuditLogModule,
+    // Companies write to the platform operator, who answers.
+    SupportModule,
   ],
   providers: [
     {

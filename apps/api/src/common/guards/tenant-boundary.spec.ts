@@ -19,6 +19,9 @@ describe('tenant boundary', () => {
 
   /** Controllers with no company scope, and why. */
   const NO_COMPANY_SCOPE: Record<string, string> = {
+    // Both sides use it: the operator, who has no company, and companies.
+    // SupportService scopes every request (see support.e2e-spec.ts).
+    support: 'shared by the operator and companies; scoped in the service',
     auth: 'login happens before a company is known',
     health: 'returns no data; polled by an uptime monitor',
     companies: 'SUPER_ADMIN tenant administration, not data inside a tenant',
@@ -156,6 +159,7 @@ describe('branch boundary', () => {
     documents:
       'not scoped by this phase — Theme B covers leads, clients, deals, and tasks only',
     notifications: 'personal to the recipient user, not branch-scoped data',
+    support: 'questions to the platform operator, not branch-scoped data',
     'document-generation':
       'COMPANY_ADMIN-only template definitions, company-wide like inventory — see BR-C1 decision',
     rbac: 'spans system, global-custom and tenant-custom roles; scoped internally by RbacService instead',

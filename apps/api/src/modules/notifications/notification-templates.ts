@@ -46,6 +46,17 @@ export type NotificationTemplate =
       templateKey: 'trialEnded';
       params: { companyName: string; planName: string; date: string };
     }
+  // Support: a company wrote (to the operator); support answered or closed (to the company).
+  | {
+      templateKey: 'supportRequested';
+      params: { companyName: string; subject: string; byName: string };
+    }
+  | {
+      templateKey: 'supportMessage';
+      params: { companyName: string; subject: string; byName: string };
+    }
+  | { templateKey: 'supportReplied'; params: { subject: string } }
+  | { templateKey: 'supportClosed'; params: { subject: string } }
   | {
       templateKey: 'discountApprovalRequested';
       params: { dealNumber: string; percent: number };

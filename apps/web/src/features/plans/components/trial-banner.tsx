@@ -36,13 +36,16 @@ export function TrialBanner() {
                 <AlertDescription>
                     {company.canRequestPlan ? t(`locked.${reason}.admin`) : t(`locked.${reason}.member`)}
                 </AlertDescription>
-                {company.canRequestPlan ? (
-                    <AlertAction>
+                <AlertAction>
+                    <Button size="sm" variant="outline" asChild>
+                        <Link to={paths.support.root}>{t("locked.support")}</Link>
+                    </Button>
+                    {company.canRequestPlan && (
                         <Button size="sm" asChild>
                             <Link to={PLAN_SECTION}>{t("trial.choosePlan")}</Link>
                         </Button>
-                    </AlertAction>
-                ) : null}
+                    )}
+                </AlertAction>
             </Alert>
         );
     }

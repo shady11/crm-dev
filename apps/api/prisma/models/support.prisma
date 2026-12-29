@@ -1,0 +1,66 @@
+enum SupportRequestStatus {
+  OPEN
+  CLOSED
+}
+
+// A company's question to the platform operator, and the conversation that
+// follows. Seen by whoever wrote it, their company's admins and the operator.
+model SupportRequest {
+  id String @id @default(uuid())
+
+  companyId String
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User   @relation("SupportRequestCreatedBy", fields: [createdById], references: [id])
+
+  subject String
+  status  SupportRequestStatus @default(OPEN)
+
+  // The company wrote last: the operator owes an answer.
+  awaitingSupport Boolean  @default(true)
+  lastMessageAt   DateTime @default(now())
+  closedAt        DateTime?
+
+  messages SupportMessage[]
+
+  createdAt DateTime @default(now())
+
+  @@index([companyId, lastMessageAt])
+  @@index([status, awaitingSupport, lastMessageAt])
+}
+
+model SupportMessage {
+  id String @id @default(uuid())
+
+  requestId String
+  request   SupportRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation("SupportMessageAuthor", fields: [authorId], references: [id])
+
+  // Written by the operator. Kept here rather than read off the author, so
+  // it stays true whatever becomes of their account.
+  fromSupport Boolean
+  body        String
+
+  createdAt DateTime @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+// How to reach the operator outside the CRM, shown to every company.
+// One row, "default".
+model SupportContacts {
+  id String @id @default("default")
+
+  phone    String?
+  whatsapp String?
+  // Username without the @.
+  telegram String?
+  email    String?
+  // Free text, "Mon-Fri 9:00-18:00".
+  hours    String?
+
+  updatedAt DateTime @updatedAt
+}

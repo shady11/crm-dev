@@ -24,6 +24,11 @@ export const paths = {
     },
     settings: "/settings",
     profile: "/profile",
+    support: {
+        root: "/support",
+        // Opens that request's conversation.
+        detail: (requestId: string) => `/support?request=${requestId}`,
+    },
     projects: {
         root: "/projects",
         detail: (projectId: string) => `/projects/${projectId}`,

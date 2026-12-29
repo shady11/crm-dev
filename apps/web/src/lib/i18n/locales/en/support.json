@@ -1,0 +1,59 @@
+{
+  "title": "Support",
+  "description": "Write to us if something doesn't work or you have a question. The answer appears here.",
+  "operatorDescription": "Questions from companies. Your answer goes to the person who wrote.",
+  "filters": {
+    "ALL": "All",
+    "WAITING": "Waiting",
+    "ANSWERED": "Answered",
+    "CLOSED": "Closed"
+  },
+  "state": {
+    "WAITING": "Awaiting reply",
+    "ANSWERED": "Answered",
+    "CLOSED": "Closed"
+  },
+  "empty": {
+    "title": "No requests",
+    "company": "Write to support and your conversation will be here.",
+    "operator": "When a company writes to support, its request will be here."
+  },
+  "new": {
+    "button": "Write to support",
+    "title": "New request",
+    "description": "Describe what happened or what you'd like to know.",
+    "subject": "Subject",
+    "subjectPlaceholder": "Can't export the client list",
+    "message": "Message",
+    "messagePlaceholder": "What you did and what happened",
+    "sent": "Request sent",
+    "sentDescription": "We'll notify you when support replies."
+  },
+  "chat": {
+    "back": "All requests",
+    "support": "Support",
+    "you": "You",
+    "send": "Send",
+    "close": "Close request",
+    "placeholder": "Your message",
+    "closedHint": "This request is closed. Write a message to open it again.",
+    "error": "Something went wrong"
+  },
+  "contacts": {
+    "title": "Support contacts",
+    "empty": "Companies don't see any contacts yet. Add a phone, messenger or email.",
+    "add": "Add",
+    "edit": "Edit",
+    "dialogDescription": "Every company sees these. Empty fields aren't shown.",
+    "saved": "Contacts saved",
+    "error": "Couldn't save the contacts",
+    "hoursPlaceholder": "Mon-Fri, 9:00-18:00",
+    "fields": {
+      "phone": "Phone",
+      "whatsapp": "WhatsApp",
+      "telegram": "Telegram",
+      "email": "Email",
+      "hours": "Working hours"
+    }
+  }
+}

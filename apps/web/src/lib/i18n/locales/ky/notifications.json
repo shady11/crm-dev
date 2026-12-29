@@ -259,6 +259,22 @@
     "instagramInbox": {
       "title": "Instagram Direct'те жаңы билдирүүлөр",
       "message": "@{{username}}"
+    },
+    "supportRequested": {
+      "title": "{{companyName}}: колдоого кайрылуу",
+      "message": "{{subject}}, жазган: {{byName}}"
+    },
+    "supportMessage": {
+      "title": "{{companyName}}: колдоого жаңы билдирүү",
+      "message": "{{subject}}, жазган: {{byName}}"
+    },
+    "supportReplied": {
+      "title": "Колдоо жооп берди",
+      "message": "{{subject}}"
+    },
+    "supportClosed": {
+      "title": "Колдоо кайрылууну жапты",
+      "message": "{{subject}}"
     }
   }
 }

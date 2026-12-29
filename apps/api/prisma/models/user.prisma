@@ -74,6 +74,8 @@ model User {
   auditLogs AuditLog[] @relation("AuditLogActor")
 
   planRequests         PlanRequest[]     @relation("PlanRequestRequestedBy")
+  supportRequests      SupportRequest[]  @relation("SupportRequestCreatedBy")
+  supportMessages      SupportMessage[]  @relation("SupportMessageAuthor")
   sentOutboundMessages OutboundMessage[] @relation("OutboundMessageSentBy")
 
   impersonationsStarted  ImpersonationSession[] @relation("ImpersonationsStarted")
