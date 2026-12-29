@@ -46,10 +46,15 @@ export class PlansController {
     return PLAN_FEATURES;
   }
 
+  @Get('email-status')
+  emailStatus() {
+    return this.plansService.emailStatus();
+  }
+
   @RequirePermissions('company_settings.view')
   @Get('me')
   findOwn(@CurrentUser() actor: AuthUser) {
-    return this.plansService.getCompanyPlan(ownCompanyId(actor));
+    return this.plansService.getOwnPlan(ownCompanyId(actor));
   }
 
   // The plans a company can compare and ask for.

@@ -9,7 +9,7 @@ const actor = {
 } as any;
 
 function setup(
-  overrides: { plan?: unknown; subscription?: unknown; request?: unknown } = {},
+  overrides: { plan?: unknown; subscription?: object; request?: unknown } = {},
 ) {
   const prisma = {
     plan: {
@@ -20,7 +20,12 @@ function setup(
         ),
     },
     subscription: {
-      findUnique: jest.fn().mockResolvedValue(overrides.subscription ?? null),
+      findUnique: jest.fn().mockResolvedValue(
+        // getCompanyPlan reads the plan along with the subscription.
+        overrides.subscription
+          ? { plan: { id: 'p1', name: 'Start' }, ...overrides.subscription }
+          : null,
+      ),
       upsert: jest.fn(),
     },
     company: { findFirst: jest.fn().mockResolvedValue({ id: 'c1' }) },

@@ -35,6 +35,7 @@ type Form = {
     description: string;
     priceMonthly: string;
     priceYearly: string;
+    priceByAgreement: boolean;
     currency: string;
     maxProjects: string;
     maxUsers: string;
@@ -52,6 +53,7 @@ const EMPTY: Form = {
     description: "",
     priceMonthly: "",
     priceYearly: "",
+    priceByAgreement: false,
     currency: "USD",
     maxProjects: "",
     maxUsers: "",
@@ -72,6 +74,7 @@ function toForm(plan: Plan): Form {
         description: plan.description ?? "",
         priceMonthly: str(plan.priceMonthly),
         priceYearly: str(plan.priceYearly),
+        priceByAgreement: plan.priceByAgreement,
         currency: plan.currency,
         maxProjects: str(plan.maxProjects),
         maxUsers: str(plan.maxUsers),
@@ -93,6 +96,7 @@ function toPayload(form: Form): PlanPayload {
         description: form.description.trim() || null,
         priceMonthly: Number(form.priceMonthly),
         priceYearly: Number(form.priceYearly),
+        priceByAgreement: form.priceByAgreement,
         currency: form.currency,
         maxProjects: orNull(form.maxProjects),
         maxUsers: orNull(form.maxUsers),
@@ -162,6 +166,19 @@ export function PlanFormSheet({open, plan, isSubmitting, onOpenChange, onSubmit}
                                         <MoneyInput required value={form.priceYearly} onChange={set("priceYearly")} />
                                     </Labeled>
                                 </div>
+                                <label className="flex items-start gap-2 text-sm">
+                                    <Checkbox
+                                        className="mt-0.5"
+                                        checked={form.priceByAgreement}
+                                        onCheckedChange={({checked}) =>
+                                            setForm((previous) => ({...previous, priceByAgreement: checked === true}))
+                                        }
+                                    />
+                                    <span>
+                                        <span className="font-medium">{t("priceByAgreement")}</span>
+                                        <span className="text-muted-foreground block text-xs">{t("form.hints.priceByAgreement")}</span>
+                                    </span>
+                                </label>
                                 <div>
                                     <Labeled label={t("form.fields.currency")}>
                                         <SettingOptionSelect

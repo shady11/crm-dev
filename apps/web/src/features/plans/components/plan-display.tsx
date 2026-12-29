@@ -9,15 +9,33 @@ import {PLAN_FEATURES, type CompanyPlan, type Plan, type SubscriptionStatus} fro
 /** "155 USD / mo · 1,548 USD / yr" */
 export function PlanPrice({plan}: {plan: Plan}) {
     const {t} = useTranslation("plans");
+    // Only the operator gets the numbers of a plan priced by agreement.
+    const prices = plan.priceMonthly !== null && plan.priceYearly !== null && {
+        monthly: formatMoneyIn(plan.priceMonthly, plan.currency),
+        yearly: formatMoneyIn(plan.priceYearly, plan.currency),
+    };
+
+    if (plan.priceByAgreement || !prices) {
+        return (
+            <div>
+                <p className="text-xl font-bold tracking-tight">{t("priceByAgreement")}</p>
+                {prices && (
+                    <p className="text-muted-foreground text-sm">
+                        {t("priceForOperator", {monthly: prices.monthly, yearly: prices.yearly})}
+                    </p>
+                )}
+            </div>
+        );
+    }
 
     return (
         <div>
             <p className="text-2xl font-bold tracking-tight">
-                {formatMoneyIn(plan.priceMonthly, plan.currency)}
+                {prices.monthly}
                 <span className="text-muted-foreground text-sm font-normal"> {t("perMonth")}</span>
             </p>
             <p className="text-muted-foreground text-sm">
-                {formatMoneyIn(plan.priceYearly, plan.currency)} {t("perYear")}
+                {prices.yearly} {t("perYear")}
             </p>
         </div>
     );
@@ -34,8 +52,9 @@ export function PlanLimits({plan}: {plan: Plan}) {
         <dl className="divide-y text-sm">
             <Row label={t("fields.maxProjects")} value={count(plan.maxProjects)} />
             <Row label={t("fields.maxUsers")} value={count(plan.maxUsers)} />
-            <Row label={t("fields.extraProjectPrice")} value={addOn(plan.extraProjectPrice)} />
-            <Row label={t("fields.extraUserPrice")} value={addOn(plan.extraUserPrice)} />
+            {/* Nothing to buy on top of "unlimited". */}
+            {plan.maxProjects !== null && <Row label={t("fields.extraProjectPrice")} value={addOn(plan.extraProjectPrice)} />}
+            {plan.maxUsers !== null && <Row label={t("fields.extraUserPrice")} value={addOn(plan.extraUserPrice)} />}
         </dl>
     );
 }

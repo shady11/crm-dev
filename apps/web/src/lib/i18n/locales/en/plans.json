@@ -1,6 +1,8 @@
 {
     "perMonth": "/ mo",
     "perYear": "/ yr",
+    "priceByAgreement": "Price by agreement",
+    "priceForOperator": "Only you see this: {{monthly}} / mo, {{yearly}} / yr",
     "unlimited": "Unlimited",
     "notAvailable": "Not available",
     "inactive": "Inactive",
@@ -63,6 +65,10 @@
             "delete": "Delete {{name}}",
             "activate": "Offer {{name}} again",
             "deactivate": "Stop offering {{name}}"
+        },
+        "noEmail": {
+            "title": "Email isn't connected",
+            "body": "The plans promise automatic payment reminders by email, but no emails go out: the manager gets a task to remind the client instead. To send emails, set a mail server (SMTP) in the server settings."
         }
     },
     "form": {
@@ -96,7 +102,8 @@
             "features": "Switched-off features are refused for companies on this plan.",
             "highlights": "One selling point per line, e.g. \"Chat support\". Shown on the plan, not enforced.",
             "sortOrder": "Lower numbers are listed first.",
-            "trialDays": "New companies start on this plan for this many days, then turn read-only until they get a plan. Only one plan can offer a trial: setting it here removes it from the others."
+            "trialDays": "New companies start on this plan for this many days, then turn read-only until they get a plan. Only one plan can offer a trial: setting it here removes it from the others.",
+            "priceByAgreement": "Companies see “Price by agreement”; the amounts above stay visible only to you."
         },
         "submit": {
             "create": "Create plan"
