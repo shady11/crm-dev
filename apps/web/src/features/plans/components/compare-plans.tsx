@@ -129,7 +129,7 @@ export function ComparePlans({current}: {current: CompanyPlan}) {
 
                                 <PlanPrice plan={plan} />
                                 <PlanLimits plan={plan} />
-                                <PlanIncludes plan={plan} />
+                                <PlanIncludes plan={plan} plans={plans} />
 
                                 {canRequest && (!isCurrent || canKeepCurrent) && (
                                     <Button

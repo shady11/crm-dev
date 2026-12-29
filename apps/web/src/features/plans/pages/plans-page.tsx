@@ -146,7 +146,7 @@ export function PlansPage() {
                             <CardContent className="flex-1 space-y-5">
                                 <PlanPrice plan={plan} />
                                 <PlanLimits plan={plan} />
-                                <PlanIncludes plan={plan} />
+                                <PlanIncludes plan={plan} plans={plans} />
                             </CardContent>
 
                             <CardFooter className="justify-between gap-2 border-t py-2">

@@ -4,7 +4,8 @@ import {Badge, type BadgeVariant} from "@/components/ui/badge.tsx";
 import {Progress} from "@/components/ui/progress.tsx";
 import {formatMoneyIn} from "@/lib/i18n/formatters.ts";
 import {cn} from "@/lib/utils";
-import {PLAN_FEATURES, type CompanyPlan, type Plan, type SubscriptionStatus} from "../types/plan.types";
+import {featuresToList} from "../utils/plan-includes";
+import {type CompanyPlan, type Plan, type SubscriptionStatus} from "../types/plan.types";
 
 /** "155 USD / mo · 1,548 USD / yr" */
 export function PlanPrice({plan}: {plan: Plan}) {
@@ -68,11 +69,14 @@ function Row({label, value}: {label: string; value: string}) {
     );
 }
 
-/** What the plan gives, in one list: its own lines, then the catalog features it includes. */
-export function PlanIncludes({plan, className}: {plan: Plan; className?: string}) {
+/**
+ * What the plan gives, in one list: its own lines, then the catalog features
+ * it includes. Beside other plans (`plans`), a feature that a line such as
+ * "Всё из Business" already covers isn't repeated.
+ */
+export function PlanIncludes({plan, plans, className}: {plan: Plan; plans?: Plan[]; className?: string}) {
     const {t} = useTranslation("plans");
-    const features = PLAN_FEATURES.filter((feature) => plan.features.includes(feature));
-    const included = [...plan.highlights, ...features.map((feature) => t(`features.${feature}.label`))];
+    const included = [...plan.highlights, ...featuresToList(plan, plans).map((feature) => t(`features.${feature}.label`))];
 
     if (included.length === 0) return null;
 

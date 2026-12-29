@@ -100,7 +100,7 @@
             "maxProjects": "Planning, active and paused projects. Drafts and finished projects are free.",
             "maxUsers": "Deactivated users don't count.",
             "features": "Switched-off features are refused for companies on this plan.",
-            "highlights": "One selling point per line, e.g. \"Chat support\". Shown on the plan, not enforced.",
+            "highlights": "One point per line. A line like “Everything in Business” stands for that plan's features.",
             "sortOrder": "Lower numbers are listed first.",
             "trialDays": "New companies start on this plan for this many days, then turn read-only until they get a plan. Only one plan can offer a trial: setting it here removes it from the others.",
             "priceByAgreement": "Companies see “By agreement” instead of the amounts."
